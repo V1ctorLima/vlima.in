@@ -138,14 +138,6 @@ const config = {
         ],
       },
     },
-    {
-      resolve: `gatsby-plugin-google-gtag`,
-      options: {
-        trackingIds: [
-          "G-H7MZ8PJ08S", // Google Analytics / GA
-        ],
-        },
-      },
   ],
 }
 
