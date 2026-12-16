@@ -1,86 +1,139 @@
-# Victor Lima
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/logo-dark.svg">
+    <img src=".github/assets/logo-light.svg" alt="vlima.in: field notes on detection engineering and security automation" width="560">
+  </picture>
+</p>
 
-Personal website and blog built with Gatsby, featuring modern web technologies and automated deployment.
+<p align="center">
+  <a href="https://vlima.in"><strong>vlima.in</strong></a> ·
+  <a href="https://vlima.in/blog/">Writing</a> ·
+  <a href="https://vlima.in/tags/">Topics</a> ·
+  <a href="https://vlima.in/about/">About</a> ·
+  <a href="https://vlima.in/rss.xml">RSS</a>
+</p>
 
-## Tech Stack
+<p align="center">
+  <a href="https://github.com/V1ctorLima/vlima.in/actions/workflows/ci-cd.yml"><img src="https://github.com/V1ctorLima/vlima.in/actions/workflows/ci-cd.yml/badge.svg?branch=main" alt="CI/CD"></a>
+</p>
 
-- **Frontend**: Gatsby, React, MDX
-- **Styling**: plain CSS (`src/styles/layout.css` + `src/styles/fieldnotes.css` theme), IBM Plex via Fontsource
-- **Deployment**: Docker, Nginx
-- **CI/CD**: GitHub Actions
+## What this is
 
-## Features
+The personal blog of **Victor Lima**, a security engineer working on detection and response.
+It is a notebook of things built and learned in practice, written in English, about two posts a month:
 
-- "Field notes" design: dot-grid paper, cobalt ink, highlighter accent, IBM Plex
-- Article pages with sticky numbered contents, reading progress and reading time
-- Generated illustration per post (set `illustration: network | layers | signal | orbit | grid` in frontmatter to pin one; a `featuredImage` wins when present)
-- Light and dark mode
-- Responsive design
-- MDX support for interactive content
-- RSS feed
-- Google Analytics integration
-- Automated deployment pipeline
+- **Agentic workflows for alert triage**: using LLM agents to enrich, group and explain alerts.
+- **Detection as code**: versioned rules, tests on real telemetry and review gates.
+- **Threat hunting and threat detection**: hypotheses, queries and what they found.
 
-## Preview (Docker, recommended)
+The goal is writing that is quick to scan and easy to trust: short sections, a table of contents
+beside every post, real code, and no filler.
 
-The site is always previewed the same way it runs in production: built inside Docker
-(Node 22 in the build stage, Nginx serving the result).
+## How it looks
 
-```bash
-./preview.sh          # build and serve on http://localhost:8080 (Ctrl+C to stop)
-PREVIEW_PORT=9000 ./preview.sh
-./preview.sh down     # remove the preview container
+The design is called **Field notes**: dot-grid paper, cobalt ink and a highlighter marker.
+
+- Inter for text, IBM Plex Mono for code and labels, self-hosted (no font CDN).
+- Every post gets a numbered table of contents, a reading-progress bar, reading time and a word count.
+- Every post gets a generated illustration, seeded from its slug (or pin one with `illustration:`).
+- Markdown is first-class:
+  - Syntax-highlighted code with a file title and a copy button.
+  - GFM tables, footnotes and task lists.
+  - GitHub-style `> [!NOTE]` alerts.
+  - Heading anchors and image captions.
+- Light and dark mode, responsive, with an RSS feed.
+
+## Stack
+
+| Layer | What |
+| --- | --- |
+| Site | [Gatsby 5](https://www.gatsbyjs.com/), React 18, MDX 2 (`gatsby-plugin-mdx`, `remark-gfm`) |
+| Styles | Plain CSS: `src/styles/layout.css` (components) + `src/styles/fieldnotes.css` (theme) |
+| Code blocks | `prism-react-renderer` + Prism grammars |
+| Serving | Nginx in Docker (multi-stage build: Node 22 builds, `nginx:alpine` serves) |
+| Hosting | A VPS behind Cloudflare; only Cloudflare IPs may reach the origin |
+| CI/CD | GitHub Actions: every change is checked, merging to `main` deploys |
+
+## Writing a post
+
+Posts live in `content/blog/YYYY/MM/DD-slug/index.md`:
+
+```md
+---
+title: "Detection as code: a pipeline you can trust"
+date: "2026-12-01"
+slug: "detection-as-code-pipeline"
+description: "Versioned rules, tests on real telemetry and a review gate."
+tags: [detection-as-code, engineering]
+illustration: layers        # optional: network | layers | signal | orbit | grid
+# featuredImage: ./cover.png  # optional, wins over the illustration
+---
 ```
 
-This uses `docker-compose.preview.yml` and `nginx/preview.conf` (plain HTTP, no TLS,
-no Cloudflare allow-list). Nothing is deployed.
+Run `node scripts/check-content.mjs` to validate it before you push. CI runs the same check.
 
-## Development without Docker
+## Preview locally (Docker)
 
-Requires Node 18 to 25 (`.nvmrc` pins 22); Gatsby 5 does not support Node 26.
+The site is always previewed the way it runs in production: built inside Docker and served by Nginx.
 
 ```bash
-# Install dependencies
-npm install
-
-# Start development server
-npm run develop
-
-# Build for production
-npm run build
+./preview.sh                     # build and serve on http://localhost:8080 (Ctrl+C to stop)
+PREVIEW_PORT=9000 ./preview.sh   # another port
+./preview.sh down                # remove the preview container
 ```
+
+This uses `docker-compose.preview.yml` and `nginx/preview.conf` (plain HTTP, no TLS, no Cloudflare
+allow-list). Nothing is deployed.
+
+Without Docker you need Node 18 to 25 (`.nvmrc` pins 22; Gatsby 5 does not run on Node 26):
+`npm ci && npm run develop`.
+
+## Guardrails: what must pass before production
+
+Every pull request and every push to `main` runs [`ci-cd.yml`](.github/workflows/ci-cd.yml).
+Deploy runs only on `main`, and only when every job before it is green.
+
+| Job | Checks | Fails when |
+| --- | --- | --- |
+| **build** | `scripts/check-content.mjs` | A post has missing or invalid frontmatter, a bad or duplicate slug, an unknown illustration, a missing cover image, or reads as Portuguese |
+| | `npm ci` | `package-lock.json` is out of sync with `package.json` |
+| | `npm audit --omit=dev` | A runtime dependency has a **critical** advisory |
+| | `npm run build` | Gatsby cannot build the site |
+| | `scripts/check-build.mjs` | A key page, a post page, `404.html` or `rss.xml` is missing, or any internal link or asset is broken |
+| **docker** | `scripts/smoke-test.sh` | The production image does not build, or `nginx -t` rejects the production config, or a key page or post is not 200, or CSS has the wrong type, or the origin stops refusing non-Cloudflare clients |
+| **deploy** | SSH to the VPS, `deploy.sh`, then a server-side check | The container is not running, the home page is not 200, or a page from `src/pages` was not built |
+
+Placeholder descriptions and folder dates that differ from the post date are reported as warnings.
+
+To make these checks block merging, protect `main` in **Settings → Branches** and require the
+`build` and `docker` checks.
 
 ## Deployment
 
-For production deployment on a VPS with automatic startup on reboot:
+Merging to `main` is the deploy. There is no manual step and no direct deploy to the server.
+
+On the VPS, `deploy.sh`:
+
+1. Builds the image with `docker-compose build --no-cache`. If the build fails, the old container keeps serving.
+2. Replaces the container.
+3. Checks that the site answers.
+
+`setup-service.sh` installs a systemd unit so the site comes back after a reboot:
 
 ```bash
-# Run the automated setup script
-sudo ./setup-service.sh
-```
-
-For detailed deployment instructions, see [DEPLOYMENT.md](DEPLOYMENT.md).
-
-### Quick Deployment Commands
-
-```bash
-# Check service status
 sudo systemctl status vlimain.service
-
-# Restart service
-sudo systemctl restart vlimain.service
-
-# View logs
 sudo journalctl -u vlimain.service -f
 ```
 
-## Files
+## Repository map
 
-- `setup-service.sh` - Automated systemd service setup
-- `deploy.sh` - Deployment script for CI/CD
-- `DEPLOYMENT.md` - Complete deployment guide
-- `SERVICE_INFO.md` - Service management reference
-
-## License
-
-MIT License - see LICENSE file for details.
+```
+content/blog/            posts (Markdown / MDX)
+src/components/          Layout, CodeBlock, Illustration, TableOfContents, …
+src/pages/               home, blog, tags, about, privacy, 404
+src/templates/           blog post, tag and page templates
+src/styles/              layout.css + fieldnotes.css
+nginx/                   production config (conf.d) and preview.conf
+scripts/                 content, build and Docker checks; static preview; logo generator
+.github/workflows/       CI/CD
+```

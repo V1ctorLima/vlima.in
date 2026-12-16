@@ -5,29 +5,53 @@ on:
     branches: [ main ]
   pull_request:
     branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run per branch or PR at a time; a newer push cancels an older PR run,
+# but a deploy on main is never cancelled half-way.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # 1. Content, dependencies, build and the built site.
   build:
     name: build
     runs-on: ubuntu-latest
-    
+    timeout-minutes: 20
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
-      
+
     - name: Setup Node.js
       uses: actions/setup-node@v4
       with:
-        node-version: '18'
-        
-    - name: Install dependencies
-      run: npm install
-      
+        node-version-file: .nvmrc
+        cache: npm
+
+    - name: Validate posts (frontmatter, slugs, English only)
+      run: node scripts/check-content.mjs
+
+    - name: Install dependencies (exact lockfile)
+      run: npm ci --no-audit --no-fund
+
+    - name: Security audit (fails on critical)
+      run: |
+        npm audit --omit=dev --audit-level=critical
+        echo "### npm audit (runtime dependencies)" >> "$GITHUB_STEP_SUMMARY"
+        npm audit --omit=dev 2>/dev/null | grep -E 'vulnerabilit' | tail -1 >> "$GITHUB_STEP_SUMMARY" || true
+
     - name: build
       run: npm run build
       env:
         GATSBY_GA_MEASUREMENT_ID: ${{ secrets.GATSBY_GA_MEASUREMENT_ID }}
-        
+
+    - name: Check the built site (pages, posts, internal links)
+      run: node scripts/check-build.mjs public content/blog
+
     - name: Upload build artifacts
       uses: actions/upload-artifact@v4
       with:
@@ -35,11 +59,31 @@ jobs:
         path: public/
         retention-days: 1
 
+  # 2. The production image, served with the production Nginx config.
+  docker:
+    name: docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Build production image
+      run: docker build -t vlima-ci --build-arg GATSBY_GA_MEASUREMENT_ID=${{ secrets.GATSBY_GA_MEASUREMENT_ID }} .
+
+    - name: Smoke test (nginx -t, pages, posts, Cloudflare allow-list)
+      run: scripts/smoke-test.sh vlima-ci
+
+  # 3. Deploy only from main, only after every check above passed.
   deploy:
     name: deploy
     runs-on: ubuntu-latest
-    needs: build
+    needs: [build, docker]
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    timeout-minutes: 30
+    environment:
+      name: production
+      url: https://vlima.in
     
     steps:
     - name: deploy
@@ -125,6 +169,20 @@ jobs:
           done
 
           echo "Deployment validation passed"
+
+    - name: Check the public site (through Cloudflare)
+      run: |
+        for path in / /blog/ /tags/ /about/; do
+          code=000
+          for attempt in 1 2 3 4 5; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -A 'vlima-ci-check' "https://vlima.in$path" || true)
+            [ "$code" = "200" ] && break
+            sleep 10
+          done
+          echo "https://vlima.in$path -> $code"
+          # Cloudflare can challenge CI runners, so this warns; the server-side check above is the gate.
+          [ "$code" = "200" ] || echo "::warning::https://vlima.in$path returned $code after deploy"
+        done
 
     - name: Deployment notification
       if: always()

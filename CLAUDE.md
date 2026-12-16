@@ -23,3 +23,10 @@ Personal blog of Victor Lima, built with Gatsby 5 + MDX and served by Nginx in D
   `--illo-*` CSS variables.
 - Posts live in `content/blog/YYYY/MM/DD-slug/index.md` with `title`, `date`, `slug`,
   `description`, `tags` and optional `illustration` / `featuredImage` frontmatter.
+
+## Checks
+
+- Before pushing, run `node scripts/check-content.mjs`, and after a build run
+  `node scripts/check-build.mjs public content/blog`. CI also runs `scripts/smoke-test.sh` on
+  the production image. Never weaken or skip a check to get CI green.
+- Dependencies are locked: change them with `npm install <pkg>` and commit `package-lock.json`.
