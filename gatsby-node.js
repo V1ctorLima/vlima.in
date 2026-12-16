@@ -163,6 +163,7 @@ exports.createSchemaCustomization = ({ actions }) => {
       followers: Int
       following: Int
       public_repos: Int
+      public_gists: Int
       stars: Int
       fetched_at: Date
       live: Boolean
@@ -260,11 +261,14 @@ const sourceGitHub = async ({ actions, createNodeId, createContentDigest, report
         followers: user.followers,
         following: user.following,
         public_repos: user.public_repos,
+        public_gists: user.public_gists,
         stars,
         fetched_at: new Date().toISOString(),
         live: true,
       }
-      reporter.info(`GitHub: ${profile.followers} followers, ${profile.public_repos} repos (live)`)
+      reporter.info(
+        `GitHub (live): ${JSON.stringify({ created_at: profile.created_at, followers: profile.followers, following: profile.following, public_repos: profile.public_repos, public_gists: profile.public_gists, stars: profile.stars })}`
+      )
     } catch (err) {
       reporter.warn(`GitHub: using the snapshot from ${snapshot.fetched_at || "never"} (${err.message})`)
     }

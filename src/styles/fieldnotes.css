@@ -509,7 +509,6 @@ body { font-feature-settings: "cv11", "ss01"; }
 .h1-card__label mark { background: var(--marker); color: inherit; padding: 0 3px; }
 .h1-card__foot { display: block; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); font-family: var(--font-mono); font-size: 0.66rem; color: var(--muted); }
 .h1-card + .gh-card { margin-top: -16px; }
-.gh-card__grid { grid-template-columns: repeat(3, 1fr); }
 [data-theme="dark"] .h1-card__label mark { background: rgba(255, 224, 102, 0.22); }
 
 /* ---------- Certifications (about) ---------- */
