@@ -165,7 +165,7 @@ jobs:
           set -e
 
           # Check container is running
-          CONTAINER_ID=$(docker ps -q --filter "name=vlimain_gatsby")
+          CONTAINER_ID=$(docker ps -q --filter "label=com.docker.compose.service=gatsby" | head -1)
           if [ -z "$CONTAINER_ID" ]; then
             echo "ERROR: Container is not running after deploy"
             exit 1
