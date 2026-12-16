@@ -41,9 +41,14 @@ for root, _, files in os.walk(src):
             # drop Gatsby runtime and analytics scripts, keep the inline theme script (first <script> with localStorage)
             h = re.sub(r'<script(?![^>]*>\(function\(\)\{try\{var t=localStorage)[^>]*>.*?</script>', '', h, flags=re.S)
             h = re.sub(r'<link[^>]+rel="(?:preload|prefetch|modulepreload)"[^>]*>', '', h)
-            h = re.sub(r'(href|src|srcSet|srcset)="(/[^"]*)"', lambda m: f'{m[1]}="' + (
-                ', '.join(rel(p.split(' ')[0], page_dir) + (' ' + p.split(' ', 1)[1] if ' ' in p else '') for p in m[2].split(', '))
-                if m[1].lower() == 'srcset' else rel(m[2], page_dir)) + '"', h)
+            def srcset(v):
+                out = []
+                for part in re.split(r',\s*', v.strip()):
+                    url, _, size = part.partition(' ')
+                    out.append((rel(url, page_dir) if url.startswith('/') else url) + (' ' + size if size else ''))
+                return ','.join(out)
+            h = re.sub(r'((?:data-)?(?:href|src|srcSet|srcset))="(/[^"]*)"', lambda m: f'{m[1]}="' + (
+                srcset(m[2]) if m[1].lower().endswith('srcset') else rel(m[2], page_dir)) + '"', h)
             up = '../' * (len(page_dir.split('/')) if page_dir else 0)
             h = h.replace('url(/', 'url(' + up)
             h = h.replace('</head>', '<style>[data-main-image]{opacity:1 !important}[data-placeholder-image]{opacity:0 !important}</style></head>')
