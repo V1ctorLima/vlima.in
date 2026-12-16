@@ -11,7 +11,7 @@ const AboutPage = ({ location }) => {
         <header className="about-hero">
           <div>
             <p className="eyebrow">About</p>
-            <h1 className="page-hero__title">Hi, I'm Victor.</h1>
+            <h1 className="page-hero__title">I'm Victor</h1>
             <p className="page-hero__lede">
               Security engineer building the agentic SOC, where agents do the first look and people make the call.
             </p>
@@ -80,7 +80,8 @@ const AboutPage = ({ location }) => {
           <p>
             I'm happy to talk with people building similar systems, and open to conversations about roles where this work
             matters. The best places to reach me are <a href="https://www.linkedin.com/in/victorlimasec/">LinkedIn</a>,{" "}
-            <a href="https://github.com/V1ctorLima">GitHub</a> and <a href="mailto:me@vlima.in">me@vlima.in</a>.
+            <a href="https://github.com/V1ctorLima">GitHub</a> and email at{" "}
+            <span className="obfuscated-email" aria-label="me at vlima dot in">me [at] vlima [dot] in</span>.
           </p>
         </div>
       </div>

@@ -3,6 +3,7 @@ import { Link, graphql } from "gatsby"
 import { StaticImage } from "gatsby-plugin-image"
 
 import HackerOneCard from "../components/HackerOneCard"
+import GitHubCard from "../components/GitHubCard"
 import Layout from "../components/Layout"
 import Seo from "../components/Seo"
 import PostCard from "../components/PostCard"
@@ -62,6 +63,7 @@ const HomeFieldNotes = ({ posts, tags }) => (
         <li><Link to="/about/">About →</Link></li>
       </ul>
       <HackerOneCard />
+      <GitHubCard />
       <p className="fn-profile__label">Topics</p>
       <TagList tags={tags.map(t => t.fieldValue)} counts={tagCounts(tags)} />
     </aside>

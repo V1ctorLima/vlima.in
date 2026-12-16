@@ -23,6 +23,9 @@ const Seo = ({ description, title, type = "website", children }) => {
     <>
       <title>{defaultTitle && title !== defaultTitle ? `${title} | ${defaultTitle}` : title}</title>
       <meta name="description" content={metaDescription} />
+      <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+      <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+      <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
       <meta name="theme-color" content="#f7f4ec" />
       <meta property="og:title" content={title} />
       <meta property="og:description" content={metaDescription} />
