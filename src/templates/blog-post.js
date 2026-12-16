@@ -59,7 +59,7 @@ const BlogPostTemplate = ({ data: { previous, next, mdx: post }, children, locat
             <p className="author-card__label">Written by</p>
             <p className="author-card__name">Victor Lima</p>
             <p className="author-card__bio">
-              Security engineer working on detection, response and automation. I write here about what I build and what I learn.
+              Security engineer building the agentic SOC: detection as code, agentic triage and threat hunting. I write here about what works, what breaks and why.
             </p>
             <Link to="/about/" className="text-link">More about me →</Link>
           </div>

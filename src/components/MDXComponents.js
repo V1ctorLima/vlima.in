@@ -94,8 +94,25 @@ const Img = ({ title, alt, ...props }) =>
     <img alt={alt} loading="lazy" {...props} />
   )
 
+// House-style figures (see docs/FIGURES.md):
+//   import pipeline from "./figure-1-pipeline.svg"
+//   <Figure src={pipeline} alt="What the figure shows" n={1} caption="One sentence with the point." />
+const Figure = ({ src, alt, n, caption, source }) => (
+  <figure className="fig">
+    <img src={src} alt={alt} loading="lazy" />
+    {(caption || n) && (
+      <figcaption>
+        {n && <span className="fig__n">Figure {n}</span>}
+        {caption}
+        {source && <span className="fig__source"> Source: {source}</span>}
+      </figcaption>
+    )}
+  </figure>
+)
+
 const components = {
   Panel,
+  Figure,
   InfoPanel: props => <Panel type="info" {...props} />,
   WarningPanel: props => <Panel type="warning" {...props} />,
   DangerPanel: props => <Panel type="danger" {...props} />,

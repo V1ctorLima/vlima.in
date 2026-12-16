@@ -13,7 +13,7 @@ const AboutPage = ({ location }) => {
             <p className="eyebrow">About</p>
             <h1 className="page-hero__title">Hi, I'm Victor.</h1>
             <p className="page-hero__lede">
-              Security engineer focused on detection, response and automation. This site is where I think out loud.
+              Security engineer building the agentic SOC, where agents do the first look and people make the call.
             </p>
           </div>
           <StaticImage
@@ -29,65 +29,59 @@ const AboutPage = ({ location }) => {
         
         <div className="prose">
           <p>
-            I'm <strong>Victor Lima</strong>, a Security Engineer with a passion for building robust security solutions and sharing knowledge with the community.
+            I'm <strong>Victor Lima</strong>, a security engineer. I design and build the systems a security team uses to
+            notice an attack and respond to it: the detections, the pipelines they run on and, more and more, the agents
+            that investigate what they find.
           </p>
-          
-          <h2>Professional Background</h2>
-          
+
+          <h2>What I work on</h2>
+
+          <ul>
+            <li>
+              <strong>Agentic triage.</strong> Pipelines where an LLM agent investigates every alert with read-only tools,
+              hands a structured verdict to the right person, and gets measured against what analysts decide. Including
+              the new roles that appear around it.
+            </li>
+            <li>
+              <strong>Detection as code.</strong> Detections in git, tested in CI, deployed by merge and monitored in
+              production, with enough written intent that both people and agents can use them.
+            </li>
+            <li>
+              <strong>Threat hunting and detection.</strong> Turning hypotheses into hunts and hunts into rules, and using
+              data techniques (similarity, baselines, clustering) to separate signal from noise.
+            </li>
+            <li>
+              <strong>Architecture.</strong> How the parts fit: data, context, tools, cost, evaluation and the trade-offs
+              between them.
+            </li>
+          </ul>
+
+          <h2>Background</h2>
+
           <p>
-            I've built my career in cybersecurity, focusing primarily on Blue Team operations. My experience spans multiple domains:
+            I started in network security and moved through cloud security, incident response and detection engineering,
+            always on the defensive side. I write mostly Python, work across AWS, GCP and Azure, and spend a lot of time in
+            SIEM, EDR and identity logs. Outside work I hunt bugs on HackerOne and play CTFs, which keeps the attacker's
+            view close.
           </p>
-          
-          <ul>
-            <li><strong>Detection Engineering</strong>: Developing and implementing detection strategies for security threats</li>
-            <li><strong>Incident Response</strong>: Investigating and mitigating security incidents</li>
-            <li><strong>Cloud Security</strong>: Securing cloud infrastructure and applications</li>
-            <li><strong>Corporate Security</strong>: Implementing enterprise-wide security policies and controls</li>
-            <li><strong>Application Security</strong>: Ensuring software security throughout the development lifecycle</li>
-          </ul>
-          
-          <h2>Technical Skills</h2>
-          
-          <ul>
-            <li>Programming: Python, Bash, Javascript</li>
-            <li>Cloud Platforms: AWS, Azure, GCP</li>
-            <li>Security Tools: SIEM, EDR, IDS/IPS</li>
-            <li>Operating Systems: Linux, Windows</li>
-            <li>Containerization: Docker, Kubernetes</li>
-          </ul>
-          
-          <h2>Current Focus</h2>
-          
-          <p>Currently, I'm focused on:</p>
-          
-          <ol>
-            <li><strong>SOC Automation</strong>: Streamlining Security Operations Center processes using Python and Bash</li>
-            <li><strong>Advanced Threat Detection</strong>: Implementing machine learning and User and Entity Behavior Analytics (UEBA) for improved threat detection</li>
-            <li><strong>Continuous Learning</strong>: Expanding my knowledge in offensive security, vulnerability research, and bug hunting</li>
-          </ol>
-          
-          <h2>Beyond Work</h2>
-          
-          <p>When I'm not working on security challenges, I enjoy:</p>
-          
-          <ul>
-            <li>Contributing to open-source security projects</li>
-            <li>Participating in CTF competitions</li>
-            <li>Exploring new technologies and programming languages</li>
-            <li>Sharing knowledge through blog posts and technical articles</li>
-          </ul>
-          
-          <h2>Connect With Me</h2>
-          
-          <p>Feel free to reach out through any of these channels:</p>
-          
-          <ul>
-            <li><a href="https://github.com/V1ctorLima">GitHub</a></li>
-            <li><a href="https://www.linkedin.com/in/victorlimasec">LinkedIn</a></li>
-            <li>Email: me@vlima.in</li>
-          </ul>
-          
-          <p>I'm always open to interesting conversations, collaboration opportunities, and new connections in the security community.</p>
+
+          <h2>About this blog</h2>
+
+          <p>
+            This is my notebook for building the agentic SOC well. Posts are written from practice, at the level of
+            patterns and architecture: I never name employers or describe internal projects, and anything I measure uses
+            synthetic data with the code in the{" "}
+            <a href="https://github.com/V1ctorLima/vlima.in">blog's repository</a>. A good place to start is{" "}
+            <a href="/blog/why-the-agentic-soc/">why I'm writing about the agentic SOC</a>.
+          </p>
+
+          <h2>Get in touch</h2>
+
+          <p>
+            I'm happy to talk with people building similar systems, and open to conversations about roles where this work
+            matters. The best places to reach me are <a href="https://www.linkedin.com/in/victorlimasec/">LinkedIn</a>,{" "}
+            <a href="https://github.com/V1ctorLima">GitHub</a> and <a href="mailto:me@vlima.in">me@vlima.in</a>.
+          </p>
         </div>
       </div>
     </Layout>
