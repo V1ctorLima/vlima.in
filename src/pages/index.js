@@ -50,7 +50,7 @@ const FocusGrid = () => (
 const HomeFieldNotes = ({ posts, tags }) => (
   <div className="fn-home">
     <aside className="fn-profile">
-      <StaticImage src="../images/avatar_redondo2.jpeg" alt="Victor Lima" placeholder="blurred" layout="fixed" width={88} height={88} className="avatar" />
+      <StaticImage src="../images/avatar-github.jpg" alt="Victor Lima" placeholder="blurred" layout="fixed" width={88} height={88} className="avatar" />
       <h1 className="fn-profile__name"><span className="marker">Victor Lima</span></h1>
       <p className="fn-profile__role">Security engineer · Detection & response</p>
       <p className="fn-profile__bio">{INTRO}</p>
