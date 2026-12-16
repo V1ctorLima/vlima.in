@@ -206,3 +206,18 @@ exports.sourceNodes = async ({ actions, createNodeId, createContentDigest, repor
     internal: { type: "HackerOneProfile", contentDigest: createContentDigest(profile) },
   })
 }
+
+
+/**
+ * Writes /version.txt with the commit that was built, so CI can check that
+ * the site answering on vlima.in is the one it just deployed.
+ *
+ * @type {import('gatsby').GatsbyNode['onPostBuild']}
+ */
+exports.onPostBuild = ({ reporter }) => {
+  const fs = require("fs")
+  const path = require("path")
+  const sha = (process.env.GIT_SHA || process.env.GITHUB_SHA || "unknown").trim()
+  fs.writeFileSync(path.join(__dirname, "public", "version.txt"), `${sha}\n`)
+  reporter.info(`version.txt: ${sha}`)
+}
