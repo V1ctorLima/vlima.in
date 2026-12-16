@@ -1,7 +1,26 @@
+import { dirname } from "path"
+import { fileURLToPath } from "url"
+import remarkGfm from "remark-gfm"
+
+const __dirname = dirname(fileURLToPath(import.meta.url))
+
+// Pass a fenced code block's meta string (```py title="x.py") through to the
+// rendered <code> element so the CodeBlock component can read it.
+const remarkCodeMeta = () => tree => {
+  const walk = node => {
+    if (node.type === "code" && node.meta) {
+      node.data = node.data || {}
+      node.data.hProperties = { ...(node.data.hProperties || {}), metastring: node.meta }
+    }
+    ;(node.children || []).forEach(walk)
+  }
+  walk(tree)
+}
+
 /**
  * @type {import('gatsby').GatsbyConfig}
  */
-module.exports = {
+const config = {
   siteMetadata: {
     title: `Victor Lima`,
     description: `Security engineering, detection and the things Victor Lima is learning along the way.`,
@@ -38,7 +57,7 @@ module.exports = {
       options: {
         extensions: [`.mdx`, `.md`],
         mdxOptions: {
-          remarkPlugins: [],
+          remarkPlugins: [remarkGfm, remarkCodeMeta],
           rehypePlugins: [],
         },
         gatsbyRemarkPlugins: [
@@ -128,4 +147,6 @@ module.exports = {
         },
       },
   ],
-};
+}
+
+export default config

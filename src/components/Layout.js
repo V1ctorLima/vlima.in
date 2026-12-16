@@ -1,7 +1,6 @@
 import React from "react"
 import { Link } from "gatsby"
-import "@fontsource-variable/ibm-plex-sans/wdth.css"
-import "@fontsource-variable/ibm-plex-sans/wdth-italic.css"
+import "@fontsource-variable/inter"
 import "@fontsource/ibm-plex-mono/400.css"
 import "@fontsource/ibm-plex-mono/500.css"
 import "@fontsource/ibm-plex-mono/600.css"
