@@ -49,6 +49,8 @@ for root, _, files in os.walk(src):
                 return ','.join(out)
             h = re.sub(r'((?:data-)?(?:href|src|srcSet|srcset))="(/[^"]*)"', lambda m: f'{m[1]}="' + (
                 srcset(m[2]) if m[1].lower().endswith('srcset') else rel(m[2], page_dir)) + '"', h)
+            # gatsby-image leaves lazy images in data-src/data-srcset for its runtime, which is stripped
+            h = re.sub(r'\sdata-(src|srcset)="', r' \1="', h)
             up = '../' * (len(page_dir.split('/')) if page_dir else 0)
             h = h.replace('url(/', 'url(' + up)
             h = h.replace('</head>', '<style>[data-main-image]{opacity:1 !important}[data-placeholder-image]{opacity:0 !important}</style></head>')
