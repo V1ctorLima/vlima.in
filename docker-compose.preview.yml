@@ -1,0 +1,19 @@
+# Local preview of the site, built and served exactly like production
+# (same Dockerfile), but over plain HTTP on http://localhost:8080.
+#
+#   docker compose -f docker-compose.preview.yml up --build
+#
+# Stop with Ctrl+C, or `docker compose -f docker-compose.preview.yml down`.
+services:
+  preview:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: vlima-preview
+    container_name: vlima_preview
+    # Skip the production entrypoint (it rewrites the TLS config).
+    entrypoint: ["nginx", "-g", "daemon off;"]
+    ports:
+      - "${PREVIEW_PORT:-8080}:80"
+    volumes:
+      - ./nginx/preview.conf:/etc/nginx/conf.d/default.conf:ro

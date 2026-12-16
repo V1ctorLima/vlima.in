@@ -1,50 +1,36 @@
-# Use a single-stage build for simplicity
-FROM nginx:alpine
+# ---- Build stage: compile the Gatsby site on a pinned, supported Node LTS ----
+FROM node:22-alpine AS build
 
-# Install dependencies
-RUN apk add --no-cache bash openssl nodejs npm
-
-# Set working directory
 WORKDIR /app
 
-# Copy package.json and package-lock.json
 COPY package*.json ./
+RUN npm install --no-audit --no-fund
 
-# Install dependencies
-RUN npm install
-
-# Copy all files
 COPY . .
 
 # Accept build arguments for environment variables
 ARG GATSBY_GA_MEASUREMENT_ID
-# Make the build arg available as environment variable during build
 ENV GATSBY_GA_MEASUREMENT_ID=$GATSBY_GA_MEASUREMENT_ID
 
-# Build the Gatsby site
 RUN npm run build
 
-# Copy the built site to Nginx's html directory
-RUN cp -r public/* /usr/share/nginx/html/
+# ---- Runtime stage: Nginx serving the static build ----
+FROM nginx:alpine
 
-# Create directories for SSL certificates
-RUN mkdir -p /etc/nginx/ssl
+WORKDIR /app
 
-# Create directories for Nginx configuration
-RUN mkdir -p /etc/nginx/conf.d
+# Same paths as before: nginx serves /app/public, the favicon comes from
+# /app/src/images and the deploy validation lists /app/src/pages.
+COPY --from=build /app/public /app/public
+COPY --from=build /app/src /app/src
 
-# Copy Nginx configuration template
+RUN mkdir -p /etc/nginx/ssl /etc/nginx/conf.d
+
 COPY nginx/nginx.conf /etc/nginx/nginx.conf
-
-# Copy the entrypoint script
 COPY nginx/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
-# Expose ports
 EXPOSE 80 443
 
-# Set the entrypoint script
 ENTRYPOINT ["/entrypoint.sh"]
-
-# Start Nginx
-CMD ["nginx", "-g", "daemon off;"] 
+CMD ["nginx", "-g", "daemon off;"]

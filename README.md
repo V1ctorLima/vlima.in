@@ -21,7 +21,23 @@ Personal website and blog built with Gatsby, featuring modern web technologies a
 - Google Analytics integration
 - Automated deployment pipeline
 
-## Development
+## Preview (Docker, recommended)
+
+The site is always previewed the same way it runs in production: built inside Docker
+(Node 22 in the build stage, Nginx serving the result).
+
+```bash
+./preview.sh          # build and serve on http://localhost:8080 (Ctrl+C to stop)
+PREVIEW_PORT=9000 ./preview.sh
+./preview.sh down     # remove the preview container
+```
+
+This uses `docker-compose.preview.yml` and `nginx/preview.conf` (plain HTTP, no TLS,
+no Cloudflare allow-list). Nothing is deployed.
+
+## Development without Docker
+
+Requires Node 18 to 25 (`.nvmrc` pins 22); Gatsby 5 does not support Node 26.
 
 ```bash
 # Install dependencies
