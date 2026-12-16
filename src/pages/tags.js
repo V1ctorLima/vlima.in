@@ -1,93 +1,44 @@
 import React from "react"
-import { graphql } from "gatsby"
+import { Link, graphql } from "gatsby"
 
 import Layout from "../components/Layout"
 import Seo from "../components/Seo"
-import TagList from "../components/TagList"
+import Illustration from "../components/Illustration"
+import { tagSlug } from "../components/Tag"
 
 const TagsPage = ({ data, location }) => {
-  const siteTitle = data.site.siteMetadata?.title || `Title`
-  const tags = data.allMdx.group.map(tag => tag.fieldValue)
+  const groups = [...data.allMdx.group].sort((a, b) => b.totalCount - a.totalCount)
 
   return (
-    <Layout location={location} title={siteTitle}>
-      <div>
-        <h1 style={{ 
-          fontSize: "2.5rem", 
-          marginBottom: "2rem",
-          letterSpacing: "-0.02em"
-        }}>Tags</h1>
-        
-        <p style={{ 
-          fontSize: "1.2rem", 
-          marginBottom: "3rem", 
-          maxWidth: "700px",
-          lineHeight: "1.7"
-        }}>
-          Browse all topics I write about. Click on a tag to see all posts related to that topic.
-        </p>
-        
-        <div style={{ marginBottom: "3rem" }}>
-          <TagList tags={tags} />
-        </div>
-        
-        <div>
-          <h2 style={{ 
-            fontSize: "1.8rem", 
-            marginBottom: "1.5rem",
-            letterSpacing: "-0.015em"
-          }}>Tag Statistics</h2>
-          
-          <ul style={{ 
-            listStyle: "none", 
-            padding: 0,
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))",
-            gap: "1rem"
-          }}>
-            {data.allMdx.group.map(tag => (
-              <li key={tag.fieldValue} style={{
-                padding: "1rem",
-                backgroundColor: "var(--color-card-background)",
-                borderRadius: "var(--border-radius)",
-                border: "1px solid var(--color-border)"
-              }}>
-                <div style={{ 
-                  display: "flex", 
-                  justifyContent: "space-between",
-                  alignItems: "center"
-                }}>
-                  <TagList tags={[tag.fieldValue]} />
-                  <span style={{ 
-                    backgroundColor: "var(--color-primary)",
-                    color: "white",
-                    borderRadius: "1rem",
-                    padding: "0.25rem 0.75rem",
-                    fontSize: "0.85rem",
-                    fontWeight: "bold"
-                  }}>
-                    {tag.totalCount}
-                  </span>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
+    <Layout location={location} wide>
+      <header className="page-hero">
+        <p className="eyebrow">Topics</p>
+        <h1 className="page-hero__title">Browse by topic</h1>
+        <p className="page-hero__lede">Every subject I've written about, with the number of articles in each.</p>
+      </header>
+
+      <div className="topic-grid">
+        {groups.map(group => (
+          <Link key={group.fieldValue} to={`/tags/${tagSlug(group.fieldValue)}/`} className="topic-card">
+            <Illustration seed={`topic-${group.fieldValue}`} />
+            <div className="topic-card__body">
+              <span className="topic-card__name">{group.fieldValue}</span>
+              <span className="topic-card__count">
+                {group.totalCount} {group.totalCount === 1 ? "article" : "articles"}
+              </span>
+            </div>
+          </Link>
+        ))}
       </div>
     </Layout>
   )
 }
 
-export const Head = () => <Seo title="All Tags" />
+export const Head = () => <Seo title="Topics" />
 
 export const pageQuery = graphql`
   query {
-    site {
-      siteMetadata {
-        title
-      }
-    }
-    allMdx {
+    allMdx(filter: { internal: { contentFilePath: { regex: "/content/blog/" } } }) {
       group(field: { frontmatter: { tags: SELECT } }) {
         fieldValue
         totalCount
@@ -96,4 +47,4 @@ export const pageQuery = graphql`
   }
 `
 
-export default TagsPage 
+export default TagsPage

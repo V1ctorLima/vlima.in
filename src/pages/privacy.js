@@ -7,9 +7,10 @@ const PrivacyPage = ({ location }) => {
   return (
     <Layout location={location} title="Privacy Policy">
       <div className="page">
-        <h1 className="page-title">Privacy Policy</h1>
+        <p className="eyebrow">Privacy</p>
+        <h1 className="page-hero__title">Privacy Policy</h1>
 
-        <div className="page-content">
+        <div className="prose">
           <p>
             <em>Last updated: March 5, 2026</em>
           </p>
