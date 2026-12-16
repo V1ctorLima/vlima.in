@@ -12,23 +12,23 @@ import Illustration from "../components/Illustration"
 const FOCUS = [
   {
     title: "Agentic triage",
-    body: "Designing agent workflows that investigate alerts with an analyst, and the new roles that appear around them.",
+    body: "Agents that investigate every alert, people who own every decision, and the roles that appear between them.",
     motif: "network",
   },
   {
     title: "Detection as code",
-    body: "Treating detections like software: versioned, tested, reviewed and shipped through a pipeline.",
+    body: "Detections as software: in git, tested in CI, shipped by merge and measured in production.",
     motif: "layers",
   },
   {
     title: "Threat hunting & detection",
-    body: "Finding the signal in noisy telemetry, from hypotheses and hunts to the math behind correlation.",
+    body: "From a hypothesis to a hunt to a rule that fires next time, with some maths for the noisy parts.",
     motif: "signal",
   },
 ]
 
 const INTRO =
-  "I build detection and response systems for security teams. Lately that means agentic workflows for alert triage, detection as code and the architecture that holds it all together."
+  "I design security operations where agents do the first look and people make the call. Detection as code, agentic triage, threat hunting, and the architecture that keeps it honest."
 
 const tagCounts = tags => Object.fromEntries(tags.map(t => [t.fieldValue, t.totalCount]))
 
@@ -52,7 +52,7 @@ const HomeFieldNotes = ({ posts, tags }) => (
     <aside className="fn-profile">
       <StaticImage src="../images/avatar-github.jpg" alt="Victor Lima" placeholder="blurred" layout="fixed" width={88} height={88} className="avatar" />
       <h1 className="fn-profile__name"><span className="marker">Victor Lima</span></h1>
-      <p className="fn-profile__role">Security engineer · Detection & response</p>
+      <p className="fn-profile__role">Security engineer · Agentic SOC</p>
       <p className="fn-profile__bio">{INTRO}</p>
       <ul className="fn-profile__links">
         <li><a href="https://github.com/V1ctorLima">GitHub ↗</a></li>

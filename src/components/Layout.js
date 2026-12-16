@@ -58,7 +58,7 @@ const Layout = ({ location, children, wide = false }) => {
         <div className="site-footer__inner">
           <div>
             <p className="site-footer__name">Victor Lima</p>
-            <p className="site-footer__tag">Security engineering, detection and the things I am learning along the way.</p>
+            <p className="site-footer__tag">Notes on building the agentic SOC: detection as code, agentic triage and threat hunting.</p>
           </div>
           <div className="site-footer__links">
             <Link to="/blog/">Writing</Link>

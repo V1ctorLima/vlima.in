@@ -23,7 +23,7 @@ const remarkCodeMeta = () => tree => {
 const config = {
   siteMetadata: {
     title: `Victor Lima`,
-    description: `Security engineering, detection and the things Victor Lima is learning along the way.`,
+    description: `Victor Lima on the agentic SOC: detection as code, agentic triage, threat hunting and the architecture behind them.`,
     author: `Victor Lima`,
     siteUrl: `https://vlima.in`,
   },

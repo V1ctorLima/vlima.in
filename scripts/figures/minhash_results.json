@@ -1,0 +1,41 @@
+{
+  "n_alerts": 3000,
+  "n_templates": 12,
+  "error_by_num_perm": [
+    {
+      "num_perm": 16,
+      "mean_abs_error": 0.0433,
+      "p90": 0.1458
+    },
+    {
+      "num_perm": 32,
+      "mean_abs_error": 0.0319,
+      "p90": 0.1104
+    },
+    {
+      "num_perm": 64,
+      "mean_abs_error": 0.023,
+      "p90": 0.0737
+    },
+    {
+      "num_perm": 128,
+      "mean_abs_error": 0.0198,
+      "p90": 0.0625
+    },
+    {
+      "num_perm": 256,
+      "mean_abs_error": 0.0129,
+      "p90": 0.0391
+    }
+  ],
+  "raw": {
+    "groups": 201,
+    "pure_groups": 201,
+    "seconds": 1.18
+  },
+  "normalised": {
+    "groups": 12,
+    "pure_groups": 12,
+    "seconds": 1.23
+  }
+}
