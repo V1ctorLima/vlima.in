@@ -86,9 +86,17 @@ const BlogPostTemplate = ({ data: { previous, next, mdx: post }, children, locat
   )
 }
 
-export const Head = ({ data: { mdx: post } }) => {
+export const Head = ({ data: { mdx: post }, pageContext }) => {
   const description = post.frontmatter.description && post.frontmatter.description !== "TBD." ? post.frontmatter.description : post.excerpt
-  return <Seo title={post.frontmatter.title} description={description} type="article" />
+  return (
+    <Seo
+      title={post.frontmatter.title}
+      description={description}
+      type="article"
+      image={pageContext.ogImage}
+      pathname={`/blog/${post.frontmatter.slug}/`}
+    />
+  )
 }
 
 export const pageQuery = graphql`

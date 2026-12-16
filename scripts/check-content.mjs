@@ -116,6 +116,9 @@ for (const file of files) {
       error(file, `slug "${data.slug}" is also used by ${relative(process.cwd(), slugs.get(data.slug))}`)
     }
     slugs.set(data.slug, file)
+    if (!existsSync(resolve("static", "og", `${data.slug}.png`))) {
+      warn(file, `no social card at static/og/${data.slug}.png (run python3 scripts/make-social-cards.py); shares will use the default card`)
+    }
   }
 
   if (data.tags !== undefined && !Array.isArray(data.tags)) {
