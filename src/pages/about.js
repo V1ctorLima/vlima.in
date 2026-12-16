@@ -4,6 +4,18 @@ import { StaticImage } from "gatsby-plugin-image"
 import Layout from "../components/Layout"
 import Seo from "../components/Seo"
 
+/* Newest first. `expired` marks certifications that have lapsed. */
+const CERTIFICATIONS = [
+  { name: "AWS Certified Security – Specialty", issuer: "Amazon Web Services", date: "Nov 2023", expired: "Nov 2026" },
+  { name: "Splunk Core Certified User", issuer: "Splunk", date: "Apr 2021" },
+  { name: "Offensive Security Web Expert (OSWE)", issuer: "OffSec", date: "Jul 2020" },
+  { name: "Offensive Security Certified Expert (OSCE)", issuer: "OffSec", date: "Jun 2019" },
+  { name: "AWS Certified Solutions Architect – Associate", issuer: "Amazon Web Services", date: "Jul 2018", expired: "Jul 2021" },
+  { name: "Offensive Security Certified Professional (OSCP)", issuer: "OffSec", date: "Feb 2018" },
+  { name: "Certified Ethical Hacker (CEH)", issuer: "EC-Council" },
+  { name: "Security+", issuer: "CompTIA" },
+]
+
 const AboutPage = ({ location }) => {
   return (
     <Layout location={location}>
@@ -11,7 +23,7 @@ const AboutPage = ({ location }) => {
         <header className="about-hero">
           <div>
             <p className="eyebrow">About</p>
-            <h1 className="page-hero__title">Hi, I'm Victor.</h1>
+            <h1 className="page-hero__title">I'm Victor</h1>
             <p className="page-hero__lede">
               Security engineer building the agentic SOC, where agents do the first look and people make the call.
             </p>
@@ -65,6 +77,21 @@ const AboutPage = ({ location }) => {
             view close.
           </p>
 
+          <h2>Certifications</h2>
+
+          <ul className="certs">
+            {CERTIFICATIONS.map(cert => (
+              <li key={cert.name} className={cert.expired ? "certs__item is-expired" : "certs__item"}>
+                <span className="certs__name">{cert.name}</span>
+                <span className="certs__meta">
+                  {cert.issuer}
+                  {cert.date ? ` · ${cert.date}` : ""}
+                  {cert.expired && <span className="certs__badge">expired {cert.expired}</span>}
+                </span>
+              </li>
+            ))}
+          </ul>
+
           <h2>About this blog</h2>
 
           <p>
@@ -80,7 +107,8 @@ const AboutPage = ({ location }) => {
           <p>
             I'm happy to talk with people building similar systems, and open to conversations about roles where this work
             matters. The best places to reach me are <a href="https://www.linkedin.com/in/victorlimasec/">LinkedIn</a>,{" "}
-            <a href="https://github.com/V1ctorLima">GitHub</a> and <a href="mailto:me@vlima.in">me@vlima.in</a>.
+            <a href="https://github.com/V1ctorLima">GitHub</a> and email at{" "}
+            <span className="obfuscated-email" aria-label="me at vlima dot in">me [at] vlima [dot] in</span>.
           </p>
         </div>
       </div>

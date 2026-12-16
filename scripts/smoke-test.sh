@@ -53,7 +53,7 @@ check() { # check <expected> <path> [host]
 
 if docker exec "$NAME" nginx -t >/dev/null 2>&1; then echo "ok    nginx -t"; else echo "FAIL  nginx -t"; docker exec "$NAME" nginx -t || true; FAILED=1; fi
 
-for path in / /blog/ /tags/ /about/ /privacy/ /rss.xml /version.txt; do check 200 "$path"; done
+for path in / /blog/ /tags/ /about/ /privacy/ /rss.xml /version.txt /favicon.ico /favicon.svg; do check 200 "$path"; done
 for slug in $(grep -rhoE '^slug:[[:space:]]*"?[a-z0-9-]+"?' "$ROOT/content/blog" | sed -E 's/^slug:[[:space:]]*"?([a-z0-9-]+)"?/\1/'); do
   check 200 "/blog/$slug/"
 done

@@ -508,4 +508,16 @@ body { font-feature-settings: "cv11", "ss01"; }
 .h1-card__label { font-family: var(--font-mono); font-size: 0.66rem; color: var(--muted); }
 .h1-card__label mark { background: var(--marker); color: inherit; padding: 0 3px; }
 .h1-card__foot { display: block; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); font-family: var(--font-mono); font-size: 0.66rem; color: var(--muted); }
+.h1-card + .gh-card { margin-top: -16px; }
+.gh-card__grid { grid-template-columns: repeat(3, 1fr); }
 [data-theme="dark"] .h1-card__label mark { background: rgba(255, 224, 102, 0.22); }
+
+/* ---------- Certifications (about) ---------- */
+.prose ul.certs { list-style: none; padding: 0; margin: 0 0 1.6em; border-top: 1px dashed var(--line); }
+.prose ul.certs li.certs__item { margin: 0; padding: 9px 0; border-bottom: 1px dashed var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; }
+.prose ul.certs li.certs__item::before { content: none; }
+.certs__name { font-weight: 600; color: var(--text); }
+.certs__meta { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); align-self: center; }
+.certs__item.is-expired .certs__name { color: var(--text-soft); }
+.certs__badge { margin-left: 8px; padding: 1px 6px; border: 1px solid var(--line-strong); border-radius: 4px; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.obfuscated-email { font-family: var(--font-mono); font-size: 0.92em; white-space: nowrap; }
