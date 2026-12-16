@@ -17,7 +17,7 @@ const AboutPage = ({ location }) => {
             </p>
           </div>
           <StaticImage
-            src="../images/avatar_redondo2.jpeg"
+            src="../images/avatar-github.jpg"
             alt="Victor Lima"
             placeholder="blurred"
             layout="fixed"
