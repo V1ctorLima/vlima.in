@@ -24,6 +24,7 @@ POSTS = {
     "anatomy": BLOG / "2026/12/06-anatomy-of-an-agentic-triage-pipeline",
     "roles": BLOG / "2026/12/10-new-roles-for-the-agentic-soc",
     "dac": BLOG / "2026/12/14-detection-as-code-from-scratch",
+    "age": BLOG / "2026/12/16-detection-engineering-in-the-age-of-agents",
 }
 
 
@@ -185,12 +186,38 @@ def dac_figures():
     c.save(out("dac", "figure-1-pipeline.svg"), "Pipeline: rule, pull request, lint, test, convert, deploy, monitor, back to a pull request")
 
 
+# ------------------------------------------------- Age of agents post ---
+def age_figures():
+    c = Canvas(800, 430, "The agent drafts, a person decides", "Where an LLM helps in a detection's life, and the gate that stays human")
+    xs = [32, 160, 288, 416, 544, 672]
+    y, w, h = 112, 104, 60
+    stages = ["Hypothesis", "Rule", "Tests", "Deploy", "Triage", "Tuning"]
+    boxes = [c.node(x, y, w, h, s, kind="system", size=12.5) for x, s in zip(xs, stages)]
+    for a, b in zip(boxes, boxes[1:]):
+        c.arrow(a, b)
+    help_ = [("reads intel,", "proposes hunts"), ("drafts query", "+ intent"), ("writes benign", "+ evasive cases"),
+             ("", ""), ("first look at", "every alert"), ("proposes", "tuning PRs")]
+    gate = [("picks what", "to detect"), ("reviews the", "logic"), ("approves", "the fixtures"),
+            ("merge is", "the deploy"), ("makes the", "call"), ("keeps true", "positives")]
+    c.text(24, 210, "AGENT", size=10, fill=MUTED, weight=600)
+    c.text(24, 300, "HUMAN GATE", size=10, fill=MUTED, weight=600)
+    for x, (a, b), (g1, g2), box in zip(xs, help_, gate, boxes):
+        if a:
+            ag = c.node(x, 220, w, 52, a, kind="agent", sub=b, size=11.5)
+            c.line(x + w / 2, y + h, x + w / 2, 216, stroke=COBALT, dash="4 4")
+        hu = c.node(x, 310, w, 52, g1, kind="human", sub=g2, size=11.5)
+    c.note(32, 392, "Agents make each step faster. None of the yellow boxes can be handed over without losing ownership.")
+    c.legend([("system", "lifecycle step"), ("agent", "agent assist"), ("human", "human gate")], y=414)
+    c.save(out("age", "figure-1-lifecycle.svg"), "Detection lifecycle in six steps, with an agent assist under five of them and a human gate under all six")
+
+
 if __name__ == "__main__":
     minhash_figures()
     why_figures()
     anatomy_figures()
     roles_figures()
     dac_figures()
+    age_figures()
     for post, d in POSTS.items():
         for f in sorted(d.glob("figure-*.svg")):
             print(f.relative_to(ROOT))
