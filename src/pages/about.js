@@ -4,18 +4,6 @@ import { StaticImage } from "gatsby-plugin-image"
 import Layout from "../components/Layout"
 import Seo from "../components/Seo"
 
-/* Newest first. `expired` marks certifications that have lapsed. */
-const CERTIFICATIONS = [
-  { name: "AWS Certified Security – Specialty", issuer: "Amazon Web Services", date: "Nov 2023", expired: "Nov 2026" },
-  { name: "Splunk Core Certified User", issuer: "Splunk", date: "Apr 2021" },
-  { name: "Offensive Security Web Expert (OSWE)", issuer: "OffSec", date: "Jul 2020" },
-  { name: "Offensive Security Certified Expert (OSCE)", issuer: "OffSec", date: "Jun 2019" },
-  { name: "AWS Certified Solutions Architect – Associate", issuer: "Amazon Web Services", date: "Jul 2018", expired: "Jul 2021" },
-  { name: "Offensive Security Certified Professional (OSCP)", issuer: "OffSec", date: "Feb 2018" },
-  { name: "Certified Ethical Hacker (CEH)", issuer: "EC-Council" },
-  { name: "Security+", issuer: "CompTIA" },
-]
-
 const AboutPage = ({ location }) => {
   return (
     <Layout location={location}>
@@ -76,21 +64,6 @@ const AboutPage = ({ location }) => {
             SIEM, EDR and identity logs. Outside work I hunt bugs on HackerOne and play CTFs, which keeps the attacker's
             view close.
           </p>
-
-          <h2>Certifications</h2>
-
-          <ul className="certs">
-            {CERTIFICATIONS.map(cert => (
-              <li key={cert.name} className={cert.expired ? "certs__item is-expired" : "certs__item"}>
-                <span className="certs__name">{cert.name}</span>
-                <span className="certs__meta">
-                  {cert.issuer}
-                  {cert.date ? ` · ${cert.date}` : ""}
-                  {cert.expired && <span className="certs__badge">expired {cert.expired}</span>}
-                </span>
-              </li>
-            ))}
-          </ul>
 
           <h2>About this blog</h2>
 

@@ -26,11 +26,15 @@ const GitHubCard = () => {
   const asOf = g.fetched_at
     ? new Date(g.fetched_at).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" })
     : null
+  const years = g.created_at
+    ? Math.floor((new Date(g.fetched_at || Date.now()) - new Date(g.created_at)) / (365.25 * 24 * 3600 * 1000))
+    : null
   const stats = [
     [g.followers, "Followers"],
     [g.following, "Following"],
     [g.public_repos, "Public repos"],
-    [g.stars, "Stars earned"],
+    // stars only once there are some; until then, how long the account has been around
+    g.stars > 0 ? [g.stars, "Stars earned"] : [years, "Years on GitHub"],
   ]
 
   return (
@@ -49,7 +53,7 @@ const GitHubCard = () => {
       </span>
       <span className="h1-card__foot">
         @{g.username}
-        {typeof g.public_gists === "number" ? ` · ${g.public_gists} gists` : ""}
+        {typeof g.public_gists === "number" ? ` · ${g.public_gists} ${g.public_gists === 1 ? "gist" : "gists"}` : ""}
         {asOf ? ` · as of ${asOf}` : ""}
       </span>
     </a>
