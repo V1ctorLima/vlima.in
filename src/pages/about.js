@@ -1,16 +1,33 @@
 import * as React from "react"
-import { graphql } from "gatsby"
+import { StaticImage } from "gatsby-plugin-image"
 
 import Layout from "../components/Layout"
 import Seo from "../components/Seo"
 
-const AboutPage = ({ data, location }) => {
+const AboutPage = ({ location }) => {
   return (
-    <Layout location={location} title="About Me">
+    <Layout location={location}>
       <div className="page">
-        <h1 className="page-title">About Me</h1>
+        <header className="about-hero">
+          <div>
+            <p className="eyebrow">About</p>
+            <h1 className="page-hero__title">Hi, I'm Victor.</h1>
+            <p className="page-hero__lede">
+              Security engineer focused on detection, response and automation. This site is where I think out loud.
+            </p>
+          </div>
+          <StaticImage
+            src="../images/avatar_redondo2.jpeg"
+            alt="Victor Lima"
+            placeholder="blurred"
+            layout="fixed"
+            width={160}
+            height={160}
+            className="about-hero__photo"
+          />
+        </header>
         
-        <div className="page-content">
+        <div className="prose">
           <p>
             I'm <strong>Victor Lima</strong>, a Security Engineer with a passion for building robust security solutions and sharing knowledge with the community.
           </p>

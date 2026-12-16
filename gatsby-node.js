@@ -153,6 +153,8 @@ exports.createSchemaCustomization = ({ actions }) => {
       slug: String
       featuredImage: File @fileByRelativePath
       tags: [String]
+      illustration: String
+      palette: String
     }
   `)
 } 

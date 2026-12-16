@@ -18,12 +18,12 @@ const PageTemplate = ({
         itemScope
         itemType="http://schema.org/Article"
       >
-        <header className="page-header">
-          <h1 className="page-title" itemProp="headline">{page.frontmatter.title}</h1>
+        <header className="page-hero">
+          <h1 className="page-hero__title" itemProp="headline">{page.frontmatter.title}</h1>
         </header>
-        
+
         <section
-          className="page-content"
+          className="prose"
           itemProp="articleBody"
         >
           {children}

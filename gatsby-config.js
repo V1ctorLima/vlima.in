@@ -4,9 +4,9 @@
 module.exports = {
   siteMetadata: {
     title: `Victor Lima`,
-    description: `Personal website and blog with clean, minimalist design`,
+    description: `Security engineering, detection and the things Victor Lima is learning along the way.`,
     author: `Victor Lima`,
-    siteUrl: `https://victorlima.com`,
+    siteUrl: `https://vlima.in`,
   },
   plugins: [
     `gatsby-plugin-image`,
@@ -42,6 +42,15 @@ module.exports = {
           rehypePlugins: [],
         },
         gatsbyRemarkPlugins: [
+          {
+            resolve: `gatsby-remark-autolink-headers`,
+            options: {
+              icon: false,
+              className: `heading-anchor`,
+              removeAccents: true,
+              elements: [`h1`, `h2`, `h3`],
+            },
+          },
           {
             resolve: `gatsby-remark-images`,
             options: {

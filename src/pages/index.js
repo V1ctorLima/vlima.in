@@ -4,181 +4,206 @@ import { StaticImage } from "gatsby-plugin-image"
 
 import Layout from "../components/Layout"
 import Seo from "../components/Seo"
+import PostCard from "../components/PostCard"
 import TagList from "../components/TagList"
+import Illustration from "../components/Illustration"
+import DESIGN from "../design"
+
+const FOCUS = [
+  {
+    title: "Agentic triage",
+    body: "Designing agent workflows that investigate alerts with an analyst, and the new roles that appear around them.",
+    motif: "network",
+    palette: "clay",
+  },
+  {
+    title: "Detection as code",
+    body: "Treating detections like software: versioned, tested, reviewed and shipped through a pipeline.",
+    motif: "layers",
+    palette: "sage",
+  },
+  {
+    title: "Threat hunting & detection",
+    body: "Finding the signal in noisy telemetry, from hypotheses and hunts to the math behind correlation.",
+    motif: "signal",
+    palette: "sky",
+  },
+]
+
+const INTRO =
+  "I build detection and response systems for security teams. Lately that means agentic workflows for alert triage, detection as code and the architecture that holds it all together."
+
+const tagCounts = tags => Object.fromEntries(tags.map(t => [t.fieldValue, t.totalCount]))
+
+const FocusGrid = () => (
+  <div className="focus-grid">
+    {FOCUS.map(item => (
+      <div className="focus-card" key={item.title}>
+        <div className="focus-card__art">
+          <Illustration seed={item.title} motif={item.motif} palette={item.palette} />
+        </div>
+        <h3>{item.title}</h3>
+        <p>{item.body}</p>
+      </div>
+    ))}
+  </div>
+)
+
+/* A. Editorial: big statement, illustration, featured article. */
+const HomeEditorial = ({ posts, tags }) => {
+  const [featured, ...rest] = posts
+  return (
+    <>
+      <section className="hero">
+        <div className="hero__text">
+          <p className="eyebrow">Security engineer · Detection & response</p>
+          <h1 className="hero__title">Notes on detection engineering, agentic triage and the systems behind them.</h1>
+          <div className="hero__intro">
+            <StaticImage src="../images/avatar_redondo2.jpeg" alt="Victor Lima" placeholder="blurred" layout="fixed" width={48} height={48} className="avatar" />
+            <p>I'm <Link to="/about/">Victor Lima</Link>. {INTRO}</p>
+          </div>
+          <div className="hero__actions">
+            <Link to="/blog/" className="button button--primary">Read the writing</Link>
+            <Link to="/about/" className="button">About me</Link>
+          </div>
+        </div>
+        <div className="hero__art">
+          <Illustration seed="vlima-home-3" motif="network" palette="clay" title="Illustration of a network of connected nodes" />
+        </div>
+      </section>
+
+      {featured && (
+        <section className="section">
+          <div className="section__head">
+            <h2 className="section__title">Latest writing</h2>
+            <Link to="/blog/" className="text-link">All articles →</Link>
+          </div>
+          <PostCard post={featured} variant="feature" />
+          {rest.length > 0 && (
+            <div className="post-grid">
+              {rest.slice(0, 3).map(post => <PostCard key={post.id} post={post} variant="tile" />)}
+            </div>
+          )}
+        </section>
+      )}
+
+      <section className="section">
+        <div className="section__head">
+          <h2 className="section__title">What I write about</h2>
+        </div>
+        <FocusGrid />
+        <TagList tags={tags.map(t => t.fieldValue)} counts={tagCounts(tags)} className="tag-list--spaced" />
+      </section>
+    </>
+  )
+}
+
+/* B. Field notes: sticky profile on the left, a chronological log on the right. */
+const HomeFieldNotes = ({ posts, tags }) => (
+  <div className="fn-home">
+    <aside className="fn-profile">
+      <StaticImage src="../images/avatar_redondo2.jpeg" alt="Victor Lima" placeholder="blurred" layout="fixed" width={88} height={88} className="avatar" />
+      <h1 className="fn-profile__name">Victor Lima</h1>
+      <p className="fn-profile__role">Security engineer · Detection & response</p>
+      <p className="fn-profile__bio">{INTRO}</p>
+      <ul className="fn-profile__links">
+        <li><a href="https://github.com/V1ctorLima">GitHub ↗</a></li>
+        <li><a href="https://www.linkedin.com/in/victorlimasec/">LinkedIn ↗</a></li>
+        <li><a href="/rss.xml">RSS ↗</a></li>
+        <li><Link to="/about/">About →</Link></li>
+      </ul>
+      <p className="fn-profile__label">Topics</p>
+      <TagList tags={tags.map(t => t.fieldValue)} counts={tagCounts(tags)} />
+    </aside>
+    <section className="fn-log">
+      <p className="fn-log__label">Log · {posts.length} entries</p>
+      {posts.map((post, i) => (
+        <PostCard key={post.id} post={post} variant="log" index={posts.length - i} />
+      ))}
+      <p className="fn-log__more"><Link to="/blog/">Full archive →</Link></p>
+      <div className="fn-focus">
+        <p className="fn-log__label">Currently working on</p>
+        <FocusGrid />
+      </div>
+    </section>
+  </div>
+)
+
+/* C. Detection lab: dark console hero with stats and a bento grid of articles. */
+const HomeLab = ({ posts, tags }) => {
+  const [featured, ...rest] = posts
+  return (
+    <>
+      <section className="lab-hero">
+        <p className="lab-hero__prompt"><span>~/vlima</span> $ whoami</p>
+        <h1 className="lab-hero__title">
+          Building <em>detection systems</em>, agentic triage and the engineering behind them.
+        </h1>
+        <p className="lab-hero__intro">{INTRO}</p>
+        <div className="hero__actions">
+          <Link to="/blog/" className="button button--primary">Read the writing</Link>
+          <Link to="/about/" className="button">About me</Link>
+        </div>
+        <dl className="lab-stats">
+          <div><dt>Articles</dt><dd>{posts.length}</dd></div>
+          <div><dt>Topics</dt><dd>{tags.length}</dd></div>
+          <div><dt>Last update</dt><dd>{featured ? featured.frontmatter.date : "Soon"}</dd></div>
+          <div><dt>Focus</dt><dd>Agentic triage</dd></div>
+        </dl>
+      </section>
+
+      <section className="section">
+        <div className="section__head">
+          <h2 className="section__title"><span className="lab-index">01</span> Latest signals</h2>
+          <Link to="/blog/" className="text-link">All articles →</Link>
+        </div>
+        <div className="bento">
+          {featured && <PostCard post={featured} variant="feature" />}
+          {rest.slice(0, 4).map(post => <PostCard key={post.id} post={post} variant="tile" />)}
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="section__head">
+          <h2 className="section__title"><span className="lab-index">02</span> Research areas</h2>
+        </div>
+        <FocusGrid />
+      </section>
+    </>
+  )
+}
+
+const HOMES = { editorial: HomeEditorial, fieldnotes: HomeFieldNotes, lab: HomeLab }
 
 const IndexPage = ({ data, location }) => {
-  const siteTitle = data.site.siteMetadata?.title || `Title`
-  // Filter out posts without a slug and ensure they're from the blog directory
-  const posts = data.allMdx.nodes.filter(post => 
-    post.frontmatter.slug && 
-    post.internal.contentFilePath.includes('/blog/')
-  );
-
+  const Home = HOMES[DESIGN]
   return (
-    <Layout location={location} title={siteTitle}>
-      <div className="home-hero">
-        <div className="hero-content">
-          <div className="profile-image-container">
-            <StaticImage
-              src="../images/avatar_redondo2.jpeg"
-              alt="Victor Lima"
-              placeholder="blurred"
-              layout="fixed"
-              width={200}
-              height={200}
-              className="profile-image"
-              imgStyle={{ borderRadius: "50%" }}
-            />
-          </div>
-          <h1 style={{ 
-            fontSize: "3rem", 
-            marginBottom: "1.5rem",
-            letterSpacing: "-0.03em",
-            lineHeight: "1.2",
-            textAlign: "center"
-          }}>
-            Hi, I'm Victor Lima
-          </h1>
-          <p style={{ 
-            fontSize: "1.3rem", 
-            maxWidth: "600px", 
-            marginBottom: "2rem",
-            lineHeight: "1.7",
-            color: "var(--color-text)",
-            textAlign: "center",
-            margin: "0 auto 2rem auto"
-          }}>
-            Security engineer and technology enthusiast. I write about security,
-            detection engineering, software development, and share my experiences in the tech industry.
-          </p>
-          <div className="hero-buttons" style={{ textAlign: "center" }}>
-            <Link 
-              to="/blog" 
-              style={{
-                background: "var(--color-primary)",
-                color: "white",
-                padding: "0.75rem 1.5rem",
-                borderRadius: "2px",
-                fontWeight: "500",
-                marginRight: "1.5rem",
-                display: "inline-block",
-                fontFamily: "var(--font-sans)",
-                fontSize: "1rem"
-              }}
-            >
-              Read My Blog
-            </Link>
-            <Link 
-              to="/about"
-              style={{
-                border: "1px solid var(--color-border)",
-                padding: "0.75rem 1.5rem",
-                borderRadius: "2px",
-                fontWeight: "500",
-                display: "inline-block",
-                fontFamily: "var(--font-sans)",
-                fontSize: "1rem"
-              }}
-            >
-              About Me
-            </Link>
-          </div>
-        </div>
-      </div>
-      
-      <div style={{ marginTop: "5rem" }}>
-        <h2 style={{ 
-          fontSize: "2rem", 
-          marginBottom: "1.5rem",
-          letterSpacing: "-0.015em"
-        }}>Latest Posts</h2>
-        <div className="post-grid" style={{ 
-          display: "grid", 
-          gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", 
-          gap: "2rem",
-          marginTop: "2rem"
-        }}>
-          {posts.length > 0 ? (
-            posts.map(post => (
-              <Link 
-                to={`/blog/${post.frontmatter.slug}`} 
-                key={post.id}
-                style={{ textDecoration: "none", color: "inherit" }}
-              >
-                <div className="post-list-item">
-                  <h3 className="post-title" style={{ 
-                    fontSize: "1.4rem", 
-                    marginBottom: "0.5rem",
-                    letterSpacing: "-0.01em"
-                  }}>{post.frontmatter.title}</h3>
-                  <p className="post-date">{post.frontmatter.date}</p>
-                  
-                  {post.frontmatter.tags && post.frontmatter.tags.length > 0 && (
-                    <TagList tags={post.frontmatter.tags} style={{ marginTop: "0.5rem", marginBottom: "0.5rem" }} />
-                  )}
-                  
-                  <p style={{ fontSize: "1.1rem", lineHeight: "1.6" }}>
-                    {post.frontmatter.description || post.excerpt}
-                  </p>
-                </div>
-              </Link>
-            ))
-          ) : (
-            <p>No blog posts found. Start writing your first post in the content/blog directory.</p>
-          )}
-        </div>
-        {posts.length > 0 && (
-          <div style={{ textAlign: "center", marginTop: "3rem" }}>
-            <Link 
-              to="/blog"
-              style={{
-                border: "1px solid var(--color-border)",
-                padding: "0.75rem 1.5rem",
-                borderRadius: "2px",
-                fontWeight: "500",
-                display: "inline-block",
-                fontFamily: "var(--font-sans)",
-                fontSize: "1rem"
-              }}
-            >
-              View All Posts
-            </Link>
-          </div>
-        )}
-      </div>
+    <Layout location={location} wide>
+      <Home posts={data.allMdx.nodes} tags={data.tags.group} />
     </Layout>
   )
 }
 
-export const Head = () => <Seo title="Home" />
+export const Head = () => <Seo title="Victor Lima" />
 
 export const pageQuery = graphql`
   query {
-    site {
-      siteMetadata {
-        title
-      }
-    }
     allMdx(
       sort: { frontmatter: { date: DESC } }
-      limit: 3
+      filter: { internal: { contentFilePath: { regex: "/content/blog/" } }, frontmatter: { slug: { ne: null } } }
+      limit: 10
     ) {
       nodes {
-        excerpt
-        id
-        internal {
-          contentFilePath
-        }
-        frontmatter {
-          date(formatString: "MMMM DD, YYYY")
-          title
-          slug
-          description
-          tags
-        }
+        ...PostCardFields
+      }
+    }
+    tags: allMdx(filter: { internal: { contentFilePath: { regex: "/content/blog/" } } }) {
+      group(field: { frontmatter: { tags: SELECT } }) {
+        fieldValue
+        totalCount
       }
     }
   }
 `
 
-export default IndexPage 
+export default IndexPage

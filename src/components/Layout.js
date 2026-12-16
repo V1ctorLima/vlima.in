@@ -1,66 +1,82 @@
 import React from "react"
 import { Link } from "gatsby"
+import "@fontsource-variable/inter"
+import "@fontsource-variable/source-serif-4/opsz.css"
+import "@fontsource-variable/source-serif-4/opsz-italic.css"
+import "@fontsource-variable/jetbrains-mono"
 import "../styles/layout.css"
-import "@fortawesome/fontawesome-free/css/all.min.css"
-import githubIcon from "../images/icons8-github.gif"
-import linkedinIcon from "../images/icons8-linkedin-50.png"
-import emailIcon from "../images/icons8-mail.gif"
-import rssIcon from "../images/icons8-rss-96.png"
+import "../styles/designs/fieldnotes.css"
+import "../styles/designs/lab.css"
+import { GitHubIcon, LinkedInIcon, MailIcon, RssIcon } from "./Icons"
+import ThemeToggle from "./ThemeToggle"
+import DESIGN from "../design"
 
-const Layout = ({ location, title, children }) => {
-  const rootPath = `${__PATH_PREFIX__}/`
-  const isRootPath = location.pathname === rootPath
-  
+const MARKS = { editorial: "v", fieldnotes: "§", lab: ">_" }
+
+const NAV = [
+  { to: "/blog/", label: "Writing", match: p => p.startsWith("/blog") },
+  { to: "/tags/", label: "Topics", match: p => p.startsWith("/tags") },
+  { to: "/about/", label: "About", match: p => p.startsWith("/about") },
+]
+
+const openMail = e => {
+  e.preventDefault()
+  window.location.href = "mailto:" + ["me", "vlima.in"].join("@")
+}
+
+const Layout = ({ location, children, wide = false }) => {
+  const pathname = location?.pathname || "/"
+
   return (
-    <div className="global-wrapper" data-is-root-path={isRootPath}>
-      <header className="global-header">
-        <div className="header-content">
-          <div className="header-left">
-            {isRootPath ? (
-              <h1 className="main-heading">
-                <Link to="/">{title}</Link>
-              </h1>
-            ) : (
-              <h3 className="header-link-home">
-                <Link to="/">{title}</Link>
-              </h3>
-            )}
-          </div>
-          
-          <div className="header-right">
-            <div className="header-row">
-              <div className="social-icons">
-                <a href="https://github.com/V1ctorLima" className="social-icon" target="_blank" rel="noopener noreferrer">
-                  <img src={githubIcon} alt="GitHub" />
-                </a>
-                <a href="https://www.linkedin.com/in/victorlimasec/" className="social-icon" target="_blank" rel="noopener noreferrer">
-                  <img src={linkedinIcon} alt="LinkedIn" />
-                </a>
-                <a href="javascript:location.href = 'mailto:' + ['me','vlima.in'].join('@')" className="social-icon" target="_blank" rel="noopener noreferrer">
-                  <img src={emailIcon} alt="Email" />
-                </a>
-                <a href="/rss.xml" className="social-icon" target="_blank" rel="noopener noreferrer">
-                  <img src={rssIcon} alt="RSS" />
-                </a>
-              </div>
-            </div>
-            <div className="header-row">
-              <nav className="nav-links">
-                <Link to="/">Home</Link>
-                <Link to="/blog">Blog</Link>
-                <Link to="/tags">Tags</Link>
-                <Link to="/about">About</Link>
-              </nav>
-            </div>
+    <div className="site">
+      <a className="skip-link" href="#main">Skip to content</a>
+      <header className="site-header">
+        <div className="site-header__inner">
+          <Link to="/" className="wordmark" aria-label="Victor Lima, home">
+            <span className="wordmark__mark" aria-hidden="true">{MARKS[DESIGN]}</span>
+            <span className="wordmark__text">vlima<span className="wordmark__dot">.</span>in</span>
+          </Link>
+
+          <nav className="site-nav" aria-label="Main">
+            {NAV.map(item => (
+              <Link key={item.to} to={item.to} className={item.match(pathname) ? "is-active" : undefined}>
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+
+          <div className="site-actions">
+            <a href="https://github.com/V1ctorLima" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><GitHubIcon /></a>
+            <a href="https://www.linkedin.com/in/victorlimasec/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><LinkedInIcon /></a>
+            <a href="/rss.xml" aria-label="RSS feed"><RssIcon /></a>
+            <ThemeToggle />
           </div>
         </div>
       </header>
-      <main>{children}</main>
-      <footer>
-        © 2023 - {new Date().getFullYear()}
+
+      <main id="main" className={wide ? "site-main site-main--wide" : "site-main"}>
+        {children}
+      </main>
+
+      <footer className="site-footer">
+        <div className="site-footer__inner">
+          <div>
+            <p className="site-footer__name">Victor Lima</p>
+            <p className="site-footer__tag">Security engineering, detection and the things I am learning along the way.</p>
+          </div>
+          <div className="site-footer__links">
+            <Link to="/blog/">Writing</Link>
+            <Link to="/tags/">Topics</Link>
+            <Link to="/about/">About</Link>
+            <a href="/rss.xml">RSS</a>
+            <a href="#contact" onClick={openMail}><MailIcon /> Email</a>
+            <Link to="/privacy/">Privacy</Link>
+          </div>
+        </div>
+        <p className="site-footer__copy">© 2023–{new Date().getFullYear()} Victor Lima</p>
       </footer>
     </div>
   )
 }
 
-export default Layout 
+export default Layout
