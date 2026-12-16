@@ -139,6 +139,24 @@ for (const file of files) {
     warn(file, `description looks like a placeholder: "${desc}"`)
   }
 
+  // Local images must ship with the post.
+  const bodyNoCode = body.replace(/```[\s\S]*?```/g, "")
+  const images = [
+    ...[...bodyNoCode.matchAll(/!\[[^\]]*\]\(\s*([^)\s]+)/g)].map(m => m[1]),
+    ...[...bodyNoCode.matchAll(/<img[^>]*\ssrc=["']([^"']+)["']/gi)].map(m => m[1]),
+  ]
+  for (const src of images) {
+    if (/^(https?:|data:|\/)/.test(src)) continue
+    if (!existsSync(join(dirname(file), decodeURIComponent(src)))) {
+      warn(file, `image "${src}" is not in the post folder, so it shows as broken`)
+    }
+  }
+
+  // The title comes from frontmatter; a "# " heading in the body repeats it or breaks the outline.
+  for (const m of bodyNoCode.matchAll(/^# (.+)$/gm)) {
+    warn(file, `body uses a level-1 heading "# ${m[1].trim()}"; start sections at "##"`)
+  }
+
   // Blog content is English only.
   const prose = body.replace(/```[\s\S]*?```/g, "").replace(/`[^`]*`/g, "")
   const pt = prose.match(PT_WORDS) || []

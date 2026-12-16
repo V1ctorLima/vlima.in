@@ -1,3 +1,4 @@
+/* global globalThis */
 import React, { useState } from "react"
 import { Highlight, Prism } from "prism-react-renderer"
 
@@ -23,6 +24,15 @@ const LABELS = {
 
 // No inline colours: tokens are coloured by CSS (see .code-block in fieldnotes.css)
 // so the same markup works in light and dark mode.
+// Prism names tokens after grammar parts ("tag", "title", "number"...), which
+// collide with the site's own classes (.tag is a topic chip). Prefix them.
+const tokenClass = className =>
+  (className || "")
+    .split(/\s+/)
+    .filter(Boolean)
+    .map(c => (c === "token" ? c : `tok-${c}`))
+    .join(" ")
+
 const NO_THEME = { plain: {}, styles: [] }
 
 const CopyButton = ({ text }) => {
@@ -68,9 +78,9 @@ const CodeBlock = ({ code, language = "text", title }) => {
                 const { style, ...lineProps } = getLineProps({ line })
                 return (
                   <span key={i} {...lineProps} className={`code-line ${lineProps.className || ""}`}>
-                    {line.map((token, key) => {
-                      const { style: _s, ...tokenProps } = getTokenProps({ token })
-                      return <span key={key} {...tokenProps} />
+                    {line.filter(token => !token.empty).map((token, key) => {
+                      const { style: _s, className, ...tokenProps } = getTokenProps({ token })
+                      return <span key={key} {...tokenProps} className={tokenClass(className)} />
                     })}
                     {"\n"}
                   </span>

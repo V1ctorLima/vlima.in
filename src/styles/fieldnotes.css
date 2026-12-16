@@ -388,16 +388,16 @@ body { font-feature-settings: "cv11", "ss01"; }
   opacity: 0.55;
   user-select: none;
 }
-.token.comment, .token.prolog, .token.doctype, .token.cdata { color: var(--tok-comment); font-style: italic; }
-.token.keyword, .token.selector, .token.important, .token.atrule, .token.tag { color: var(--tok-keyword); }
-.token.string, .token.char, .token.attr-value, .token.regex, .token.inserted { color: var(--tok-string); }
-.token.number, .token.boolean, .token.constant, .token.symbol { color: var(--tok-number); }
-.token.function, .token.class-name { color: var(--tok-function); }
-.token.builtin, .token.variable, .token.property, .token.attr-name { color: var(--tok-builtin); }
-.token.punctuation, .token.operator { color: var(--tok-punct); }
-.token.deleted { color: var(--tok-number); }
-.token.bold { font-weight: 600; }
-.token.italic { font-style: italic; }
+.token.tok-comment, .token.tok-prolog, .token.tok-doctype, .token.tok-cdata { color: var(--tok-comment); font-style: italic; }
+.token.tok-keyword, .token.tok-selector, .token.tok-important, .token.tok-atrule, .token.tok-tag { color: var(--tok-keyword); }
+.token.tok-string, .token.tok-char, .token.tok-attr-value, .token.tok-regex, .token.tok-inserted { color: var(--tok-string); }
+.token.tok-number, .token.tok-boolean, .token.tok-constant, .token.tok-symbol { color: var(--tok-number); }
+.token.tok-function, .token.tok-class-name { color: var(--tok-function); }
+.token.tok-builtin, .token.tok-variable, .token.tok-property, .token.tok-attr-name { color: var(--tok-builtin); }
+.token.tok-punctuation, .token.tok-operator { color: var(--tok-punct); }
+.token.tok-deleted { color: var(--tok-number); }
+.token.tok-bold { font-weight: 600; }
+.token.tok-italic { font-style: italic; }
 
 /* Tables */
 .table-wrap {
