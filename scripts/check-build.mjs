@@ -12,7 +12,7 @@ import { join, relative, resolve } from "node:path"
 
 const PUBLIC = resolve(process.argv[2] || "public")
 const CONTENT = resolve(process.argv[3] || "content/blog")
-const REQUIRED = ["index.html", "404.html", "blog/index.html", "tags/index.html", "about/index.html", "privacy/index.html", "rss.xml", "version.txt"]
+const REQUIRED = ["index.html", "404.html", "blog/index.html", "tags/index.html", "about/index.html", "privacy/index.html", "rss.xml", "version.txt", "favicon.ico", "favicon.svg", "apple-touch-icon.png"]
 
 const errors = []
 const gh = Boolean(process.env.GITHUB_ACTIONS)

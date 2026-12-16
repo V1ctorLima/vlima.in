@@ -20,8 +20,8 @@ FROM nginx:alpine
 
 WORKDIR /app
 
-# Same paths as before: nginx serves /app/public, the favicon comes from
-# /app/src/images and the deploy validation lists /app/src/pages.
+# Same paths as before: nginx serves /app/public (favicons included) and
+# the deploy validation lists /app/src/pages.
 COPY --from=build /app/public /app/public
 COPY --from=build /app/src /app/src
 

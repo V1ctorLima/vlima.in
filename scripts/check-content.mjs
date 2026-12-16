@@ -13,7 +13,7 @@ import { readFileSync, readdirSync, statSync, existsSync } from "node:fs"
 import { join, relative, dirname, resolve } from "node:path"
 
 const ROOT = resolve(process.argv[2] || "content/blog")
-const ILLUSTRATIONS = ["network", "layers", "signal", "orbit", "grid"]
+const ILLUSTRATIONS = ["network", "layers", "signal", "orbit", "grid", "funnel", "radar", "pipeline", "shield", "steps", "terminal"]
 const REQUIRED = ["title", "date", "slug", "description", "tags"]
 // Common Portuguese function words; English posts almost never use them.
 const PT_WORDS = /\b(não|você|também|isso|então|porque|são|está|uma|para|pelo|pela|como|mais|quando)\b/giu

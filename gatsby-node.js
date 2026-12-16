@@ -155,6 +155,19 @@ exports.createSchemaCustomization = ({ actions }) => {
       tags: [String]
       illustration: String
     }
+
+    type GitHubProfile implements Node {
+      username: String
+      url: String
+      created_at: Date
+      followers: Int
+      following: Int
+      public_repos: Int
+      public_gists: Int
+      stars: Int
+      fetched_at: Date
+      live: Boolean
+    }
   `)
 } 
 
@@ -169,7 +182,12 @@ exports.createSchemaCustomization = ({ actions }) => {
 const HACKERONE_USER = "r31dxtreme"
 const HACKERONE_FIELDS = ["reputation", "rank", "signal", "impact", "signal_percentile", "impact_percentile", "report_count", "target_count"]
 
-exports.sourceNodes = async ({ actions, createNodeId, createContentDigest, reporter }) => {
+exports.sourceNodes = async args => {
+  await sourceHackerOne(args)
+  await sourceGitHub(args)
+}
+
+const sourceHackerOne = async ({ actions, createNodeId, createContentDigest, reporter }) => {
   const snapshot = require("./src/data/hackerone.json")
   let profile = { ...snapshot, live: false }
 
@@ -204,6 +222,64 @@ exports.sourceNodes = async ({ actions, createNodeId, createContentDigest, repor
     ...profile,
     id: createNodeId(`hackerone-${HACKERONE_USER}`),
     internal: { type: "HackerOneProfile", contentDigest: createContentDigest(profile) },
+  })
+}
+
+/*
+ * GitHub profile numbers (followers, public repositories, stars on owned
+ * repositories) from the public REST API, with src/data/github.json as the
+ * fallback. GITHUB_OFFLINE=1 skips the fetch. Unauthenticated calls are
+ * enough: a build makes two of them.
+ */
+const GITHUB_USER = "V1ctorLima"
+
+const sourceGitHub = async ({ actions, createNodeId, createContentDigest, reporter }) => {
+  const snapshot = require("./src/data/github.json")
+  let profile = { ...snapshot, live: false }
+
+  if (process.env.GITHUB_OFFLINE !== "1") {
+    try {
+      const get = async path => {
+        const res = await fetch(`https://api.github.com${path}`, {
+          headers: { Accept: "application/vnd.github+json", "User-Agent": "vlima.in-build" },
+          signal: AbortSignal.timeout(8000),
+        })
+        if (!res.ok) throw new Error(`HTTP ${res.status} on ${path}`)
+        return res.json()
+      }
+      const user = await get(`/users/${GITHUB_USER}`)
+      if (typeof user.followers !== "number" || typeof user.public_repos !== "number") {
+        throw new Error("unexpected response")
+      }
+      const repos = await get(`/users/${GITHUB_USER}/repos?per_page=100&type=owner`)
+      const stars = Array.isArray(repos)
+        ? repos.filter(r => !r.fork).reduce((sum, r) => sum + (r.stargazers_count || 0), 0)
+        : null
+      profile = {
+        ...snapshot,
+        created_at: user.created_at || snapshot.created_at,
+        followers: user.followers,
+        following: user.following,
+        public_repos: user.public_repos,
+        public_gists: user.public_gists,
+        stars,
+        fetched_at: new Date().toISOString(),
+        live: true,
+      }
+      reporter.info(
+        `GitHub (live): ${JSON.stringify({ created_at: profile.created_at, followers: profile.followers, following: profile.following, public_repos: profile.public_repos, public_gists: profile.public_gists, stars: profile.stars })}`
+      )
+    } catch (err) {
+      reporter.warn(`GitHub: using the snapshot from ${snapshot.fetched_at || "never"} (${err.message})`)
+    }
+  }
+
+  actions.createNode({
+    username: GITHUB_USER,
+    url: `https://github.com/${GITHUB_USER}`,
+    ...profile,
+    id: createNodeId(`github-${GITHUB_USER}`),
+    internal: { type: "GitHubProfile", contentDigest: createContentDigest(profile) },
   })
 }
 

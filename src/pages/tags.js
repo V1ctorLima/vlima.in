@@ -3,11 +3,12 @@ import { Link, graphql } from "gatsby"
 
 import Layout from "../components/Layout"
 import Seo from "../components/Seo"
-import Illustration from "../components/Illustration"
+import Illustration, { motifsForTopics } from "../components/Illustration"
 import { tagSlug } from "../components/Tag"
 
 const TagsPage = ({ data, location }) => {
   const groups = [...data.allMdx.group].sort((a, b) => b.totalCount - a.totalCount)
+  const motifs = motifsForTopics(groups.map(g => g.fieldValue))
 
   return (
     <Layout location={location} wide>
@@ -20,7 +21,7 @@ const TagsPage = ({ data, location }) => {
       <div className="topic-grid">
         {groups.map(group => (
           <Link key={group.fieldValue} to={`/tags/${tagSlug(group.fieldValue)}/`} className="topic-card">
-            <Illustration seed={`topic-${group.fieldValue}`} />
+            <Illustration seed={`topic-${group.fieldValue}`} motif={motifs[group.fieldValue]} />
             <div className="topic-card__body">
               <span className="topic-card__name">{group.fieldValue}</span>
               <span className="topic-card__count">
