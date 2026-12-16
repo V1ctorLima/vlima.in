@@ -1,17 +1,14 @@
 import React from "react"
 import { Link } from "gatsby"
-import "@fontsource-variable/inter"
-import "@fontsource-variable/source-serif-4/opsz.css"
-import "@fontsource-variable/source-serif-4/opsz-italic.css"
-import "@fontsource-variable/jetbrains-mono"
+import "@fontsource-variable/ibm-plex-sans/wdth.css"
+import "@fontsource-variable/ibm-plex-sans/wdth-italic.css"
+import "@fontsource/ibm-plex-mono/400.css"
+import "@fontsource/ibm-plex-mono/500.css"
+import "@fontsource/ibm-plex-mono/600.css"
 import "../styles/layout.css"
-import "../styles/designs/fieldnotes.css"
-import "../styles/designs/lab.css"
+import "../styles/fieldnotes.css"
 import { GitHubIcon, LinkedInIcon, MailIcon, RssIcon } from "./Icons"
 import ThemeToggle from "./ThemeToggle"
-import DESIGN from "../design"
-
-const MARKS = { editorial: "v", fieldnotes: "§", lab: ">_" }
 
 const NAV = [
   { to: "/blog/", label: "Writing", match: p => p.startsWith("/blog") },
@@ -33,7 +30,7 @@ const Layout = ({ location, children, wide = false }) => {
       <header className="site-header">
         <div className="site-header__inner">
           <Link to="/" className="wordmark" aria-label="Victor Lima, home">
-            <span className="wordmark__mark" aria-hidden="true">{MARKS[DESIGN]}</span>
+            <span className="wordmark__mark" aria-hidden="true">§</span>
             <span className="wordmark__text">vlima<span className="wordmark__dot">.</span>in</span>
           </Link>
 

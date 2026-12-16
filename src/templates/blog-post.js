@@ -106,7 +106,6 @@ export const pageQuery = graphql`
         description
         tags
         illustration
-        palette
         featuredImage {
           childImageSharp {
             gatsbyImageData(width: 1200, placeholder: BLURRED, formats: [AUTO, WEBP, AVIF])

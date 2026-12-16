@@ -1,33 +1,23 @@
 import React from "react"
-import DESIGN from "../design"
 
 /*
- * Generative editorial illustrations.
+ * Generated notebook illustrations.
  *
- * Every post gets a flat, hand-drawn-feeling illustration that is derived
+ * Every post gets a small technical drawing that is derived
  * deterministically from a seed (usually the post slug), so the same post
  * always renders the same picture and no image files need to be produced.
  *
  * A post can pin the look through frontmatter:
  *   illustration: network | layers | signal | orbit | grid
- *   palette: clay | sage | sky | sand | lilac | coral
  */
 
-export const PALETTES = {
-  clay: { bg: "#d9a483", ink: "#1f1e1d", paper: "#f6f1e7", pop: "#f0d9b5" },
-  sage: { bg: "#a9b796", ink: "#1f1e1d", paper: "#f6f1e7", pop: "#e3cf9e" },
-  sky: { bg: "#a3bccb", ink: "#1f1e1d", paper: "#f6f1e7", pop: "#e9b38f" },
-  sand: { bg: "#e2d3b3", ink: "#1f1e1d", paper: "#faf7f0", pop: "#c8553d" },
-  lilac: { bg: "#c3b6d1", ink: "#1f1e1d", paper: "#f6f1e7", pop: "#e8c37b" },
-  coral: { bg: "#e39572", ink: "#1f1e1d", paper: "#f6f1e7", pop: "#a9b796" },
-}
-
-// The other design directions re-ink every illustration in their own style.
-const DESIGN_PALETTES = {
-  // Monochrome paper with a single warm accent.
-  fieldnotes: base => ({ bg: "#efece4", ink: "#1a1a1a", paper: "#fbfaf6", pop: base.bg }),
-  // Line art glowing on a dark console.
-  lab: () => ({ bg: "#121821", ink: "#5ee6a8", paper: "#0d1218", pop: "#183a2d" }),
+// Notebook style: cobalt ink on dot-grid paper with a highlighter accent.
+// Colours come from CSS variables so the drawings follow light and dark mode.
+const NOTEBOOK = {
+  bg: "var(--illo-bg)",
+  ink: "var(--illo-ink)",
+  paper: "var(--illo-paper)",
+  pop: "var(--illo-pop)",
 }
 
 export const MOTIFS = ["network", "layers", "signal", "orbit", "grid"]
@@ -57,8 +47,9 @@ const round = n => Math.round(n * 10) / 10
 
 // A line with a gentle bow so strokes feel drawn rather than ruled.
 const wobblyLine = (rand, x1, y1, x2, y2, amount = 6) => {
-  const mx = (x1 + x2) / 2 + (rand() - 0.5) * amount
-  const my = (y1 + y2) / 2 + (rand() - 0.5) * amount
+  const bend = (rand() - 0.5) * amount * 0.15
+  const mx = (x1 + x2) / 2 + bend
+  const my = (y1 + y2) / 2 + bend
   return `M${round(x1)} ${round(y1)} Q${round(mx)} ${round(my)} ${round(x2)} ${round(y2)}`
 }
 
@@ -68,7 +59,7 @@ const wobblyCircle = (rand, cx, cy, r, jitter = 0.06) => {
   const pts = []
   for (let i = 0; i < steps; i++) {
     const a = (i / steps) * Math.PI * 2
-    const rr = r * (1 + (rand() - 0.5) * jitter)
+    const rr = r * (1 + (rand() - 0.5) * jitter * 0.1)
     pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr])
   }
   let d = `M${round((pts[0][0] + pts[1][0]) / 2)} ${round((pts[0][1] + pts[1][1]) / 2)}`
@@ -218,11 +209,12 @@ const Grid = ({ rand, c }) => {
 
 const RENDERERS = { network: Network, layers: Layers, signal: Signal, orbit: Orbit, grid: Grid }
 
-const Illustration = ({ seed = "vlima", motif, palette, className = "", title }) => {
+const Illustration = ({ seed = "vlima", motif, className = "", title }) => {
   const rand = makeRandom(seed)
-  const paletteKeys = Object.keys(PALETTES)
-  const basePalette = PALETTES[palette] || PALETTES[paletteKeys[Math.floor(rand() * paletteKeys.length)]]
-  const chosenPalette = DESIGN_PALETTES[DESIGN] ? DESIGN_PALETTES[DESIGN](basePalette) : basePalette
+  rand() // keep the sequence stable for existing seeds
+  const chosenPalette = NOTEBOOK
+  const figure = String((hashString(seed) % 97) + 1).padStart(2, "0")
+  const gridId = `dots-${hashString(seed).toString(36)}`
   const chosenMotif = RENDERERS[motif] ? motif : MOTIFS[Math.floor(rand() * MOTIFS.length)]
   const Motif = RENDERERS[chosenMotif]
   return (
@@ -235,7 +227,14 @@ const Illustration = ({ seed = "vlima", motif, palette, className = "", title })
       preserveAspectRatio="xMidYMid meet"
       style={{ background: chosenPalette.bg }}
     >
+      <defs>
+        <pattern id={gridId} width="16" height="16" patternUnits="userSpaceOnUse">
+          <circle cx="1" cy="1" r="1" fill="var(--illo-dot)" />
+        </pattern>
+      </defs>
+      <rect x="-400" y="-400" width="1200" height="1050" fill={`url(#${gridId})`} />
       <Motif rand={rand} c={chosenPalette} />
+      <text x="14" y={H - 12} className="illustration__fig">fig. {figure}</text>
     </svg>
   )
 }

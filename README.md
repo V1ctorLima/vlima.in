@@ -5,12 +5,16 @@ Personal website and blog built with Gatsby, featuring modern web technologies a
 ## Tech Stack
 
 - **Frontend**: Gatsby, React, MDX
-- **Styling**: CSS Modules
+- **Styling**: plain CSS (`src/styles/layout.css` + `src/styles/fieldnotes.css` theme), IBM Plex via Fontsource
 - **Deployment**: Docker, Nginx
 - **CI/CD**: GitHub Actions
 
 ## Features
 
+- "Field notes" design: dot-grid paper, cobalt ink, highlighter accent, IBM Plex
+- Article pages with sticky numbered contents, reading progress and reading time
+- Generated illustration per post (set `illustration: network | layers | signal | orbit | grid` in frontmatter to pin one; a `featuredImage` wins when present)
+- Light and dark mode
 - Responsive design
 - MDX support for interactive content
 - RSS feed

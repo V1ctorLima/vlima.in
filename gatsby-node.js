@@ -154,7 +154,6 @@ exports.createSchemaCustomization = ({ actions }) => {
       featuredImage: File @fileByRelativePath
       tags: [String]
       illustration: String
-      palette: String
     }
   `)
 } 

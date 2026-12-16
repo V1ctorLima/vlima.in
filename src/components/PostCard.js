@@ -11,7 +11,7 @@ export const PostVisual = ({ post, className = "" }) => {
   if (image) {
     return <GatsbyImage image={image} alt="" className={`post-visual ${className}`} />
   }
-  return <Illustration seed={fm.slug || fm.title} motif={fm.illustration} palette={fm.palette} className={`post-visual ${className}`} />
+  return <Illustration seed={fm.slug || fm.title} motif={fm.illustration} className={`post-visual ${className}`} />
 }
 
 const summary = post => {
@@ -55,7 +55,6 @@ export const postCardFields = graphql`
       description
       tags
       illustration
-      palette
       featuredImage {
         childImageSharp {
           gatsbyImageData(width: 600, placeholder: BLURRED, formats: [AUTO, WEBP, AVIF])
