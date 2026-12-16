@@ -44,6 +44,7 @@ The design is called **Field notes**: dot-grid paper, cobalt ink and a highlight
 - Public HackerOne numbers (reputation, rank, impact, signal) in the home profile. They are
   pulled at build time, with `src/data/hackerone.json` as the fallback when HackerOne is unreachable.
   Set `HACKERONE_OFFLINE=1` to skip the request.
+- Every post gets a 1200×630 social preview card (`og:image`, large Twitter card) in the same style.
 - Light and dark mode, responsive, with an RSS feed.
 
 ## Stack
@@ -73,7 +74,9 @@ illustration: layers        # optional: network | layers | signal | orbit | grid
 ---
 ```
 
-Run `node scripts/check-content.mjs` to validate it before you push. CI runs the same check.
+Then run `python3 scripts/make-social-cards.py` to draw its social preview card (`static/og/<slug>.png`,
+the image LinkedIn and X show when the post is shared), and `node scripts/check-content.mjs` to validate
+it before you push. CI runs the same check.
 
 ## Preview locally (Docker)
 

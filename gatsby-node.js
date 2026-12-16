@@ -1,3 +1,6 @@
+const fs = require("fs")
+const path = require("path")
+
 /**
  * @type {import('gatsby').GatsbyNode['createPages']}
  */
@@ -49,11 +52,16 @@ exports.createPages = async ({ graphql, actions, reporter }) => {
       const previousPostId = index === 0 ? null : posts[index - 1].id
       const nextPostId = index === posts.length - 1 ? null : posts[index + 1].id
 
+      // Social preview card from scripts/make-social-cards.py, or the site default.
+      const card = `/og/${post.frontmatter.slug}.png`
+      const ogImage = fs.existsSync(path.join(__dirname, "static", card)) ? card : "/og/default.png"
+
       createPage({
         path: `/blog/${post.frontmatter.slug}`,
         component: `${blogPost}?__contentFilePath=${post.internal.contentFilePath}`,
         context: {
           id: post.id,
+          ogImage,
           previousPostId,
           nextPostId,
         },

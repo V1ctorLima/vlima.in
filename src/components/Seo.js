@@ -1,7 +1,7 @@
 import React from "react"
 import { useStaticQuery, graphql } from "gatsby"
 
-const Seo = ({ description, title, type = "website", children }) => {
+const Seo = ({ description, title, type = "website", image, pathname, children }) => {
   const { site } = useStaticQuery(
     graphql`
       query {
@@ -10,6 +10,7 @@ const Seo = ({ description, title, type = "website", children }) => {
             title
             description
             author
+            siteUrl
           }
         }
       }
@@ -18,6 +19,10 @@ const Seo = ({ description, title, type = "website", children }) => {
 
   const metaDescription = description || site.siteMetadata.description
   const defaultTitle = site.siteMetadata?.title
+  const siteUrl = (site.siteMetadata?.siteUrl || "").replace(/\/$/, "")
+  // Social preview card, made by scripts/make-social-cards.py.
+  const imageUrl = `${siteUrl}${image || "/og/default.png"}`
+  const pageUrl = pathname ? `${siteUrl}${pathname}` : null
 
   return (
     <>
@@ -30,7 +35,15 @@ const Seo = ({ description, title, type = "website", children }) => {
       <meta property="og:title" content={title} />
       <meta property="og:description" content={metaDescription} />
       <meta property="og:type" content={type} />
-      <meta name="twitter:card" content="summary" />
+      <meta property="og:site_name" content={defaultTitle} />
+      {pageUrl && <meta property="og:url" content={pageUrl} />}
+      {pageUrl && <link rel="canonical" href={pageUrl} />}
+      <meta property="og:image" content={imageUrl} />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+      <meta property="og:image:alt" content={title} />
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:image" content={imageUrl} />
       <meta name="twitter:creator" content={site.siteMetadata?.author || ``} />
       <meta name="twitter:title" content={title} />
       <meta name="twitter:description" content={metaDescription} />
