@@ -11,6 +11,9 @@ COPY . .
 # Accept build arguments for environment variables
 ARG GATSBY_GA_MEASUREMENT_ID
 ENV GATSBY_GA_MEASUREMENT_ID=$GATSBY_GA_MEASUREMENT_ID
+# Commit being built; written to /version.txt so a deploy can be verified from outside.
+ARG GIT_SHA=unknown
+ENV GIT_SHA=$GIT_SHA
 
 RUN npm run build
 
