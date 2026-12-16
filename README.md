@@ -41,6 +41,9 @@ The design is called **Field notes**: dot-grid paper, cobalt ink and a highlight
   - GFM tables, footnotes and task lists.
   - GitHub-style `> [!NOTE]` alerts.
   - Heading anchors and image captions.
+- Public HackerOne numbers (reputation, rank, impact, signal) in the home profile. They are
+  pulled at build time, with `src/data/hackerone.json` as the fallback when HackerOne is unreachable.
+  Set `HACKERONE_OFFLINE=1` to skip the request.
 - Light and dark mode, responsive, with an RSS feed.
 
 ## Stack

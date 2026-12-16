@@ -1,0 +1,16 @@
+{
+  "username": "r31dxtreme",
+  "url": "https://hackerone.com/r31dxtreme",
+  "created_at": "2018-01-02T17:04:23.702Z",
+  "verified": true,
+  "cleared": true,
+  "reputation": 597,
+  "rank": 3657,
+  "signal": 4.37037037037037,
+  "impact": 31.25,
+  "signal_percentile": 73,
+  "impact_percentile": 98,
+  "report_count": 16,
+  "target_count": 14,
+  "fetched_at": "2026-12-16T10:55:00Z"
+}

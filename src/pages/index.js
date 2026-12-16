@@ -2,6 +2,7 @@ import * as React from "react"
 import { Link, graphql } from "gatsby"
 import { StaticImage } from "gatsby-plugin-image"
 
+import HackerOneCard from "../components/HackerOneCard"
 import Layout from "../components/Layout"
 import Seo from "../components/Seo"
 import PostCard from "../components/PostCard"
@@ -57,8 +58,10 @@ const HomeFieldNotes = ({ posts, tags }) => (
         <li><a href="https://github.com/V1ctorLima">GitHub ↗</a></li>
         <li><a href="https://www.linkedin.com/in/victorlimasec/">LinkedIn ↗</a></li>
         <li><a href="/rss.xml">RSS ↗</a></li>
+        <li><a href="https://hackerone.com/r31dxtreme">HackerOne ↗</a></li>
         <li><Link to="/about/">About →</Link></li>
       </ul>
+      <HackerOneCard />
       <p className="fn-profile__label">Topics</p>
       <TagList tags={tags.map(t => t.fieldValue)} counts={tagCounts(tags)} />
     </aside>

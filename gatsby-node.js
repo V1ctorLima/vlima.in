@@ -157,3 +157,52 @@ exports.createSchemaCustomization = ({ actions }) => {
     }
   `)
 } 
+
+/**
+ * HackerOne profile numbers for the home page.
+ * Pulled from the public profile at build time; when HackerOne cannot be
+ * reached the committed snapshot in src/data/hackerone.json is used, so a
+ * HackerOne outage never breaks a build or a deploy.
+ *
+ * @type {import('gatsby').GatsbyNode['sourceNodes']}
+ */
+const HACKERONE_USER = "r31dxtreme"
+const HACKERONE_FIELDS = ["reputation", "rank", "signal", "impact", "signal_percentile", "impact_percentile", "report_count", "target_count"]
+
+exports.sourceNodes = async ({ actions, createNodeId, createContentDigest, reporter }) => {
+  const snapshot = require("./src/data/hackerone.json")
+  let profile = { ...snapshot, live: false }
+
+  if (process.env.HACKERONE_OFFLINE !== "1") {
+    try {
+      const res = await fetch(`https://hackerone.com/${HACKERONE_USER}`, {
+        headers: { Accept: "application/json" },
+        signal: AbortSignal.timeout(8000),
+      })
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      const data = await res.json()
+      const bad = HACKERONE_FIELDS.filter(k => typeof data[k] !== "number")
+      if (bad.length) throw new Error(`unexpected response (missing ${bad.join(", ")})`)
+      profile = {
+        ...snapshot,
+        ...Object.fromEntries(HACKERONE_FIELDS.map(k => [k, data[k]])),
+        verified: Boolean(data.verified),
+        cleared: Boolean(data.cleared),
+        created_at: data.created_at || snapshot.created_at,
+        fetched_at: new Date().toISOString(),
+        live: true,
+      }
+      reporter.info(`HackerOne: reputation ${profile.reputation}, rank ${profile.rank} (live)`)
+    } catch (err) {
+      reporter.warn(`HackerOne: using the snapshot from ${snapshot.fetched_at} (${err.message})`)
+    }
+  }
+
+  actions.createNode({
+    username: HACKERONE_USER,
+    url: `https://hackerone.com/${HACKERONE_USER}`,
+    ...profile,
+    id: createNodeId(`hackerone-${HACKERONE_USER}`),
+    internal: { type: "HackerOneProfile", contentDigest: createContentDigest(profile) },
+  })
+}

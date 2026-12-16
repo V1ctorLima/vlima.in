@@ -483,3 +483,22 @@ body { font-feature-settings: "cv11", "ss01"; }
 }
 .panel__title { font-size: 0.9rem; }
 .post__body .footnotes h2 { counter-increment: none; }
+
+/* ---------- HackerOne card (home profile) ---------- */
+.h1-card {
+  display: block; margin: -8px 0 28px; padding: 14px 16px 12px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--bg);
+  color: var(--text); text-decoration: none; transition: border-color .15s ease;
+}
+.h1-card:hover { border-color: var(--accent); }
+.h1-card__head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+.h1-card__title { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text); font-weight: 600; }
+.h1-card__since { font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted); }
+.h1-card:hover .h1-card__since { color: var(--accent-ink); }
+.h1-card__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+.h1-card__stat { display: flex; flex-direction: column; }
+.h1-card__value { font-size: 1.05rem; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; color: var(--text); }
+.h1-card__label { font-family: var(--font-mono); font-size: 0.66rem; color: var(--muted); }
+.h1-card__label mark { background: var(--marker); color: inherit; padding: 0 3px; }
+.h1-card__foot { display: block; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); font-family: var(--font-mono); font-size: 0.66rem; color: var(--muted); }
+[data-theme="dark"] .h1-card__label mark { background: rgba(255, 224, 102, 0.22); }
