@@ -2,6 +2,7 @@ import React from "react"
 import { MDXProvider } from "@mdx-js/react"
 import Panel from "./Panel"
 import CodeBlock from "./CodeBlock"
+import { isExternal, isNumeric, parseFence, platformOf } from "../utils/platforms"
 import {
   BookIcon, GitHubIcon, GitLabIcon, HackerOneIcon, LinkedInIcon, PackageIcon, PaperIcon, TargetIcon,
   WikipediaIcon, XIcon, YouTubeIcon,
@@ -12,22 +13,6 @@ const textOf = node => {
   if (typeof node === "string" || typeof node === "number") return String(node)
   if (Array.isArray(node)) return node.map(textOf).join("")
   return textOf(node.props?.children)
-}
-
-// ```lang title="file.py" {2,4-5}  ->  { language, title, highlight: Set {2, 4, 5} }
-const parseFence = (className = "", metastring = "") => {
-  const language = (className.match(/language-([\w+-]+)/) || [])[1] || "text"
-  const title = (metastring.match(/title="([^"]+)"/) || [])[1]
-  const ranges = (metastring.replace(/"[^"]*"/g, "").match(/\{([\d,\s-]+)\}/) || [])[1]
-  const highlight = new Set()
-  if (ranges) {
-    for (const part of ranges.split(",")) {
-      const [a, b] = part.trim().split("-").map(Number)
-      if (!Number.isFinite(a)) continue
-      for (let n = a; n <= (Number.isFinite(b) ? b : a); n++) highlight.add(n)
-    }
-  }
-  return { language, title, highlight }
 }
 
 const Pre = ({ children, ...rest }) => {
@@ -96,11 +81,10 @@ const Table = props => (
   </div>
 )
 
-// Cells that hold a number (12, 0.92, 3,000, 41%, ~2 s, +18 ms, 5x) line up on the right
-// in tabular figures, unless the Markdown already set an alignment.
-const NUMERIC = /^[~≈<>±+\-−$€]?\s?\d[\d.,\s]*(%|x|×|ms|s|min|h|k|M|B|GB|MB|pp)?$/
+// Cells that hold a number line up on the right in tabular figures, unless the
+// Markdown already set an alignment.
 const cell = Tag => ({ children, style, ...props }) => {
-  const numeric = !style?.textAlign && NUMERIC.test(textOf(children).trim())
+  const numeric = !style?.textAlign && isNumeric(textOf(children))
   return (
     <Tag style={style} className={numeric ? "num" : undefined} {...props}>
       {children}
@@ -113,47 +97,29 @@ const cell = Tag => ({ children, style, ...props }) => {
  * they point to (GitHub, HackerOne, MITRE ATT&CK, arXiv...), so a reader can see
  * where a link goes before clicking it. Unknown sites get a plain ↗.
  */
-const PLATFORMS = [
-  { test: h => h === "github.com" || h.endsWith(".github.com") || h === "gist.github.com", name: "GitHub", Icon: GitHubIcon },
-  { test: h => h === "gitlab.com", name: "GitLab", Icon: GitLabIcon },
-  { test: h => h === "hackerone.com", name: "HackerOne", Icon: HackerOneIcon },
-  { test: h => h.endsWith("linkedin.com"), name: "LinkedIn", Icon: LinkedInIcon },
-  { test: h => h.endsWith("youtube.com") || h === "youtu.be", name: "YouTube", Icon: YouTubeIcon },
-  { test: h => h === "x.com" || h === "twitter.com", name: "X", Icon: XIcon },
-  { test: h => h.endsWith("wikipedia.org"), name: "Wikipedia", Icon: WikipediaIcon },
-  { test: h => h === "arxiv.org" || h.endsWith(".acm.org") || h === "doi.org" || h.endsWith("usenix.org"), name: "Paper", Icon: PaperIcon },
-  { test: h => h === "attack.mitre.org" || h === "atlas.mitre.org" || h.endsWith("cve.org") || h === "nvd.nist.gov", name: "MITRE", Icon: TargetIcon },
-  { test: h => h.endsWith("npmjs.com") || h === "pypi.org" || h === "crates.io" || h === "pkg.go.dev", name: "Package", Icon: PackageIcon },
-  { test: h => /^(docs|developer|learn|developers)\./.test(h) || h.endsWith("readthedocs.io"), name: "Docs", Icon: BookIcon },
-]
-
-export const platformOf = href => {
-  try {
-    const host = new URL(href).hostname.replace(/^www\./, "")
-    return PLATFORMS.find(p => p.test(host)) || null
-  } catch (e) {
-    return null
-  }
+const ICONS = {
+  github: GitHubIcon, gitlab: GitLabIcon, hackerone: HackerOneIcon, linkedin: LinkedInIcon, youtube: YouTubeIcon,
+  x: XIcon, wikipedia: WikipediaIcon, paper: PaperIcon, mitre: TargetIcon, package: PackageIcon, docs: BookIcon,
 }
 
 const Anchor = ({ href = "", children, className, ...props }) => {
-  const external = /^https?:\/\//.test(href) && !/^https?:\/\/(www\.)?vlima\.in(\/|$)/.test(href)
-  if (!external || (className && className.includes("heading-anchor"))) {
+  if (!isExternal(href) || (className && className.includes("heading-anchor"))) {
     return <a href={href} className={className} {...props}>{children}</a>
   }
   const platform = platformOf(href)
+  const Icon = platform && ICONS[platform.key]
   return (
     <a
       href={href}
       className={`ext-link${platform ? " ext-link--platform" : ""}${className ? ` ${className}` : ""}`}
       target="_blank"
       rel="noopener noreferrer"
-      data-platform={platform ? platform.name.toLowerCase() : undefined}
+      data-platform={platform ? platform.key : undefined}
       {...props}
     >
-      {platform && (
+      {Icon && (
         <span className="ext-link__icon" title={platform.name}>
-          <platform.Icon />
+          <Icon />
         </span>
       )}
       {children}

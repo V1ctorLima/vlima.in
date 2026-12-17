@@ -38,15 +38,25 @@ Personal blog of Victor Lima, built with Gatsby 5 + MDX and served by Nginx in D
 - Ideas live in `content/ideas/<slug>/index.md` with `title`, `date`, `updated`, `slug`,
   `description`, `status` (idea, exploring, building, shipped), `area` (defense, offense, purple,
   research), `order` and `tags`.
+- Projects live in `content/projects/<slug>/index.md` with `title`, `date`, `updated`, `slug`,
+  `description`, `status` (planned, building, released, archived), `kind` (security, tooling, web),
+  `repo` (a public GitHub URL; required when released), `repoPrivate: true` instead of `repo` for a
+  repository that is not public yet (never link it), `posts` and `ideas` (slugs it connects to),
+  `order` and `tags`. Posts and ideas a project lists show a "Part of the project" link back.
+- The top nav is Home, Blog, Ideas, Projects, About, in that order (a contract test holds it).
 - Home (`src/pages/index.js`) is the introduction; About (`src/pages/about.js`) is the longer
-  reference page. Both, plus Blog and Ideas, are built for `/` and `/pt/` from gatsby-node.
+  reference page. Every page in `src/pages/` but 404 is built for `/` and `/pt/` from gatsby-node.
 - In Markdown, external links get the icon of their platform automatically (GitHub, HackerOne,
   MITRE, arXiv...), numeric table cells right-align, and code fences take `title="x"` and
   line highlights like `{2,4-6}`.
 
 ## Checks
 
-- Before pushing, run `node scripts/check-content.mjs`, and after a build run
-  `node scripts/check-build.mjs public content/blog`. CI also runs `scripts/smoke-test.sh` on
-  the production image. Never weaken or skip a check to get CI green.
+- Before pushing, run `node scripts/check-content.mjs`, `npm run lint` and `npm test` (unit and
+  contract tests), and after a build run `node scripts/check-build.mjs public content/blog` and
+  `npm run test:site` (functional tests on `public/`; `PUBLIC_DIR=<dir>` for a build copied out
+  of Docker). CI runs all of them on every pull request, plus `scripts/smoke-test.sh` on the
+  production image. Never weaken or skip a check or a test to get CI green.
+- A new rule we agree on gets a contract test in `tests/contract/`; a new helper gets unit tests
+  in `tests/unit/`; a new page or section gets covered by `tests/functional/site.test.mjs`.
 - Dependencies are locked: change them with `npm install <pkg>` and commit `package-lock.json`.

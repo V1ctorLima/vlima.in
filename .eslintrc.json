@@ -1,0 +1,25 @@
+{
+  "root": true,
+  "parser": "@babel/eslint-parser",
+  "parserOptions": {
+    "requireConfigFile": false,
+    "sourceType": "module",
+    "ecmaVersion": 2021,
+    "babelOptions": { "presets": ["@babel/preset-react"] }
+  },
+  "env": { "browser": true, "node": true, "es2021": true },
+  "plugins": ["react", "react-hooks", "jsx-a11y"],
+  "extends": ["eslint:recommended", "plugin:react/recommended", "plugin:react-hooks/recommended", "plugin:jsx-a11y/recommended"],
+  "settings": { "react": { "version": "18.3" } },
+  "rules": {
+    "react/prop-types": "off",
+    "react/react-in-jsx-scope": "off",
+    "react/display-name": "off",
+    "react/no-unescaped-entities": "off",
+    "no-unused-vars": ["error", { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_", "ignoreRestSiblings": true }]
+  },
+  "overrides": [
+    { "files": ["tests/**/*.mjs", "scripts/**/*.mjs"], "parserOptions": { "sourceType": "module" } }
+  ],
+  "ignorePatterns": ["public/", ".cache/", "node_modules/", "static/"]
+}

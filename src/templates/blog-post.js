@@ -7,6 +7,7 @@ import TagList from "../components/TagList"
 import TableOfContents from "../components/TableOfContents"
 import ReadingProgress from "../components/ReadingProgress"
 import { PostVisual } from "../components/PostCard"
+import ProjectBacklinks from "../components/ProjectBacklinks"
 import { formatDate, localePath, t } from "../i18n"
 
 // Rough word count of the MDX source, ignoring code, JSX tags and markup.
@@ -18,7 +19,7 @@ const countWords = (raw = "") =>
     .split(/\s+/)
     .filter(Boolean).length
 
-const BlogPostTemplate = ({ data: { previous, next, mdx: post }, children, location, pageContext }) => {
+const BlogPostTemplate = ({ data: { previous, next, mdx: post, projects }, children, location, pageContext }) => {
   const fm = post.frontmatter
   const lang = pageContext.lang || "en"
   const alt = pageContext.alternatePath
@@ -60,6 +61,7 @@ const BlogPostTemplate = ({ data: { previous, next, mdx: post }, children, locat
 
           <div className="post__body prose" id="article-body" itemProp="articleBody">
             {children}
+            <ProjectBacklinks projects={projects?.nodes} lang={lang} />
           </div>
         </div>
 
@@ -109,7 +111,18 @@ export const Head = ({ data: { mdx: post }, pageContext }) => {
 }
 
 export const pageQuery = graphql`
-  query BlogPostBySlug($id: String!, $previousPostId: String, $nextPostId: String) {
+  query BlogPostBySlug($id: String!, $slug: String, $lang: String = "en", $previousPostId: String, $nextPostId: String) {
+    projects: allMdx(
+      sort: { frontmatter: { order: ASC } }
+      filter: { fields: { collection: { eq: "projects" }, lang: { eq: $lang } }, frontmatter: { posts: { eq: $slug } } }
+    ) {
+      nodes {
+        frontmatter {
+          title
+          slug
+        }
+      }
+    }
     mdx(id: { eq: $id }) {
       id
       excerpt(pruneLength: 160)

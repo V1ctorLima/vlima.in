@@ -1,0 +1,22 @@
+---
+title: "Supply-chain attack atlas"
+date: "2026-12-17"
+updated: "2026-12-17"
+slug: "supply-chain-atlas"
+description: "Hundreds of public software supply-chain attacks, each one written as a chain of steps, in notebooks you can rerun."
+status: building
+kind: security
+repoPrivate: true
+posts: []
+ideas: [supply-chain-attack-atlas]
+order: 2
+tags: [research, supply-chain, threat-hunting]
+---
+
+## What it is
+
+The project behind the [supply-chain attack atlas idea](/ideas/supply-chain-attack-atlas/): a dataset of public incidents and malicious-package reports, normalised into the same fields and mapped to MITRE ATT&CK, with notebooks that look for the patterns a detection could catch.
+
+## Status
+
+Being built in a private repository. It opens, with a write-up on this blog, once the dataset is clean enough to be useful to someone else.

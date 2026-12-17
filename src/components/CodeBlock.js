@@ -1,4 +1,3 @@
-/* global globalThis */
 import React, { useState } from "react"
 import { Highlight, Prism } from "prism-react-renderer"
 
@@ -72,6 +71,8 @@ const CodeBlock = ({ code, language = "text", title, highlight }) => {
       </figcaption>
       <Highlight code={source} language={known ? lang : "text"} theme={NO_THEME} prism={Prism}>
         {({ tokens, getLineProps, getTokenProps }) => (
+          // A wide block scrolls sideways, so it must be reachable by keyboard (WCAG 2.1.1).
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
           <pre className={`code-block__pre${lines > 6 && known && lang !== "text" ? " has-lines" : ""}`} tabIndex={0}>
             <code>
               {tokens.map((line, i) => {

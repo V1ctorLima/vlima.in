@@ -19,9 +19,9 @@ Quase tudo que escrevo aqui descreve uma arquitetura: detecção como código, u
 | Parte | O que faz | Ponto de partida |
 |---|---|---|
 | Detecções | Regras no git, testadas no CI | Regras [Sigma](https://github.com/SigmaHQ/sigma) com logs de teste |
-| Roteador | Deduplica, enriquece, aplica regras fixas | Agrupamento com MinHash do [post sobre similaridade](/blog/finding-duplicate-alerts-with-minhash/) |
+| Roteador | Deduplica, enriquece, aplica regras fixas | Agrupamento com MinHash do [post sobre similaridade](/pt/blog/finding-duplicate-alerts-with-minhash/) |
 | Agente de triagem | Investiga um alerta com consultas somente leitura | Poucas ferramentas: buscar logs, consultar ativo, consultar usuário |
-| Revisão | Encaminha por impacto e confiança | A matriz 2×2 do [post sobre a anatomia](/blog/anatomy-of-an-agentic-triage-pipeline/) |
+| Revisão | Encaminha por impacto e confiança | A matriz 2×2 do [post sobre a anatomia](/pt/blog/anatomy-of-an-agentic-triage-pipeline/) |
 | Avaliação | Compara vereditos com casos rotulados | Um dataset sintético de ataques com respostas conhecidas |
 
 O primeiro marco é chato de propósito: uma fonte de log, cinco regras, um agente e um relatório que diz com que frequência o agente concordou com o rótulo.

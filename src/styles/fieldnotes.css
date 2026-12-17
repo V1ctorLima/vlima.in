@@ -622,3 +622,23 @@ a.lang-switch__item:hover { color: var(--accent-ink); }
 .idea-card__chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .idea-area { font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .idea-area::before { content: "· "; }
+.project-status--building { border-color: transparent; background: var(--marker); color: #0e1525; }
+.project-status--released { border-color: var(--accent); color: var(--accent-ink); background: var(--accent-soft); }
+.project-status--archived { opacity: 0.7; }
+.project-repo { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 0.82rem; }
+.project-repo svg { width: 15px; height: 15px; }
+.prose .project-links { margin-top: 2.6em; padding-top: 1.4em; border-top: 1px solid var(--line); }
+.prose .project-links h2::before { content: none; }
+.post__body .project-links h2 { counter-increment: none; }
+.project-backlinks {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4em 0.9em;
+  margin-top: 2.4em; padding: 0.8em 1em;
+  border: 1px dashed var(--line-strong); border-radius: var(--radius);
+  font-family: var(--font-mono); font-size: 0.85rem;
+}
+.project-backlinks__label { color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.75rem; }
+.project-backlinks a { color: var(--accent); }
+/* Post cards inside a project page sit in .prose: keep them looking like cards, not links in a paragraph. */
+.prose .project-links a:not(.heading-anchor) { text-decoration: none; background-image: none; color: inherit; }
+.prose .project-links a:not(.heading-anchor):hover h3,
+.prose .project-links a:not(.heading-anchor):hover .post-card__title { color: var(--accent-ink); }

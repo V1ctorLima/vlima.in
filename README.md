@@ -101,11 +101,15 @@ Deploy runs only on `main`, and only when every job before it is green.
 
 | Job | Checks | Fails when |
 | --- | --- | --- |
-| **build** | `scripts/check-content.mjs` | A post has missing or invalid frontmatter, a bad or duplicate slug, an unknown illustration, a missing cover image, an English `index.md` that reads as Portuguese, a translation (`index.pt.md`) without a matching original, or an idea with an unknown status |
+| **build** | `scripts/check-content.mjs` | A post has missing or invalid frontmatter, a bad or duplicate slug, an unknown illustration, a missing cover image, an English `index.md` that reads as Portuguese, a translation (`index.pt.md`) without a matching original, an idea with an unknown status or area, or a project with an unknown status or kind, a link to a post or idea that does not exist, or a private repository linked |
 | | `npm ci` | `package-lock.json` is out of sync with `package.json` |
 | | `npm audit --omit=dev` | A runtime dependency has a **critical** advisory |
+| | `npm run lint` | ESLint (with the React, hooks and accessibility rules) reports any error or warning in `src`, `scripts`, `tests` or the Gatsby config |
+| | `npm test`: unit tests (`tests/unit`) | The language helpers (`/pt/` paths, dates) or the Markdown helpers (link platforms, numeric cells, code-fence highlights) change behaviour |
+| | `npm test`: contract tests (`tests/contract`) | One of the rules we agreed on breaks: a post, idea or project without its translation, a translation whose slug, date, tags, status or links differ from the original, a different outline or code blocks between languages, a figure without its `.pt.svg`, a Portuguese text linking to an English page, a UI string missing in one language, a page or nav item without its `/pt/` version, or status lists that disagree between the content check, the components and the strings |
 | | `npm run build` | Gatsby cannot build the site |
-| | `scripts/check-build.mjs` | A key page (English or `/pt/`), a post, idea or translation page, `404.html` or `rss.xml` is missing, or any internal link or asset is broken |
+| | `scripts/check-build.mjs` | A key page (English or `/pt/`), a post, idea, project or translation page, `404.html` or `rss.xml` is missing, or any internal link or asset is broken |
+| | `npm run test:site`: functional tests (`tests/functional`) | On the built site: wrong `<html lang>`, missing title, description or canonical, not exactly one `<h1>`, hreflang pairs that do not exist or do not point back, a nav in the wrong language or order, a language switch to a missing page, English interface text on a `/pt/` page, project pages that do not link their posts and ideas (or are not linked back), or an RSS feed with anything but English posts |
 | **docker** | `scripts/smoke-test.sh` | The production image does not build, or `nginx -t` rejects the production config, or a key page or post is not 200, or CSS has the wrong type, or the origin stops refusing non-Cloudflare clients |
 | **deploy** | SSH to the VPS, `deploy.sh`, then a server-side check | The container is not running, the home page is not 200, or a page from `src/pages` was not built |
 
@@ -136,9 +140,11 @@ sudo journalctl -u vlimain.service -f
 ```
 content/blog/            posts (Markdown / MDX); index.pt.md is the Portuguese translation
 content/ideas/           ideas: projects and research I want to do
+content/projects/        projects: code and data, linked to the posts and ideas behind them
+tests/                   unit, contract and functional tests (node:test, no extra dependencies)
 src/components/          Layout, CodeBlock, Illustration, TableOfContents, …
-src/pages/               home, blog, ideas, tags, about, privacy, 404 (home, blog, ideas, about also at /pt/)
-src/templates/           blog post, idea, tag and page templates
+src/pages/               home, blog, ideas, projects, tags, about, privacy, 404 (all but 404 also at /pt/)
+src/templates/           blog post, idea, project, tag and page templates
 src/i18n.js              languages, /pt/ paths and UI strings
 src/styles/              layout.css + fieldnotes.css
 nginx/                   production config (conf.d) and preview.conf
