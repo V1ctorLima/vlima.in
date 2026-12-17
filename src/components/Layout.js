@@ -1,6 +1,7 @@
 import React from "react"
 import { Link } from "gatsby"
-import "@fontsource-variable/inter"
+import "@fontsource-variable/ibm-plex-sans"
+import "@fontsource-variable/ibm-plex-sans/wght-italic.css"
 import "@fontsource/ibm-plex-mono/400.css"
 import "@fontsource/ibm-plex-mono/500.css"
 import "@fontsource/ibm-plex-mono/600.css"
@@ -89,7 +90,6 @@ const Layout = ({ location, children, wide = false, lang = "en", alternatePath }
         <div className="site-footer__inner">
           <div>
             <p className="site-footer__name">Victor Lima</p>
-            <p className="site-footer__tag">{t(lang, "footer.tag")}</p>
           </div>
           <div className="site-footer__links">
             <Link to={localePath(lang, "/blog/")}>{t(lang, "nav.blog")}</Link>

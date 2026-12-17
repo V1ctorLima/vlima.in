@@ -20,7 +20,7 @@ import { localePath, swapLang, t } from "../i18n"
 const INTRO = {
   en: {
     hello: "Hi, I'm Victor.",
-    role: "Security engineer · Agentic SOC",
+    role: "Security engineer",
     body: [
       <>I'm a security engineer. I build the systems a security team uses to notice an attack and respond to it: the detections, the pipelines they run on and, more and more, the <mark>AI agents that investigate what those detections find</mark>.</>,
       <>I think security operations are in the middle of their biggest change in a long time. Agents can now take the first look at every alert: read the logs, pull the context, and write down what they saw and why. That is a real shift, and an easy one to get wrong. The part I care about is the design around the agent: what it is allowed to touch, who checks its work, how it gets measured, and how people keep ownership of the decisions that matter.</>,
@@ -31,7 +31,7 @@ const INTRO = {
   },
   pt: {
     hello: "Oi, eu sou o Victor.",
-    role: "Engenheiro de segurança · SOC agêntico",
+    role: "Engenheiro de segurança",
     body: [
       <>Sou engenheiro de segurança. Construo os sistemas que um time de segurança usa para perceber um ataque e responder a ele: as detecções, os pipelines onde elas rodam e, cada vez mais, os <mark>agentes de IA que investigam o que essas detecções encontram</mark>.</>,
       <>Acho que operações de segurança estão no meio da maior mudança em muito tempo. Agentes agora conseguem dar a primeira olhada em cada alerta: ler os logs, buscar o contexto e escrever o que viram e por quê. É uma mudança real, e fácil de fazer errado. O que me interessa é o desenho em volta do agente: o que ele pode tocar, quem confere o trabalho dele, como ele é medido e como as pessoas continuam donas das decisões que importam.</>,

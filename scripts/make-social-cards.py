@@ -26,7 +26,7 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BLOG = os.path.join(ROOT, "content", "blog")
 OUT = os.path.join(ROOT, "static", "og")
-FS = os.path.join(ROOT, "node_modules", "@fontsource-variable", "inter", "files")
+FS = os.path.join(ROOT, "node_modules", "@fontsource-variable", "ibm-plex-sans", "files")
 MONO = os.path.join(ROOT, "node_modules", "@fontsource", "ibm-plex-mono", "files")
 
 W, H = 1200, 630
@@ -53,10 +53,10 @@ def woff2_bytes(path):
 _cache = {}
 
 
-def inter(size, weight):
-    key = ("inter", size, weight)
+def sans(size, weight):
+    key = ("sans", size, weight)
     if key not in _cache:
-        data = woff2_bytes(os.path.join(FS, "inter-latin-wght-normal.woff2"))
+        data = woff2_bytes(os.path.join(FS, "ibm-plex-sans-latin-wght-normal.woff2"))
         font = ImageFont.truetype(io.BytesIO(data), size * SCALE)
         font.set_variation_by_axes([weight])
         _cache[key] = font
@@ -188,7 +188,7 @@ def card(title, kicker, description, tags, seed):
     # Title: as large as fits in three lines.
     text_w = gx - 40 - left - 20
     for size in (68, 62, 56, 50, 46):
-        tf = inter(size, 700)
+        tf = sans(size, 700)
         lines = wrap(d, title, tf, s(text_w), 3)
         if not lines[-1].endswith("…"):
             break
@@ -198,7 +198,7 @@ def card(title, kicker, description, tags, seed):
         y += size * 1.12
     y += 18
     if description:
-        df = inter(26, 400)
+        df = sans(26, 400)
         for line in wrap(d, description, df, s(text_w), 3 if len(lines) < 3 else 2):
             d.text((s(left), s(y)), line, font=df, fill=MUTED)
             y += 36
