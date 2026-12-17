@@ -101,11 +101,11 @@ Deploy runs only on `main`, and only when every job before it is green.
 
 | Job | Checks | Fails when |
 | --- | --- | --- |
-| **build** | `scripts/check-content.mjs` | A post has missing or invalid frontmatter, a bad or duplicate slug, an unknown illustration, a missing cover image, or reads as Portuguese |
+| **build** | `scripts/check-content.mjs` | A post has missing or invalid frontmatter, a bad or duplicate slug, an unknown illustration, a missing cover image, an English `index.md` that reads as Portuguese, a translation (`index.pt.md`) without a matching original, or an idea with an unknown status |
 | | `npm ci` | `package-lock.json` is out of sync with `package.json` |
 | | `npm audit --omit=dev` | A runtime dependency has a **critical** advisory |
 | | `npm run build` | Gatsby cannot build the site |
-| | `scripts/check-build.mjs` | A key page, a post page, `404.html` or `rss.xml` is missing, or any internal link or asset is broken |
+| | `scripts/check-build.mjs` | A key page (English or `/pt/`), a post, idea or translation page, `404.html` or `rss.xml` is missing, or any internal link or asset is broken |
 | **docker** | `scripts/smoke-test.sh` | The production image does not build, or `nginx -t` rejects the production config, or a key page or post is not 200, or CSS has the wrong type, or the origin stops refusing non-Cloudflare clients |
 | **deploy** | SSH to the VPS, `deploy.sh`, then a server-side check | The container is not running, the home page is not 200, or a page from `src/pages` was not built |
 
@@ -134,10 +134,12 @@ sudo journalctl -u vlimain.service -f
 ## Repository map
 
 ```
-content/blog/            posts (Markdown / MDX)
+content/blog/            posts (Markdown / MDX); index.pt.md is the Portuguese translation
+content/ideas/           ideas: projects and research I want to do
 src/components/          Layout, CodeBlock, Illustration, TableOfContents, …
-src/pages/               home, blog, tags, about, privacy, 404
-src/templates/           blog post, tag and page templates
+src/pages/               home, blog, ideas, tags, about, privacy, 404 (home, blog, ideas, about also at /pt/)
+src/templates/           blog post, idea, tag and page templates
+src/i18n.js              languages, /pt/ paths and UI strings
 src/styles/              layout.css + fieldnotes.css
 nginx/                   production config (conf.d) and preview.conf
 scripts/                 content, build and Docker checks; static preview; logo generator

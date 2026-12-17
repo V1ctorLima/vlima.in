@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react"
+import { t } from "../i18n"
 
 // Flattens MDX's nested tableOfContents into [{ id, title, depth }].
 export const flattenToc = (items = [], depth = 0) =>
@@ -29,7 +30,7 @@ const useActiveHeading = ids => {
   return active
 }
 
-const TableOfContents = ({ items }) => {
+const TableOfContents = ({ items, lang = "en" }) => {
   const flat = flattenToc(items)
   // Keep the outline readable: two levels at most.
   const minDepth = Math.min(...flat.map(i => i.depth))
@@ -40,8 +41,8 @@ const TableOfContents = ({ items }) => {
   if (entries.length < 2) return null
 
   return (
-    <nav className="toc" aria-label="Table of contents">
-      <p className="toc__label">Contents</p>
+    <nav className="toc" aria-label={t(lang, "toc.label")}>
+      <p className="toc__label">{t(lang, "toc.label")}</p>
       <ol className="toc__list">
         {entries.map(entry => (
           <li key={entry.id} className={`toc__item toc__item--d${entry.depth - minDepth}${entry.id === active ? " is-active" : ""}`}>
@@ -49,7 +50,7 @@ const TableOfContents = ({ items }) => {
           </li>
         ))}
       </ol>
-      <a className="toc__top" href="#top">Back to top ↑</a>
+      <a className="toc__top" href="#top">{t(lang, "toc.top")}</a>
     </nav>
   )
 }

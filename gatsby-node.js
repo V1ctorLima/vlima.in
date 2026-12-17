@@ -1,124 +1,70 @@
 const fs = require("fs")
 const path = require("path")
 
+// Language of a Markdown file: index.pt.md is Portuguese, anything else English.
+// English pages live at the root and Portuguese ones under /pt/ (see src/i18n.js).
+const langOf = file => (/\.pt\.mdx?$/.test(file || "") ? "pt" : "en")
+const localePath = (lang, p) => (lang === "en" ? p : `/${lang}${p}`)
+const collectionOf = file => {
+  const m = (file || "").match(/\/content\/(blog|ideas|pages)\//)
+  return m ? m[1] : null
+}
+
+/**
+ * @type {import('gatsby').GatsbyNode['onCreateNode']}
+ */
+exports.onCreateNode = ({ node, actions }) => {
+  if (node.internal.type !== "Mdx") return
+  const file = node.internal.contentFilePath
+  actions.createNodeField({ node, name: "lang", value: langOf(file) })
+  actions.createNodeField({ node, name: "collection", value: collectionOf(file) })
+}
+
 /**
  * @type {import('gatsby').GatsbyNode['createPages']}
  */
 exports.createPages = async ({ graphql, actions, reporter }) => {
   const { createPage } = actions
 
-  // Define templates
   const blogPost = require.resolve(`./src/templates/blog-post.js`)
+  const ideaTemplate = require.resolve(`./src/templates/idea.js`)
   const pageTemplate = require.resolve(`./src/templates/page.js`)
   const tagTemplate = require.resolve(`./src/templates/tag.js`)
 
-  // Get all markdown blog posts sorted by date
-  const blogResult = await graphql(`
+  const result = await graphql(`
     {
-      allMdx(
+      posts: allMdx(
         sort: { frontmatter: { date: ASC } }
-        filter: { 
-          frontmatter: { slug: { ne: null } }
-          internal: { contentFilePath: { regex: "/content/blog/" } }
-        }
+        filter: { frontmatter: { slug: { ne: null } }, fields: { collection: { eq: "blog" } } }
       ) {
         nodes {
           id
-          frontmatter {
-            slug
-            tags
-          }
-          internal {
-            contentFilePath
-          }
+          fields { lang }
+          frontmatter { slug }
+          internal { contentFilePath }
         }
       }
-    }
-  `)
-
-  if (blogResult.errors) {
-    reporter.panicOnBuild(
-      `There was an error loading your blog posts`,
-      blogResult.errors
-    )
-    return
-  }
-
-  const posts = blogResult.data.allMdx.nodes
-
-  // Create blog posts pages
-  if (posts.length > 0) {
-    posts.forEach((post, index) => {
-      const previousPostId = index === 0 ? null : posts[index - 1].id
-      const nextPostId = index === posts.length - 1 ? null : posts[index + 1].id
-
-      // Social preview card from scripts/make-social-cards.py, or the site default.
-      const card = `/og/${post.frontmatter.slug}.png`
-      const ogImage = fs.existsSync(path.join(__dirname, "static", card)) ? card : "/og/default.png"
-
-      createPage({
-        path: `/blog/${post.frontmatter.slug}`,
-        component: `${blogPost}?__contentFilePath=${post.internal.contentFilePath}`,
-        context: {
-          id: post.id,
-          ogImage,
-          previousPostId,
-          nextPostId,
-        },
-      })
-    })
-  }
-
-  // Get all markdown pages
-  const pagesResult = await graphql(`
-    {
-      allMdx(
-        filter: { 
-          internal: { contentFilePath: { regex: "/content/pages/" } }
-          frontmatter: { slug: { ne: null } }
-        }
-      ) {
+      ideas: allMdx(filter: { frontmatter: { slug: { ne: null } }, fields: { collection: { eq: "ideas" } } }) {
         nodes {
           id
-          frontmatter {
-            slug
-            title
-          }
-          internal {
-            contentFilePath
-          }
+          fields { lang }
+          frontmatter { slug }
+          internal { contentFilePath }
         }
       }
-    }
-  `)
-
-  if (pagesResult.errors) {
-    reporter.panicOnBuild(
-      `There was an error loading your pages`,
-      pagesResult.errors
-    )
-    return
-  }
-
-  const pages = pagesResult.data.allMdx.nodes
-
-  // Create pages from markdown
-  if (pages.length > 0) {
-    pages.forEach(page => {
-      createPage({
-        path: page.frontmatter.slug,
-        component: `${pageTemplate}?__contentFilePath=${page.internal.contentFilePath}`,
-        context: {
-          id: page.id,
-        },
-      })
-    })
-  }
-
-  // Extract tag data from posts
-  const tagsResult = await graphql(`
-    {
-      tagsGroup: allMdx(limit: 2000) {
+      pages: allMdx(filter: { frontmatter: { slug: { ne: null } }, fields: { collection: { eq: "pages" } } }) {
+        nodes {
+          id
+          frontmatter { slug }
+          internal { contentFilePath }
+        }
+      }
+      tagsEn: allMdx(filter: { fields: { collection: { eq: "blog" }, lang: { eq: "en" } } }) {
+        group(field: { frontmatter: { tags: SELECT } }) {
+          fieldValue
+        }
+      }
+      tagsPt: allMdx(filter: { fields: { collection: { eq: "blog" }, lang: { eq: "pt" } } }) {
         group(field: { frontmatter: { tags: SELECT } }) {
           fieldValue
         }
@@ -126,24 +72,86 @@ exports.createPages = async ({ graphql, actions, reporter }) => {
     }
   `)
 
-  if (tagsResult.errors) {
-    reporter.panicOnBuild(`There was an error loading tags`, tagsResult.errors)
+  if (result.errors) {
+    reporter.panicOnBuild(`There was an error loading the content`, result.errors)
     return
   }
 
-  // Create tag pages
-  const tags = tagsResult.data.tagsGroup.group
+  const { posts, ideas, pages, tagsEn, tagsPt } = result.data
+  const has = (nodes, lang, slug) => nodes.some(n => n.fields.lang === lang && n.frontmatter.slug === slug)
+  const other = lang => (lang === "en" ? "pt" : "en")
 
-  // Make tag pages
-  tags.forEach(tag => {
+  // Posts: one page per language; previous/next stay within the language.
+  for (const lang of ["en", "pt"]) {
+    const list = posts.nodes.filter(p => p.fields.lang === lang)
+    list.forEach((post, index) => {
+      const slug = post.frontmatter.slug
+      if (lang === "pt" && !has(posts.nodes, "en", slug)) {
+        reporter.panicOnBuild(`${post.internal.contentFilePath}: a translation needs an English index.md with the same slug`)
+      }
+      // Social preview card from scripts/make-social-cards.py, or the site default.
+      const card = `/og/${slug}.png`
+      const ogImage = fs.existsSync(path.join(__dirname, "static", card)) ? card : "/og/default.png"
+      const alt = other(lang)
+      createPage({
+        path: localePath(lang, `/blog/${slug}/`),
+        component: `${blogPost}?__contentFilePath=${post.internal.contentFilePath}`,
+        context: {
+          id: post.id,
+          lang,
+          ogImage,
+          alternatePath: has(posts.nodes, alt, slug) ? localePath(alt, `/blog/${slug}/`) : null,
+          previousPostId: index === 0 ? null : list[index - 1].id,
+          nextPostId: index === list.length - 1 ? null : list[index + 1].id,
+        },
+      })
+    })
+  }
+
+  // Ideas: /ideas/<slug>/ and, when translated, /pt/ideas/<slug>/.
+  for (const idea of ideas.nodes) {
+    const { lang } = idea.fields
+    const slug = idea.frontmatter.slug
+    const alt = other(lang)
     createPage({
-      path: `/tags/${tag.fieldValue.toLowerCase().replace(/\s+/g, '-')}`,
-      component: tagTemplate,
+      path: localePath(lang, `/ideas/${slug}/`),
+      component: `${ideaTemplate}?__contentFilePath=${idea.internal.contentFilePath}`,
       context: {
-        tag: tag.fieldValue,
+        id: idea.id,
+        lang,
+        alternatePath: has(ideas.nodes, alt, slug) ? localePath(alt, `/ideas/${slug}/`) : null,
       },
     })
-  })
+  }
+
+  // Portuguese versions of the section pages. The English ones come from src/pages.
+  for (const [p, file] of [["/", "index"], ["/blog/", "blog"], ["/about/", "about"], ["/ideas/", "ideas"], ["/tags/", "tags"], ["/privacy/", "privacy"]]) {
+    createPage({
+      path: localePath("pt", p),
+      component: require.resolve(`./src/pages/${file}.js`),
+      context: { lang: "pt" },
+    })
+  }
+
+  // Pages from content/pages.
+  for (const page of pages.nodes) {
+    createPage({
+      path: page.frontmatter.slug,
+      component: `${pageTemplate}?__contentFilePath=${page.internal.contentFilePath}`,
+      context: { id: page.id },
+    })
+  }
+
+  // Tag pages, per language.
+  for (const [lang, group] of [["en", tagsEn.group], ["pt", tagsPt.group]]) {
+    for (const tag of group) {
+      createPage({
+        path: localePath(lang, `/tags/${tag.fieldValue.toLowerCase().replace(/\s+/g, "-")}/`),
+        component: tagTemplate,
+        context: { tag: tag.fieldValue, lang },
+      })
+    }
+  }
 }
 
 /**
@@ -162,6 +170,19 @@ exports.createSchemaCustomization = ({ actions }) => {
       featuredImage: File @fileByRelativePath
       tags: [String]
       illustration: String
+      status: String
+      area: String
+      updated: Date @dateformat
+      order: Int
+    }
+
+    type MdxFields {
+      lang: String
+      collection: String
+    }
+
+    type Mdx implements Node {
+      fields: MdxFields
     }
 
     type GitHubProfile implements Node {

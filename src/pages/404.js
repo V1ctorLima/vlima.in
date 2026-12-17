@@ -20,6 +20,16 @@ const NotFoundPage = ({ location }) => (
           {"  ·  "}
           <Link to="/">Home →</Link>
         </p>
+        <p className="page-hero__lede" lang="pt-BR">
+          Esta página não está no caderno. O link pode ser antigo, ou o artigo mudou de lugar.
+        </p>
+        <p lang="pt-BR">
+          <Link to="/pt/blog/">Todos os artigos →</Link>
+          {"  ·  "}
+          <Link to="/pt/tags/">Tópicos →</Link>
+          {"  ·  "}
+          <Link to="/pt/">Início →</Link>
+        </p>
       </header>
     </div>
   </Layout>

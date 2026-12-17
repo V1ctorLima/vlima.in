@@ -2,6 +2,10 @@ import React from "react"
 import { MDXProvider } from "@mdx-js/react"
 import Panel from "./Panel"
 import CodeBlock from "./CodeBlock"
+import {
+  BookIcon, GitHubIcon, GitLabIcon, HackerOneIcon, LinkedInIcon, PackageIcon, PaperIcon, TargetIcon,
+  WikipediaIcon, XIcon, YouTubeIcon,
+} from "./Icons"
 
 const textOf = node => {
   if (node == null || typeof node === "boolean") return ""
@@ -10,19 +14,28 @@ const textOf = node => {
   return textOf(node.props?.children)
 }
 
-// ```lang title="file.py"  ->  { language, title }
+// ```lang title="file.py" {2,4-5}  ->  { language, title, highlight: Set {2, 4, 5} }
 const parseFence = (className = "", metastring = "") => {
   const language = (className.match(/language-([\w+-]+)/) || [])[1] || "text"
   const title = (metastring.match(/title="([^"]+)"/) || [])[1]
-  return { language, title }
+  const ranges = (metastring.replace(/"[^"]*"/g, "").match(/\{([\d,\s-]+)\}/) || [])[1]
+  const highlight = new Set()
+  if (ranges) {
+    for (const part of ranges.split(",")) {
+      const [a, b] = part.trim().split("-").map(Number)
+      if (!Number.isFinite(a)) continue
+      for (let n = a; n <= (Number.isFinite(b) ? b : a); n++) highlight.add(n)
+    }
+  }
+  return { language, title, highlight }
 }
 
 const Pre = ({ children, ...rest }) => {
   const child = React.Children.only(children)
   if (child?.props) {
     const { className, metastring } = child.props
-    const { language, title } = parseFence(className, metastring || rest.metastring)
-    return <CodeBlock code={textOf(child.props.children)} language={language} title={title} />
+    const { language, title, highlight } = parseFence(className, metastring || rest.metastring)
+    return <CodeBlock code={textOf(child.props.children)} language={language} title={title} highlight={highlight} />
   }
   return <pre {...rest}>{children}</pre>
 }
@@ -83,6 +96,72 @@ const Table = props => (
   </div>
 )
 
+// Cells that hold a number (12, 0.92, 3,000, 41%, ~2 s, +18 ms, 5x) line up on the right
+// in tabular figures, unless the Markdown already set an alignment.
+const NUMERIC = /^[~≈<>±+\-−$€]?\s?\d[\d.,\s]*(%|x|×|ms|s|min|h|k|M|B|GB|MB|pp)?$/
+const cell = Tag => ({ children, style, ...props }) => {
+  const numeric = !style?.textAlign && NUMERIC.test(textOf(children).trim())
+  return (
+    <Tag style={style} className={numeric ? "num" : undefined} {...props}>
+      {children}
+    </Tag>
+  )
+}
+
+/*
+ * Links. External links open in a new tab and carry the icon of the platform
+ * they point to (GitHub, HackerOne, MITRE ATT&CK, arXiv...), so a reader can see
+ * where a link goes before clicking it. Unknown sites get a plain ↗.
+ */
+const PLATFORMS = [
+  { test: h => h === "github.com" || h.endsWith(".github.com") || h === "gist.github.com", name: "GitHub", Icon: GitHubIcon },
+  { test: h => h === "gitlab.com", name: "GitLab", Icon: GitLabIcon },
+  { test: h => h === "hackerone.com", name: "HackerOne", Icon: HackerOneIcon },
+  { test: h => h.endsWith("linkedin.com"), name: "LinkedIn", Icon: LinkedInIcon },
+  { test: h => h.endsWith("youtube.com") || h === "youtu.be", name: "YouTube", Icon: YouTubeIcon },
+  { test: h => h === "x.com" || h === "twitter.com", name: "X", Icon: XIcon },
+  { test: h => h.endsWith("wikipedia.org"), name: "Wikipedia", Icon: WikipediaIcon },
+  { test: h => h === "arxiv.org" || h.endsWith(".acm.org") || h === "doi.org" || h.endsWith("usenix.org"), name: "Paper", Icon: PaperIcon },
+  { test: h => h === "attack.mitre.org" || h === "atlas.mitre.org" || h.endsWith("cve.org") || h === "nvd.nist.gov", name: "MITRE", Icon: TargetIcon },
+  { test: h => h.endsWith("npmjs.com") || h === "pypi.org" || h === "crates.io" || h === "pkg.go.dev", name: "Package", Icon: PackageIcon },
+  { test: h => /^(docs|developer|learn|developers)\./.test(h) || h.endsWith("readthedocs.io"), name: "Docs", Icon: BookIcon },
+]
+
+export const platformOf = href => {
+  try {
+    const host = new URL(href).hostname.replace(/^www\./, "")
+    return PLATFORMS.find(p => p.test(host)) || null
+  } catch (e) {
+    return null
+  }
+}
+
+const Anchor = ({ href = "", children, className, ...props }) => {
+  const external = /^https?:\/\//.test(href) && !/^https?:\/\/(www\.)?vlima\.in(\/|$)/.test(href)
+  if (!external || (className && className.includes("heading-anchor"))) {
+    return <a href={href} className={className} {...props}>{children}</a>
+  }
+  const platform = platformOf(href)
+  return (
+    <a
+      href={href}
+      className={`ext-link${platform ? " ext-link--platform" : ""}${className ? ` ${className}` : ""}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-platform={platform ? platform.name.toLowerCase() : undefined}
+      {...props}
+    >
+      {platform && (
+        <span className="ext-link__icon" title={platform.name}>
+          <platform.Icon />
+        </span>
+      )}
+      {children}
+      <span className="ext-link__arrow" aria-hidden="true">↗</span>
+    </a>
+  )
+}
+
 // Images with a title become figures with a caption:  ![alt](img.png "Caption")
 const Img = ({ title, alt, ...props }) =>
   title ? (
@@ -125,6 +204,9 @@ const components = {
   h4: heading("h4"),
   blockquote: Blockquote,
   table: Table,
+  td: cell("td"),
+  th: cell("th"),
+  a: Anchor,
   img: Img,
 }
 

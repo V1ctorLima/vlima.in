@@ -55,10 +55,10 @@ const CopyButton = ({ text }) => {
 }
 
 /**
- * Fenced code block. The info string can carry a title:
- *   ```python title="detect.py"
+ * Fenced code block. The info string can carry a title and lines to highlight:
+ *   ```python title="detect.py" {3,7-9}
  */
-const CodeBlock = ({ code, language = "text", title }) => {
+const CodeBlock = ({ code, language = "text", title, highlight }) => {
   const lang = ALIASES[language] || language
   const known = Boolean(Prism.languages[lang])
   const source = code.replace(/\n$/, "")
@@ -77,7 +77,7 @@ const CodeBlock = ({ code, language = "text", title }) => {
               {tokens.map((line, i) => {
                 const { style, ...lineProps } = getLineProps({ line })
                 return (
-                  <span key={i} {...lineProps} className={`code-line ${lineProps.className || ""}`}>
+                  <span key={i} {...lineProps} className={`code-line ${lineProps.className || ""}${highlight && highlight.has(i + 1) ? " is-highlighted" : ""}`}>
                     {line.filter(token => !token.empty).map((token, key) => {
                       const { style: _s, className, ...tokenProps } = getTokenProps({ token })
                       return <span key={key} {...tokenProps} className={tokenClass(className)} />
