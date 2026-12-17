@@ -151,6 +151,16 @@ for (const file of files) {
     if (data.repo && data.repoPrivate === "true") {
       error(file, "a private repository must not be linked: drop repo or repoPrivate")
     }
+    // Every project shows its overview figure: cover.svg, and cover.pt.svg in the translation.
+    const want = isPt(file) ? "./cover.pt.svg" : "./cover.svg"
+    if (data.cover !== want) {
+      error(file, `cover must be "${want}" (the overview figure built by scripts/figures/projects.py)`)
+    } else if (!existsSync(join(dirname(file), data.cover))) {
+      error(file, `cover "${data.cover}" not found next to it: run python3 scripts/figures/build.py`)
+    }
+    if (!data.coverAlt || data.coverAlt.length < 20) {
+      error(file, "coverAlt must describe the cover figure for people who cannot see it")
+    }
     if (data.status === "released" && !data.repo) {
       error(file, "a released project needs a public repo address")
     }

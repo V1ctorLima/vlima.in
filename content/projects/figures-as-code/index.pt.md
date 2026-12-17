@@ -4,6 +4,8 @@ date: "2026-12-17"
 updated: "2026-12-17"
 slug: "figures-as-code"
 description: "Um kit pequeno em Python, só com a biblioteca padrão, que desenha todo gráfico e diagrama deste site em SVG, em inglês e português, com um estilo único."
+cover: "./cover.pt.svg"
+coverAlt: "Uma figura descrita uma vez no build.py passa pelo figkit e sai como SVG em inglês e em português"
 status: released
 kind: tooling
 repo: "https://github.com/V1ctorLima/vlima.in/tree/main/scripts/figures"

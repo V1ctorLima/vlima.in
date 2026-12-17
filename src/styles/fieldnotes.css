@@ -642,3 +642,17 @@ a.lang-switch__item:hover { color: var(--accent-ink); }
 .prose .project-links a:not(.heading-anchor) { text-decoration: none; background-image: none; color: inherit; }
 .prose .project-links a:not(.heading-anchor):hover h3,
 .prose .project-links a:not(.heading-anchor):hover .post-card__title { color: var(--accent-ink); }
+/* Project covers: the project at a glance, on the card and at the top of its page. The SVG is a paper card in both themes. */
+.project-card__cover { display: block; width: calc(100% + 40px); max-width: none; height: auto; margin: -18px -20px 14px; border-bottom: 1px solid var(--line); border-radius: var(--radius) var(--radius) 0 0; }
+.project__cover { grid-column: 2; margin: 0 0 40px; }
+.project__cover img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+@media (max-width: 1080px) { .project__cover { grid-column: 1; } }
+/* Phones: five nav items no longer fit beside the actions, so the nav gets its own row. */
+@media (max-width: 640px) {
+  :root { --header-h: 96px; }
+  .site-header__inner { flex-wrap: wrap; align-content: center; column-gap: 12px; row-gap: 6px; padding: 8px 16px 0; }
+  .site-nav { order: 3; width: 100%; gap: 18px; overflow-x: auto; padding: 4px 0 10px; scrollbar-width: none; }
+  .site-nav::-webkit-scrollbar { display: none; }
+  .site-nav a { white-space: nowrap; }
+  .wordmark__text { display: inline; }
+}

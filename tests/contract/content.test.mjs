@@ -3,7 +3,7 @@
 // the two files must have the same shape.
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { readdirSync } from "node:fs"
+import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { entries, rel } from "../lib/content.mjs"
 
@@ -13,7 +13,7 @@ const SHARED = {
   ideas: ["slug", "date", "updated", "status", "area", "order", "tags"],
   projects: ["slug", "date", "updated", "status", "kind", "repo", "repoPrivate", "posts", "ideas", "order", "tags"],
 }
-const TRANSLATED = ["title", "description"]
+const TRANSLATED = { blog: ["title", "description"], ideas: ["title", "description"], projects: ["title", "description", "coverAlt"] }
 
 test("there is content in every collection", () => {
   for (const c of ["blog", "ideas", "projects"]) {
@@ -35,8 +35,8 @@ for (const e of all) {
     }
   })
 
-  test(`${name}: translation translates title and description`, () => {
-    for (const key of TRANSLATED) {
+  test(`${name}: translation translates its prose fields`, () => {
+    for (const key of TRANSLATED[e.collection]) {
       assert.ok(e.pt.data[key], `index.pt.md has no ${key}`)
       assert.notEqual(e.pt.data[key], e.en.data[key], `${key} is the same in both languages: is it translated?`)
     }
@@ -61,7 +61,7 @@ for (const e of all) {
   })
 
   test(`${name}: every figure exists in both languages`, () => {
-    const svgs = readdirSync(e.dir).filter(f => /^figure-.*\.svg$/.test(f))
+    const svgs = readdirSync(e.dir).filter(f => /^(figure-.*|cover)\.svg$/.test(f) || /^(figure-.*|cover)\.pt\.svg$/.test(f))
     for (const f of svgs.filter(f => !f.endsWith(".pt.svg"))) {
       assert.ok(svgs.includes(f.replace(/\.svg$/, ".pt.svg")), `${f} has no Portuguese version`)
     }
@@ -90,6 +90,17 @@ test("projects only link to posts and ideas that exist", () => {
   }
 })
 
+test("every project has an overview figure, in its own language", () => {
+  for (const p of all.filter(e => e.collection === "projects")) {
+    assert.equal(p.en.data.cover, "./cover.svg", `${rel(p.dir)}: index.md needs cover: "./cover.svg"`)
+    assert.equal(p.pt?.data.cover, "./cover.pt.svg", `${rel(p.dir)}: index.pt.md needs cover: "./cover.pt.svg"`)
+    for (const f of ["cover.svg", "cover.pt.svg"]) {
+      const svg = readFileSync(join(p.dir, f), "utf8")
+      assert.match(svg, /^<svg [^>]*role="img"[^>]*aria-label="[^"]{20,}"/, `${f} is not a figkit figure with a label`)
+    }
+  }
+})
+
 test("a private repository is never linked", () => {
   for (const p of all.filter(e => e.collection === "projects")) {
     assert.ok(!(p.en.data.repoPrivate === "true" && p.en.data.repo), `${rel(p.dir)} links a private repository`)
@@ -106,7 +117,7 @@ test("slugs are unique in each collection", () => {
 test("each entry folder holds only its own files", () => {
   for (const e of all) {
     for (const f of readdirSync(e.dir)) {
-      assert.match(f, /^(index(\.pt)?\.mdx?|figure-[\w-]+(\.pt)?\.svg|[\w-]+\.(png|jpe?g|webp|gif|svg))$/, `unexpected file ${join(rel(e.dir), f)}`)
+      assert.match(f, /^(index(\.pt)?\.mdx?|(figure-[\w-]+|cover)(\.pt)?\.svg|[\w-]+\.(png|jpe?g|webp|gif|svg))$/, `unexpected file ${join(rel(e.dir), f)}`)
     }
   }
 })

@@ -29,12 +29,20 @@ const ProjectTemplate = ({ data: { mdx: project, posts, ideas }, children, locat
                 {fm.repo && !fm.repoPrivate ? (
                   <a className="project-repo" href={fm.repo}><GitHubIcon /> {fm.repo.replace(/^https:\/\/github\.com\//, "")}</a>
                 ) : (
-                  t(lang, "projects.repoPrivate")
+                  t(lang, fm.repoPrivate ? "projects.repoPrivate" : "projects.repoNone")
                 )}
               </dd>
             </div>
           </dl>
         </header>
+
+        {fm.cover?.publicURL && (
+          <figure className="project__cover">
+            <a href={fm.cover.publicURL} title={t(lang, "projects.coverOpen")}>
+              <img src={fm.cover.publicURL} alt={fm.coverAlt || ""} width="800" />
+            </a>
+          </figure>
+        )}
 
         <div className="post__layout">
           <aside className="post__aside" />
@@ -76,6 +84,10 @@ export const pageQuery = graphql`
         title
         slug
         description
+        cover {
+          publicURL
+        }
+        coverAlt
         status
         kind
         repo

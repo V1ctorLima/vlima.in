@@ -4,6 +4,8 @@ date: "2026-12-17"
 updated: "2026-12-17"
 slug: "supply-chain-atlas"
 description: "Centenas de ataques públicos à cadeia de suprimentos de software, cada um escrito como uma cadeia de passos, em notebooks que você pode rodar de novo."
+cover: "./cover.pt.svg"
+coverAlt: "Fontes viram cadeias de passos do ATT&CK, e os padrões em comum apontam onde detectar"
 status: building
 kind: security
 repoPrivate: true

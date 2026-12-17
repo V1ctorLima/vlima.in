@@ -4,6 +4,8 @@ date: "2026-12-17"
 updated: "2026-12-17"
 slug: "bilingual-gatsby-starter"
 description: "The bilingual setup of this site, pulled out as a starter: one Markdown file per language, a language switch, hreflang, and checks that keep both languages in step."
+cover: "./cover.svg"
+coverAlt: "An English and a Portuguese Markdown file build into two pages with a language switch; a missing file fails the build"
 status: planned
 kind: web
 posts: []

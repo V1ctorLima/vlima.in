@@ -203,6 +203,8 @@ exports.createSchemaCustomization = ({ actions }) => {
       description: String
       slug: String
       featuredImage: File @fileByRelativePath
+      cover: File @fileByRelativePath
+      coverAlt: String
       tags: [String]
       illustration: String
       status: String

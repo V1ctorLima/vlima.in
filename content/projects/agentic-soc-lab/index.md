@@ -4,6 +4,8 @@ date: "2026-12-17"
 updated: "2026-12-17"
 slug: "agentic-soc-lab"
 description: "A lab you can bring up with one command: a log pipeline, a few detections, a triage agent with read-only tools, and a harness that replays attacks against it."
+cover: "./cover.svg"
+coverAlt: "Lab loop from harness to logs, detections, agent and analyst, with a scoreboard of agent verdicts"
 status: planned
 kind: security
 posts: [anatomy-of-an-agentic-triage-pipeline, new-roles-for-the-agentic-soc]

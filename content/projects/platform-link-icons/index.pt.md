@@ -4,6 +4,8 @@ date: "2026-12-17"
 updated: "2026-12-17"
 slug: "platform-link-icons"
 description: "Um plugin pequeno de remark/MDX que marca cada link externo com o ícone da plataforma (GitHub, arXiv, MITRE, HackerOne...) e uma seta."
+cover: "./cover.pt.svg"
+coverAlt: "Três links, primeiro simples, depois com ícones do GitHub, arXiv e MITRE e uma seta"
 status: planned
 kind: tooling
 posts: []
