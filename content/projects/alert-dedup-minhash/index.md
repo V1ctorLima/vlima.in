@@ -4,6 +4,8 @@ date: "2026-12-17"
 updated: "2026-12-17"
 slug: "alert-dedup-minhash"
 description: "A reproducible experiment that groups near-duplicate alerts with MinHash and LSH, on a synthetic queue you can generate yourself."
+cover: "./cover.svg"
+coverAlt: "Dashboard: 3,000 alerts become 12 groups; bar chart of raw, MinHash and normalised"
 status: released
 kind: security
 repo: "https://github.com/V1ctorLima/vlima.in/blob/main/scripts/figures/minhash_experiment.py"

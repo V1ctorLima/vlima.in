@@ -4,6 +4,8 @@ date: "2026-12-17"
 updated: "2026-12-17"
 slug: "supply-chain-atlas"
 description: "Hundreds of public software supply-chain attacks, each one written as a chain of steps, in notebooks you can rerun."
+cover: "./cover.svg"
+coverAlt: "Sources are normalised into attack chains of ATT&CK steps, and shared patterns point to detections"
 status: building
 kind: security
 repoPrivate: true

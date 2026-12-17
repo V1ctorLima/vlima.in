@@ -102,6 +102,7 @@ Deploy runs only on `main`, and only when every job before it is green.
 | Job | Checks | Fails when |
 | --- | --- | --- |
 | **build** | `scripts/check-content.mjs` | A post has missing or invalid frontmatter, a bad or duplicate slug, an unknown illustration, a missing cover image, an English `index.md` that reads as Portuguese, a translation (`index.pt.md`) without a matching original, an idea with an unknown status or area, or a project with an unknown status or kind, a link to a post or idea that does not exist, or a private repository linked |
+| | `scripts/figures/build.py` | A committed figure (post figure or project cover, EN or PT) differs from what the code draws |
 | | `npm ci` | `package-lock.json` is out of sync with `package.json` |
 | | `npm audit --omit=dev` | A runtime dependency has a **critical** advisory |
 | | `npm run lint` | ESLint (with the React, hooks and accessibility rules) reports any error or warning in `src`, `scripts`, `tests` or the Gatsby config |
@@ -140,7 +141,7 @@ sudo journalctl -u vlimain.service -f
 ```
 content/blog/            posts (Markdown / MDX); index.pt.md is the Portuguese translation
 content/ideas/           ideas: projects and research I want to do
-content/projects/        projects: code and data, linked to the posts and ideas behind them
+content/projects/        projects: code and data, linked to the posts and ideas behind them, each with a cover figure
 tests/                   unit, contract and functional tests (node:test, no extra dependencies)
 src/components/          Layout, CodeBlock, Illustration, TableOfContents, …
 src/pages/               home, blog, ideas, projects, tags, about, privacy, 404 (all but 404 also at /pt/)

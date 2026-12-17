@@ -4,6 +4,8 @@ date: "2026-12-17"
 updated: "2026-12-17"
 slug: "agentic-soc-lab"
 description: "Um laboratório que sobe com um comando: um pipeline de logs, algumas detecções, um agente de triagem com ferramentas só de leitura e um harness que repete ataques contra ele."
+cover: "./cover.pt.svg"
+coverAlt: "Ciclo do laboratório do harness a logs, detecções, agente e analista, com um placar dos vereditos do agente"
 status: planned
 kind: security
 posts: [anatomy-of-an-agentic-triage-pipeline, new-roles-for-the-agentic-soc]

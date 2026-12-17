@@ -4,6 +4,8 @@ date: "2026-12-17"
 updated: "2026-12-17"
 slug: "profile-stats-cards"
 description: "Cards pequenos que mostram números públicos do HackerOne e do GitHub num site estático, buscados no build com um snapshot de reserva, para a página nunca quebrar."
+cover: "./cover.pt.svg"
+coverAlt: "O build lê as APIs do HackerOne e do GitHub, ou um snapshot se falharem, e gera dois cards de estatísticas"
 status: planned
 kind: web
 posts: []

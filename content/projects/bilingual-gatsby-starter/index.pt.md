@@ -4,6 +4,8 @@ date: "2026-12-17"
 updated: "2026-12-17"
 slug: "bilingual-gatsby-starter"
 description: "O esquema bilíngue deste site, extraído como starter: um arquivo Markdown por língua, um seletor de idioma, hreflang e checagens que mantêm as duas línguas em dia."
+cover: "./cover.pt.svg"
+coverAlt: "Um Markdown em inglês e outro em português geram duas páginas com seletor de idioma; faltar um quebra o build"
 status: planned
 kind: web
 posts: []

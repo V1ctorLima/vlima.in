@@ -4,6 +4,8 @@ date: "2026-12-17"
 updated: "2026-12-17"
 slug: "detection-as-code-starter"
 description: "A template repository with Sigma rules, sample logs, unit tests and a CI pipeline, so a team can start detection as code in an afternoon."
+cover: "./cover.svg"
+coverAlt: "Mock-up of the starter repository tree and the pull request checks a rule passes"
 status: planned
 kind: security
 posts: [detection-as-code-from-scratch, detection-engineering-in-the-age-of-agents]

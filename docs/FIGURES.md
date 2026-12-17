@@ -87,3 +87,17 @@ Portuguese too. Write the figure function with `T = tr(lang)` and
 `T("English", "Português")` for every string, add the post to `TRANSLATED`,
 and call it with `"pt"` in `build.py`: the file is saved as
 `figure-N-name.pt.svg` next to the English one, and `index.pt.md` imports it.
+
+## Project covers
+
+Every project in `content/projects/` has one cover, `cover.svg` and `cover.pt.svg`, drawn in
+`scripts/figures/projects.py` (800 px wide, same card and colours). A cover is the project at a
+glance, not decoration:
+
+- A project with a result shows the result: a small dashboard of the key numbers and the chart
+  that carries the finding, read from the same data file as the post.
+- A project that is a screen or a tool shows what it looks like: a window mock-up with its real
+  fields or files, marked "illustrative" or "sample" in the note when they are not real data.
+- A project that is a system shows how it works: the flow, left to right.
+
+Never invent numbers about a person or a profile on a cover; show the fields without values.

@@ -4,6 +4,8 @@ date: "2026-12-17"
 updated: "2026-12-17"
 slug: "detection-as-code-starter"
 description: "Um repositório modelo com regras Sigma, logs de exemplo, testes unitários e um pipeline de CI, para um time começar com detection as code numa tarde."
+cover: "./cover.pt.svg"
+coverAlt: "Esboço da árvore do repositório starter e das checagens que uma regra passa no pull request"
 status: planned
 kind: security
 posts: [detection-as-code-from-scratch, detection-engineering-in-the-age-of-agents]

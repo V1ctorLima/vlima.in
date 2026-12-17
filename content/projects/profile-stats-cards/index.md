@@ -4,6 +4,8 @@ date: "2026-12-17"
 updated: "2026-12-17"
 slug: "profile-stats-cards"
 description: "Small cards that show public HackerOne and GitHub numbers on a static site, fetched at build time with a snapshot fallback, so the page never breaks."
+cover: "./cover.svg"
+coverAlt: "Build reads the HackerOne and GitHub APIs, or a snapshot if they fail, and renders two stat cards"
 status: planned
 kind: web
 posts: []

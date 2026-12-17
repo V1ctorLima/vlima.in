@@ -4,6 +4,8 @@ date: "2026-12-17"
 updated: "2026-12-17"
 slug: "vlima-in"
 description: "The blog you are reading: Gatsby, MDX, figures generated as code, English and Portuguese, served by Nginx in Docker and deployed by merging to main."
+cover: "./cover.svg"
+coverAlt: "Pipeline: a post in two languages passes content, lint, contract and built-site checks, then merges to the live site"
 status: released
 kind: web
 repo: "https://github.com/V1ctorLima/vlima.in"

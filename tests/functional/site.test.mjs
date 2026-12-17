@@ -138,6 +138,22 @@ test("project pages link the posts and ideas they list, and those link back", ()
   }
 })
 
+test("every project shows its overview figure, in the page's language, on its page and its card", () => {
+  for (const p of entries().filter(e => e.collection === "projects")) {
+    for (const prefix of ["", "/pt"]) {
+      const src = html(`${prefix}/projects/${p.en.data.slug}/index.html`)
+      const fig = (src.match(/<figure class="project__cover">\s*<a [^>]*>\s*<img [^>]*>/) || [])[0]
+      assert.ok(fig, `${prefix}/projects/${p.en.data.slug}/ has no cover figure`)
+      const img = attr(fig.slice(fig.indexOf("<img")), "src")
+      assert.ok(existsSync(join(PUBLIC, img)), `cover ${img} was not built`)
+      assert.equal(/\/cover\.pt(-[^/]*)?\.svg$/.test(img), prefix === "/pt", `${prefix || "/"} page shows the other language's cover (${img})`)
+      assert.ok((attr(fig.slice(fig.indexOf("<img")), "alt") || "").length >= 20, "the cover needs alt text")
+      const index = html(`${prefix}/projects/index.html`)
+      assert.ok(index.includes(`src="${img}"`), `${prefix}/projects/ card for ${p.en.data.slug} has no cover`)
+    }
+  }
+})
+
 test("the projects index lists every project in both languages", () => {
   const projects = entries().filter(e => e.collection === "projects")
   for (const prefix of ["", "/pt"]) {

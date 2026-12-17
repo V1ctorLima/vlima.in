@@ -13,6 +13,7 @@ from figkit import (
     COBALT, INK, LINE, MARKER, MUTED, RED, SOFT,
     Canvas, Plot,
 )
+from projects import COVERS, project_figures
 
 ROOT = Path(__file__).resolve().parents[2]
 BLOG = ROOT / "content" / "blog"
@@ -281,6 +282,10 @@ if __name__ == "__main__":
         roles_figures(lang)
         dac_figures(lang)
         age_figures(lang)
+        project_figures(lang, tr)
     for post, d in POSTS.items():
         for f in sorted(d.glob("figure-*.svg")):
+            print(f.relative_to(ROOT))
+    for slug in COVERS:
+        for f in sorted((ROOT / "content" / "projects" / slug).glob("cover*.svg")):
             print(f.relative_to(ROOT))

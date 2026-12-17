@@ -4,6 +4,8 @@ date: "2026-12-17"
 updated: "2026-12-17"
 slug: "platform-link-icons"
 description: "A small remark/MDX plugin that marks each external link with the icon of its platform (GitHub, arXiv, MITRE, HackerOne...) and an arrow."
+cover: "./cover.svg"
+coverAlt: "Three links rendered plain, then with GitHub, arXiv and MITRE icons and an arrow"
 status: planned
 kind: tooling
 posts: []

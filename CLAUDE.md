@@ -43,6 +43,10 @@ Personal blog of Victor Lima, built with Gatsby 5 + MDX and served by Nginx in D
   `repo` (a public GitHub URL; required when released), `repoPrivate: true` instead of `repo` for a
   repository that is not public yet (never link it), `posts` and `ideas` (slugs it connects to),
   `order` and `tags`. Posts and ideas a project lists show a "Part of the project" link back.
+  Every project has an overview figure, `cover: "./cover.svg"` (`./cover.pt.svg` in `index.pt.md`)
+  with a `coverAlt`, drawn in `scripts/figures/projects.py`: the result for a project that has one
+  (a chart or dashboard from real data), or what it looks like and how it works for one that does
+  not yet (a screen mock-up or a diagram). It shows on the card and at the top of the page.
 - The top nav is Home, Blog, Ideas, Projects, About, in that order (a contract test holds it).
 - Home (`src/pages/index.js`) is the introduction; About (`src/pages/about.js`) is the longer
   reference page. Every page in `src/pages/` but 404 is built for `/` and `/pt/` from gatsby-node.
@@ -57,6 +61,8 @@ Personal blog of Victor Lima, built with Gatsby 5 + MDX and served by Nginx in D
   `npm run test:site` (functional tests on `public/`; `PUBLIC_DIR=<dir>` for a build copied out
   of Docker). CI runs all of them on every pull request, plus `scripts/smoke-test.sh` on the
   production image. Never weaken or skip a check or a test to get CI green.
+- CI reruns `python3 scripts/figures/build.py` and fails if any committed figure differs from
+  what the code draws: change figures in code, never by hand, and commit the regenerated SVGs.
 - A new rule we agree on gets a contract test in `tests/contract/`; a new helper gets unit tests
   in `tests/unit/`; a new page or section gets covered by `tests/functional/site.test.mjs`.
 - Dependencies are locked: change them with `npm install <pkg>` and commit `package-lock.json`.

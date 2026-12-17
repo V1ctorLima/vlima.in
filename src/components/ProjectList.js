@@ -15,6 +15,9 @@ const ProjectList = ({ projects, lang = "en" }) => (
       return (
         <li key={project.id} className="idea-card">
           <Link to={localePath(lang, `/projects/${fm.slug}/`)} className="idea-card__link">
+            {fm.cover?.publicURL && (
+              <img className="project-card__cover" src={fm.cover.publicURL} alt="" width="800" loading="lazy" />
+            )}
             <span className="idea-card__chips">
               <ProjectStatus status={fm.status} lang={lang} />
               {fm.kind && <span className="idea-area">{t(lang, `projects.kind.${fm.kind}`)}</span>}
@@ -44,6 +47,10 @@ export const projectFields = graphql`
       title
       slug
       description
+      cover {
+        publicURL
+      }
+      coverAlt
       status
       kind
       repo
