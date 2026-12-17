@@ -157,6 +157,15 @@ jobs:
 
           cd ${{ secrets.VPS_PROJECT_PATH }}
 
+          # Free disk before anything is written. The server used to build the site
+          # itself and kept every build's cache; it only pulls images now, so the
+          # build cache and images no container uses are safe to drop. The running
+          # site's image is in use and stays.
+          echo "Disk before cleanup:"; df -h . | tail -1
+          docker builder prune -af || true
+          docker image prune -af || true
+          echo "Disk after cleanup:"; df -h . | tail -1
+
           # Update codebase - force sync to exact commit that triggered this deploy
           git fetch origin main
           git reset --hard origin/main
@@ -191,8 +200,8 @@ jobs:
           ./deploy.sh || { docker logout ghcr.io; exit 1; }
           docker logout ghcr.io
 
-          # Maintenance
-          docker image prune -f
+          # Maintenance: drop the previous commits' images, which no container uses now
+          docker image prune -af
 
     - name: Validate deployment
       uses: appleboy/ssh-action@v1.0.3
