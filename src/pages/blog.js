@@ -18,7 +18,6 @@ const BlogPage = ({ data, location, pageContext }) => {
       <header className="page-hero">
         <p className="eyebrow">{t(lang, "blog.eyebrow")}</p>
         <h1 className="page-hero__title">{t(lang, "blog.title")}</h1>
-        <p className="page-hero__lede">{t(lang, "blog.lede", posts.length)}</p>
         <TagList
           lang={lang}
           tags={tags.map(tag => tag.fieldValue)}

@@ -33,7 +33,7 @@ beside every post, real code, and no filler.
 
 The design is called **Field notes**: dot-grid paper, cobalt ink and a highlighter marker.
 
-- Inter for text, IBM Plex Mono for code and labels, self-hosted (no font CDN).
+- IBM Plex Sans for text, IBM Plex Mono for code and labels, self-hosted (no font CDN).
 - Every post gets a numbered table of contents, a reading-progress bar, reading time and a word count.
 - Every post gets a generated illustration, seeded from its slug (or pin one with `illustration:`).
 - Markdown is first-class:
