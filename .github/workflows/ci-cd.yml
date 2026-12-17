@@ -77,6 +77,9 @@ jobs:
     name: docker
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
@@ -87,13 +90,29 @@ jobs:
     - name: Smoke test (nginx -t, pages, posts, Cloudflare allow-list)
       run: scripts/smoke-test.sh vlima-ci
 
+    # On main, the image that passed the smoke test is the one that ships: the
+    # server pulls it instead of building its own (which took 10+ minutes there).
+    - name: Push the tested image to GHCR (main only)
+      if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+      env:
+        GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        image="ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA}"
+        echo "$GHCR_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+        docker tag vlima-ci "$image"
+        docker push "$image"
+        echo "Pushed $image" >> "$GITHUB_STEP_SUMMARY"
+
   # 3. Deploy only from main, only after every check above passed.
   deploy:
     name: deploy
     runs-on: ubuntu-latest
     needs: [build, docker]
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    timeout-minutes: 45
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: read
     environment:
       name: production
       url: https://vlima.in
@@ -128,9 +147,9 @@ jobs:
         key: ${{ secrets.VPS_SSH_KEY }}
         port: ${{ secrets.VPS_PORT }}
         timeout: 60s
-        # The VPS builds the image itself (gatsby build takes about 10 minutes there),
-        # so leave room above that. The old container keeps serving until the build is done.
-        command_timeout: 30m
+        # The server pulls the image CI built; it no longer builds one, so this is
+        # mostly download time. The old container keeps serving until the new one starts.
+        command_timeout: 15m
         script: |
           set -e
 
@@ -152,6 +171,9 @@ jobs:
           # Configure environment
           echo "SERVER_NAME=${{ secrets.SERVER_NAME }}" > .env
           echo "GIT_SHA=${{ github.sha }}" >> .env
+          # The image CI built, tested and pushed for this commit; deploy.sh pulls it.
+          IMAGE="ghcr.io/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]'):${{ github.sha }}"
+          echo "IMAGE=$IMAGE" >> .env
 
           # Setup certificates
           mkdir -p nginx/ssl
@@ -161,8 +183,11 @@ jobs:
           chmod 600 nginx/ssl/privkey.pem
 
           # Execute deployment
+          # Short-lived token of this run, enough to pull the package; logged out right after.
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
           chmod +x deploy.sh
-          ./deploy.sh
+          ./deploy.sh || { docker logout ghcr.io; exit 1; }
+          docker logout ghcr.io
 
           # Maintenance
           docker image prune -f
