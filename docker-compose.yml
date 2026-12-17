@@ -2,6 +2,9 @@ version: '3'
 
 services:
   gatsby:
+    # CI builds and tests the image, pushes it to GHCR and sets IMAGE, so the VPS only pulls it.
+    # Without IMAGE (a local run), compose builds it from the Dockerfile as before.
+    image: ${IMAGE:-vlima-local}
     build:
       context: .
       dockerfile: Dockerfile

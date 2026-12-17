@@ -34,11 +34,20 @@ else
     log "No .env file found, using system environment variables..."
 fi
 
-# Build the Docker image (which will build the Gatsby site inside the container)
-log "Building Docker image with no cache to ensure fresh build..."
-if ! docker-compose -f $DOCKER_COMPOSE_FILE build --no-cache; then
-    log "❌ ERROR: Docker build failed!"
-    exit 1
+# Get the image. CI sets IMAGE to the image it already built and tested
+# (ghcr.io/...:<commit>), so the server only pulls it. Without IMAGE, build here.
+if [ -n "$IMAGE" ]; then
+    log "Pulling the image built by CI: $IMAGE"
+    if ! docker-compose -f $DOCKER_COMPOSE_FILE pull gatsby; then
+        log "❌ ERROR: Could not pull $IMAGE!"
+        exit 1
+    fi
+else
+    log "Building Docker image with no cache to ensure fresh build..."
+    if ! docker-compose -f $DOCKER_COMPOSE_FILE build --no-cache; then
+        log "❌ ERROR: Docker build failed!"
+        exit 1
+    fi
 fi
 
 # Stop and remove existing containers
