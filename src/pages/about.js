@@ -64,7 +64,7 @@ const COPY = {
       </p>
     ),
     colophonTitle: "Colophon",
-    colophon: "Built with Gatsby and MDX, served by Nginx in Docker, deployed by merging to main. Figures are drawn in Python, so they can be rebuilt and translated. Type is Inter and IBM Plex Mono.",
+    colophon: "Built with Gatsby and MDX, served by Nginx in Docker, deployed by merging to main. Figures are drawn in Python, so they can be rebuilt and translated. Type is IBM Plex Sans and IBM Plex Mono.",
   },
   pt: {
     eyebrow: "Sobre",
@@ -117,7 +117,7 @@ const COPY = {
       </p>
     ),
     colophonTitle: "Colofão",
-    colophon: "Feito com Gatsby e MDX, servido por Nginx em Docker, publicado a cada merge na main. As figuras são desenhadas em Python, então dá para refazê-las e traduzi-las. As fontes são Inter e IBM Plex Mono.",
+    colophon: "Feito com Gatsby e MDX, servido por Nginx em Docker, publicado a cada merge na main. As figuras são desenhadas em Python, então dá para refazê-las e traduzi-las. As fontes são IBM Plex Sans e IBM Plex Mono.",
   },
 }
 
