@@ -36,7 +36,7 @@ const INTRO = {
       <>Sou engenheiro de segurança. Construo os sistemas que um time de segurança usa para perceber um ataque e responder a ele: as detecções, os pipelines onde elas rodam e, cada vez mais, os <mark>agentes de IA que investigam o que essas detecções encontram</mark>.</>,
       <>Acho que operações de segurança estão no meio da maior mudança em muito tempo. Agentes agora conseguem dar a primeira olhada em cada alerta: ler os logs, buscar o contexto e escrever o que viram e por quê. É uma mudança real, e fácil de fazer errado. O que me interessa é o desenho em volta do agente: o que ele pode tocar, quem confere o trabalho dele, como ele é medido e como as pessoas continuam donas das decisões que importam.</>,
       <>Cheguei aqui pelo lado defensivo, passando por segurança de redes, segurança em nuvem, resposta a incidentes e engenharia de detecção. Ainda caço bugs no HackerOne e jogo CTFs, porque isso mantém perto a visão de quem ataca.</>,
-      <>Este site é onde eu trabalho em público. O <Link to="/pt/blog/">blog</Link> tem textos longos sobre detecção como código, triagem com agentes, threat hunting e a arquitetura por trás disso, escritos primeiro em inglês e alguns traduzidos. <Link to="/pt/ideas/">Ideias</Link> é a lista do que quero construir, de um SOC open source com triagem por agentes até notebooks de pesquisa sobre cadeias de ataque reais. <Link to="/pt/about/">Sobre</Link> tem a história mais longa.</>,
+      <>Este site é onde eu trabalho em público. O <Link to="/pt/blog/">blog</Link> tem textos longos sobre detecção como código, triagem com agentes, threat hunting e a arquitetura por trás disso, em inglês e em português. <Link to="/pt/ideas/">Ideias</Link> é a lista do que quero construir, de um SOC open source com triagem por agentes até notebooks de pesquisa sobre cadeias de ataque reais. <Link to="/pt/about/">Sobre</Link> tem a história mais longa.</>,
       <>Se você está construindo algo parecido, quero conversar.</>,
     ],
   },
@@ -168,6 +168,7 @@ export const pageQuery = graphql`
     ideas: allMdx(
       sort: [{ frontmatter: { order: ASC } }, { frontmatter: { title: ASC } }]
       filter: { fields: { collection: { eq: "ideas" }, lang: { eq: $lang } }, frontmatter: { slug: { ne: null } } }
+      limit: 5
     ) {
       nodes {
         ...IdeaFields

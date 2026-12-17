@@ -30,7 +30,7 @@ const BlogPostTemplate = ({ data: { previous, next, mdx: post }, children, locat
       <ReadingProgress targetId="article-body" />
       <article className="post" itemScope itemType="http://schema.org/Article" id="top">
         <header className="post__header">
-          {fm.tags && fm.tags.length > 0 && <TagList tags={fm.tags} className="post__tags" />}
+          {fm.tags && fm.tags.length > 0 && <TagList tags={fm.tags} className="post__tags" lang={lang} />}
           <h1 className="post__title" itemProp="headline">{fm.title}</h1>
           {fm.description && fm.description !== "TBD." && (
             <p className="post__dek" itemProp="description">{fm.description}</p>

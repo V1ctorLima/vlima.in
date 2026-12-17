@@ -59,7 +59,12 @@ exports.createPages = async ({ graphql, actions, reporter }) => {
           internal { contentFilePath }
         }
       }
-      tagsGroup: allMdx(filter: { fields: { collection: { eq: "blog" }, lang: { eq: "en" } } }) {
+      tagsEn: allMdx(filter: { fields: { collection: { eq: "blog" }, lang: { eq: "en" } } }) {
+        group(field: { frontmatter: { tags: SELECT } }) {
+          fieldValue
+        }
+      }
+      tagsPt: allMdx(filter: { fields: { collection: { eq: "blog" }, lang: { eq: "pt" } } }) {
         group(field: { frontmatter: { tags: SELECT } }) {
           fieldValue
         }
@@ -72,7 +77,7 @@ exports.createPages = async ({ graphql, actions, reporter }) => {
     return
   }
 
-  const { posts, ideas, pages, tagsGroup } = result.data
+  const { posts, ideas, pages, tagsEn, tagsPt } = result.data
   const has = (nodes, lang, slug) => nodes.some(n => n.fields.lang === lang && n.frontmatter.slug === slug)
   const other = lang => (lang === "en" ? "pt" : "en")
 
@@ -120,7 +125,7 @@ exports.createPages = async ({ graphql, actions, reporter }) => {
   }
 
   // Portuguese versions of the section pages. The English ones come from src/pages.
-  for (const [p, file] of [["/", "index"], ["/blog/", "blog"], ["/about/", "about"], ["/ideas/", "ideas"]]) {
+  for (const [p, file] of [["/", "index"], ["/blog/", "blog"], ["/about/", "about"], ["/ideas/", "ideas"], ["/tags/", "tags"], ["/privacy/", "privacy"]]) {
     createPage({
       path: localePath("pt", p),
       component: require.resolve(`./src/pages/${file}.js`),
@@ -137,13 +142,15 @@ exports.createPages = async ({ graphql, actions, reporter }) => {
     })
   }
 
-  // Tag pages (English posts).
-  for (const tag of tagsGroup.group) {
-    createPage({
-      path: `/tags/${tag.fieldValue.toLowerCase().replace(/\s+/g, '-')}`,
-      component: tagTemplate,
-      context: { tag: tag.fieldValue },
-    })
+  // Tag pages, per language.
+  for (const [lang, group] of [["en", tagsEn.group], ["pt", tagsPt.group]]) {
+    for (const tag of group) {
+      createPage({
+        path: localePath(lang, `/tags/${tag.fieldValue.toLowerCase().replace(/\s+/g, "-")}/`),
+        component: tagTemplate,
+        context: { tag: tag.fieldValue, lang },
+      })
+    }
   }
 }
 
@@ -164,6 +171,7 @@ exports.createSchemaCustomization = ({ actions }) => {
       tags: [String]
       illustration: String
       status: String
+      area: String
       updated: Date @dateformat
       order: Int
     }

@@ -617,3 +617,8 @@ a.lang-switch__item:hover { color: var(--accent-ink); }
 .site-actions a.lang-switch__item:hover { background: var(--surface-2); }
 .prose .about-links li::before, .prose .about-path li::marker { content: none; display: none; }
 .prose .about-links li { padding-left: 0; }
+.ideas-group__title { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.01em; display: flex; align-items: baseline; gap: 10px; }
+.ideas-group__lede { color: var(--muted); font-size: 0.92rem; margin: 4px 0 16px; }
+.idea-card__chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.idea-area { font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.idea-area::before { content: "· "; }

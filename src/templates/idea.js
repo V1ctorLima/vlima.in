@@ -21,6 +21,7 @@ const IdeaTemplate = ({ data: { mdx: idea }, children, location, pageContext }) 
           <dl className="post__meta">
             <div><dt>{t(lang, "ideas.status")}</dt><dd><StatusChip status={fm.status} lang={lang} /></dd></div>
             <div><dt>{t(lang, "ideas.updated")}</dt><dd><time dateTime={fm.updatedIso || fm.isoDate}>{formatDate(fm.updatedIso || fm.isoDate, lang)}</time></dd></div>
+            {fm.area && <div><dt>{t(lang, "ideas.area")}</dt><dd>{t(lang, `ideas.area.${fm.area}`)}</dd></div>}
             {fm.tags && <div><dt>Tags</dt><dd>{fm.tags.join(", ")}</dd></div>}
           </dl>
         </header>
@@ -55,6 +56,7 @@ export const pageQuery = graphql`
         slug
         description
         status
+        area
         tags
         isoDate: date(formatString: "YYYY-MM-DD")
         updatedIso: updated(formatString: "YYYY-MM-DD")

@@ -5,6 +5,7 @@ updated: "2026-12-17"
 slug: "mapping-attacks-on-llm-agents"
 description: "Atacantes agora miram os agentes que colocamos em produção e usam modelos nas próprias operações. O que seria preciso para ver os dois nos nossos logs?"
 status: idea
+area: research
 order: 3
 tags: [research, agentic-triage, detection]
 ---

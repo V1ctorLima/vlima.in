@@ -23,7 +23,7 @@ A parte difícil é tudo em volta: quais alertas um agente deve ver, o que ele p
 
 **Threat hunting e detecção.** De onde vêm as boas detecções: hipóteses, caçadas, e o caminho de "isso parece estranho" até uma regra que dispara da próxima vez.
 
-**Engenharia e arquitetura.** As partes por baixo: pipelines de dados, bases de contexto, desenho de ferramentas, custo, e os trade-offs entre eles. Às vezes com um pouco de matemática, como em [agrupar alertas duplicados com MinHash](/blog/finding-duplicate-alerts-with-minhash/) (em inglês).
+**Engenharia e arquitetura.** As partes por baixo: pipelines de dados, bases de contexto, desenho de ferramentas, custo, e os trade-offs entre eles. Às vezes com um pouco de matemática, como em [agrupar alertas duplicados com MinHash](/pt/blog/finding-duplicate-alerts-with-minhash/).
 
 ## Como eu escrevo
 
@@ -33,8 +33,8 @@ A parte difícil é tudo em volta: quais alertas um agente deve ver, o que ele p
 
 ## Por onde começar
 
-1. [Anatomy of an agentic triage pipeline](/blog/anatomy-of-an-agentic-triage-pipeline/): a arquitetura de referência em que os outros artigos se apoiam.
-2. [New roles for the agentic SOC](/blog/new-roles-for-the-agentic-soc/): quem é dono do quê quando um agente dá a primeira olhada.
-3. [Detection as code from scratch](/blog/detection-as-code-from-scratch/): o pipeline que alimenta tudo.
+1. [Anatomia de um pipeline de triagem com agentes](/pt/blog/anatomy-of-an-agentic-triage-pipeline/): a arquitetura de referência em que os outros artigos se apoiam.
+2. [Papéis novos para o SOC agêntico](/pt/blog/new-roles-for-the-agentic-soc/): quem é dono do quê quando um agente dá a primeira olhada.
+3. [Detecção como código do zero](/pt/blog/detection-as-code-from-scratch/): o pipeline que alimenta tudo.
 
-Esses três ainda estão só em inglês. Se você está construindo algo parecido, quero saber o que está funcionando para você. Estou no [LinkedIn](https://www.linkedin.com/in/victorlimasec/) e no [GitHub](https://github.com/V1ctorLima), e os artigos novos saem no [feed RSS](/rss.xml).
+Se você está construindo algo parecido, quero saber o que está funcionando para você. Estou no [LinkedIn](https://www.linkedin.com/in/victorlimasec/) e no [GitHub](https://github.com/V1ctorLima), e os artigos novos saem no [feed RSS](/rss.xml).

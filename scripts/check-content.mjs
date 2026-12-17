@@ -5,8 +5,9 @@
 // Errors (fail CI): missing or malformed frontmatter, an invalid date, a bad or
 // duplicate slug, tags that are not a non-empty list, an unknown illustration,
 // a featuredImage that does not exist, or an English post that reads as Portuguese.
-// Translations (index.pt.md) must sit next to an English index.md with the same
-// slug; they are the only files allowed to be in Portuguese.
+// Every post and idea is published in English and Portuguese: index.md needs an
+// index.pt.md next to it with the same slug, and that translation is the only
+// file allowed to be in Portuguese.
 // Warnings (annotated, do not fail): placeholder descriptions, a folder date
 // that differs from the frontmatter date.
 //
@@ -18,6 +19,7 @@ import { join, relative, dirname, resolve } from "node:path"
 const ROOT = resolve(process.argv[2] || "content/blog")
 const IDEAS = resolve(process.argv[3] || join(dirname(ROOT), "ideas"))
 const STATUSES = ["idea", "exploring", "building", "shipped"]
+const AREAS = ["defense", "offense", "purple", "research"]
 const ILLUSTRATIONS = ["network", "layers", "signal", "orbit", "grid", "funnel", "radar", "pipeline", "shield", "steps", "terminal"]
 const REQUIRED = ["title", "date", "slug", "description", "tags"]
 // Common Portuguese function words; English posts almost never use them.
@@ -125,6 +127,9 @@ for (const file of files) {
       error(file, `slug "${data.slug}" is also used by ${relative(process.cwd(), slugs.get(key))}`)
     }
     slugs.set(key, file)
+    if (!isPt(file) && !["index.pt.md", "index.pt.mdx"].some(n => existsSync(join(dirname(file), n)))) {
+      error(file, "missing the Portuguese translation: add index.pt.md next to it, with the same slug (every post and idea is bilingual)")
+    }
     if (isPt(file)) {
       const original = ["index.md", "index.mdx"].map(n => join(dirname(file), n)).find(existsSync)
       const originalSlug = original && parseFrontmatter(readFileSync(original, "utf8"))?.data?.slug
@@ -154,6 +159,9 @@ for (const file of files) {
 
   if (isIdea(file) && !STATUSES.includes(data.status)) {
     error(file, `status "${data.status ?? ""}" must be one of: ${STATUSES.join(", ")}`)
+  }
+  if (isIdea(file) && !AREAS.includes(data.area)) {
+    error(file, `area "${data.area ?? ""}" must be one of: ${AREAS.join(", ")}`)
   }
 
   const desc = data.description || ""

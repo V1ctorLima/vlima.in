@@ -5,6 +5,7 @@ updated: "2026-12-17"
 slug: "mapping-attacks-on-llm-agents"
 description: "Attackers now target the agents we deploy and use models in their own operations. What would it take to see both in our logs?"
 status: idea
+area: research
 order: 3
 tags: [research, agentic-triage, detection]
 ---

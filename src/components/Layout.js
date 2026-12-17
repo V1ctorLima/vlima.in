@@ -93,11 +93,11 @@ const Layout = ({ location, children, wide = false, lang = "en", alternatePath }
           <div className="site-footer__links">
             <Link to={localePath(lang, "/blog/")}>{t(lang, "nav.blog")}</Link>
             <Link to={localePath(lang, "/ideas/")}>{t(lang, "nav.ideas")}</Link>
-            <Link to="/tags/">{t(lang, "nav.topics")}</Link>
+            <Link to={localePath(lang, "/tags/")}>{t(lang, "nav.topics")}</Link>
             <Link to={localePath(lang, "/about/")}>{t(lang, "nav.about")}</Link>
             <a href="/rss.xml">RSS</a>
             <a href="#contact" onClick={openMail}><MailIcon /> Email</a>
-            <Link to="/privacy/">{t(lang, "footer.privacy")}</Link>
+            <Link to={localePath(lang, "/privacy/")}>{t(lang, "footer.privacy")}</Link>
           </div>
         </div>
         <p className="site-footer__copy">© 2023–{new Date().getFullYear()} Victor Lima</p>

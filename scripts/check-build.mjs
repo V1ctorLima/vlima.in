@@ -15,7 +15,7 @@ const CONTENT = resolve(process.argv[3] || "content/blog")
 const IDEAS = resolve(process.argv[4] || join(CONTENT, "..", "ideas"))
 const REQUIRED = [
   "index.html", "404.html", "blog/index.html", "tags/index.html", "about/index.html", "ideas/index.html", "privacy/index.html",
-  "pt/index.html", "pt/blog/index.html", "pt/about/index.html", "pt/ideas/index.html",
+  "pt/index.html", "pt/blog/index.html", "pt/about/index.html", "pt/ideas/index.html", "pt/tags/index.html", "pt/privacy/index.html",
   "rss.xml", "version.txt", "favicon.ico", "favicon.svg", "apple-touch-icon.png",
 ]
 
@@ -55,6 +55,13 @@ for (const [file, kind] of entries) {
   if (slug && !existsSync(join(PUBLIC, base, slug, "index.html"))) {
     fail(`${relative(process.cwd(), file)} has no page at /${base}/${slug}/`)
   }
+}
+
+// Every English page has a Portuguese twin under /pt/ (the site is bilingual).
+for (const page of walk(PUBLIC, n => n === "index.html")) {
+  const rel = relative(PUBLIC, page)
+  if (rel.startsWith("pt/") || rel.startsWith("404/") || rel === "pt/index.html") continue
+  if (!existsSync(join(PUBLIC, "pt", rel))) fail(`/${rel.replace(/index\.html$/, "")} has no Portuguese version at /pt/${rel.replace(/index\.html$/, "")}`)
 }
 
 // 2. Internal links and assets.

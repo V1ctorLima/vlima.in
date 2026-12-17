@@ -2,14 +2,11 @@ import * as React from "react"
 
 import Layout from "../components/Layout"
 import Seo from "../components/Seo"
+import { localePath, swapLang, t } from "../i18n"
 
-const PrivacyPage = ({ location }) => {
-  return (
-    <Layout location={location} title="Privacy Policy">
-      <div className="page">
-        <p className="eyebrow">Privacy</p>
-        <h1 className="page-hero__title">Privacy Policy</h1>
-
+const BODY = {
+  en: (
+    <>
         <div className="prose">
           <p>
             <em>Last updated: December 16, 2026</em>
@@ -96,11 +93,123 @@ const PrivacyPage = ({ location }) => {
             <li>Email: <a href="mailto:me@vlima.in">me@vlima.in</a></li>
           </ul>
         </div>
+    </>
+  ),
+  pt: (
+    <>
+        <div className="prose">
+          <p>
+            <em>Última atualização: 16 de dezembro de 2026</em>
+          </p>
+
+          <p>
+            Esta Política de Privacidade vale para este site, <strong>vlima.in</strong>, e para todos os aplicativos desenvolvidos e publicados por <strong>Victor Lima</strong> ("eu") na Google Play Store e na Apple App Store. Ela descreve como trato informações em relação aos dois.
+          </p>
+
+          <h2>Este site</h2>
+
+          <p>
+            Este blog não usa cookies, não mostra anúncios e não rastreia você em outros sites. Não há contas, comentários nem formulários, então nunca peço seu nome ou e-mail aqui.
+          </p>
+
+          <p>
+            Para saber quais artigos são lidos, uso o <a href="https://www.cloudflare.com/web-analytics/" target="_blank" rel="noopener noreferrer">Cloudflare Web Analytics</a>, que conta visualizações de página sem cookies, sem guardar nada no seu dispositivo e sem montar um perfil seu. Ele registra números agregados como a página visitada, o site de origem, o país, o navegador e o tipo de dispositivo, e o tempo de carregamento. A Cloudflare também entrega este site e, como qualquer servidor web, processa brevemente o seu endereço IP para servi-lo e protegê-lo. Isso é coberto pela <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Política de Privacidade da Cloudflare</a>.
+          </p>
+
+          <p>
+            A única coisa que este site guarda no seu navegador é a sua escolha de tema claro ou escuro, salva no local storage para a página aparecer do jeito que você escolheu. Ela nunca sai do seu dispositivo.
+          </p>
+
+          <h2>Aplicativos</h2>
+
+          <h3>Informações que não coleto</h3>
+
+          <p>
+            Meus aplicativos são pensados para a privacidade. Por padrão, não coleto, não guardo e não compartilho nenhuma informação de identificação pessoal dos usuários. Isso inclui:
+          </p>
+
+          <ul>
+            <li>Nome, e-mail ou informações de contato</li>
+            <li>Dados de localização</li>
+            <li>Identificadores do dispositivo</li>
+            <li>Dados de uso ou analytics</li>
+            <li>Informações financeiras ou de pagamento</li>
+          </ul>
+
+          <h3>Serviços de terceiros</h3>
+
+          <p>
+            Alguns aplicativos podem integrar serviços de terceiros (como provedores de analytics, redes de anúncios ou APIs da plataforma). Quando usados, esses serviços podem coletar dados sujeitos às próprias políticas de privacidade. Vou deixar claro qualquer integração desse tipo na descrição do aplicativo ou na documentação dentro dele.
+          </p>
+
+          <p>Serviços de terceiros comuns que podem ser usados:</p>
+
+          <ul>
+            <li><strong>Google Play Services</strong>, sujeito à <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Política de Privacidade do Google</a></li>
+            <li><strong>Serviços da Apple</strong>, sujeitos à <a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener noreferrer">Política de Privacidade da Apple</a></li>
+          </ul>
+
+          <h3>Permissões</h3>
+
+          <p>
+            Alguns aplicativos podem pedir permissões do dispositivo (por exemplo câmera, armazenamento, acesso à internet) apenas para oferecer as funções principais. Essas permissões nunca são usadas para coletar ou transmitir dados pessoais além do necessário para o aplicativo funcionar.
+          </p>
+
+          <h2>Privacidade de crianças</h2>
+
+          <p>
+            Meus aplicativos não são direcionados a crianças menores de 13 anos. Não coleto informações pessoais de crianças de forma consciente. Se você acredita que uma criança forneceu informações pessoais por um dos meus aplicativos, fale comigo para eu resolver rapidamente.
+          </p>
+
+          <h2>Segurança</h2>
+
+          <p>
+            Tomo precauções razoáveis para proteger qualquer dado processado por este site ou pelos meus aplicativos. Ainda assim, nenhum método de armazenamento ou transmissão eletrônica é 100% seguro, e não posso garantir segurança absoluta.
+          </p>
+
+          <h2>Mudanças nesta política</h2>
+
+          <p>
+            Posso atualizar esta Política de Privacidade de tempos em tempos. Qualquer mudança aparece na data de "Última atualização" no topo desta página. Continuar usando este site ou meus aplicativos depois que as mudanças forem publicadas significa aceitar a política atualizada.
+          </p>
+
+          <h2>Contato</h2>
+
+          <p>
+            Se tiver dúvidas ou preocupações sobre esta Política de Privacidade, fale comigo:
+          </p>
+
+          <ul>
+            <li>E-mail: <a href="mailto:me@vlima.in">me@vlima.in</a></li>
+          </ul>
+        </div>
+    </>
+  ),
+}
+
+const PrivacyPage = ({ location, pageContext }) => {
+  const lang = pageContext.lang || "en"
+  return (
+    <Layout location={location} lang={lang} alternatePath={swapLang("/privacy/", lang === "en" ? "pt" : "en")}>
+      <div className="page">
+        <p className="eyebrow">{t(lang, "privacy.eyebrow")}</p>
+        <h1 className="page-hero__title">{t(lang, "privacy.title")}</h1>
+        {BODY[lang]}
       </div>
     </Layout>
   )
 }
 
-export const Head = () => <Seo title="Privacy Policy" />
+export const Head = ({ pageContext }) => {
+  const lang = pageContext.lang || "en"
+  return (
+    <Seo
+      title={t(lang, "privacy.title")}
+      lang={lang}
+      pathname={localePath(lang, "/privacy/")}
+      alternatePath={swapLang("/privacy/", lang === "en" ? "pt" : "en")}
+    />
+  )
+}
 
 export default PrivacyPage

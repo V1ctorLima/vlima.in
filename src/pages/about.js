@@ -22,7 +22,7 @@ const COPY = {
       ["Focus", "Agentic SOC, detection as code, threat hunting"],
       ["Code", "Mostly Python"],
       ["Clouds", "AWS, GCP, Azure"],
-      ["Lives in", "SIEM, EDR and identity logs"],
+      ["Also into", "Offensive security, purple teaming"],
       ["Off hours", "Bug bounty on HackerOne, CTFs"],
     ],
     pathTitle: "How I got here",
@@ -49,8 +49,7 @@ const COPY = {
           the code in the <a href="https://github.com/V1ctorLima/vlima.in">blog's repository</a>.
         </p>
         <p>
-          Everything is written in English first. Some posts have a Portuguese version, with the figures redrawn in Portuguese
-          too; use the <strong>EN / PT</strong> switch at the top of the page. A good place to start is{" "}
+          Everything is written in English first and published in Portuguese too, figures included; use the <strong>EN / PT</strong> switch at the top of the page. A good place to start is{" "}
           <Link to="/blog/why-the-agentic-soc/">why I'm writing about the agentic SOC</Link>, and{" "}
           <Link to="/ideas/">Ideas</Link> has what I want to build next.
         </p>
@@ -76,7 +75,7 @@ const COPY = {
       ["Foco", "SOC agêntico, detecção como código, threat hunting"],
       ["Código", "Principalmente Python"],
       ["Nuvens", "AWS, GCP, Azure"],
-      ["Mora em", "logs de SIEM, EDR e identidade"],
+      ["Também curto", "Segurança ofensiva, purple team"],
       ["Nas horas vagas", "Bug bounty no HackerOne, CTFs"],
     ],
     pathTitle: "Como cheguei aqui",
@@ -103,8 +102,7 @@ const COPY = {
           <a href="https://github.com/V1ctorLima/vlima.in">repositório do blog</a>.
         </p>
         <p>
-          Tudo é escrito primeiro em inglês. Alguns artigos têm versão em português, com as figuras redesenhadas em português
-          também; use o seletor <strong>EN / PT</strong> no topo da página. Um bom ponto de partida é{" "}
+          Tudo é escrito primeiro em inglês e publicado também em português, inclusive as figuras; use o seletor <strong>EN / PT</strong> no topo da página. Um bom ponto de partida é{" "}
           <Link to="/pt/blog/why-the-agentic-soc/">por que escrevo sobre o SOC agêntico</Link>, e{" "}
           <Link to="/pt/ideas/">Ideias</Link> tem o que quero construir a seguir.
         </p>

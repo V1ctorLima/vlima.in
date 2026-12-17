@@ -20,7 +20,7 @@ Dê a um modelo uma hipótese ("password spraying contra a VPN a partir de proxi
 Três coisas resolvem quase tudo:
 
 - **Dê o seu schema, não o da internet.** Coloque no contexto o dicionário de dados de cada fonte: nomes de campos, tipos, valores de exemplo e as manias ("`user` é minúsculo, menos no conector legado"). Um modelo que conhece os seus campos erra em silêncio muito menos.
-- **Faça o rascunho carregar a intenção.** Peça a consulta junto com os campos `intent` e `triage` do [formato de regra de detecção como código](/blog/detection-as-code-from-scratch/) (em inglês). Uma intenção errada é mais fácil de notar do que uma cláusula `where` errada.
+- **Faça o rascunho carregar a intenção.** Peça a consulta junto com os campos `intent` e `triage` do [formato de regra de detecção como código](/pt/blog/detection-as-code-from-scratch/). Uma intenção errada é mais fácil de notar do que uma cláusula `where` errada.
 - **Rode antes que alguém leia.** O rascunho passa pelo mesmo lint e pelos mesmos testes de fixture que qualquer regra. Quem revisa nunca deveria ser o primeiro a descobrir que a consulta retorna zero linhas com dados reais.
 
 A revisão em si não fica mais curta. Ela muda de formato: menos "esse KQL é válido?" e mais "é esse o comportamento que queremos pegar, e a gente agiria em cima dele?".
@@ -46,7 +46,7 @@ O trabalho da pessoa é aprovar as fixtures, não escrevê-las. É uma mudança 
 
 ## Triagem: sua regra agora tem um leitor na velocidade da máquina
 
-Quando um agente dá a [primeira olhada em cada alerta](/blog/anatomy-of-an-agentic-triage-pipeline/) (em inglês), uma regra ruidosa deixa de ser um incômodo e vira uma fonte de vereditos confiantes e errados. Duas consequências práticas:
+Quando um agente dá a [primeira olhada em cada alerta](/pt/blog/anatomy-of-an-agentic-triage-pipeline/), uma regra ruidosa deixa de ser um incômodo e vira uma fonte de vereditos confiantes e errados. Duas consequências práticas:
 
 - **Precisão importa mais do que antes.** Um analista aprende a ignorar uma regra com 5% de precisão. Um agente investiga cada disparo com o mesmo cuidado, gasta orçamento em cada um e às vezes se convence de que achou algo. Regras com precisão ruim deveriam ser corrigidas ou aposentadas antes de ir para a frente de um agente.
 - **A regra faz parte do prompt.** A investigação do agente começa pelos campos `intent` e `triage` da regra. Intenção vaga gera investigação vaga. Escrever bem esses campos agora é engenharia de detecção, não documentação.

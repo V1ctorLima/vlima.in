@@ -5,6 +5,7 @@ updated: "2026-12-17"
 slug: "supply-chain-attack-atlas"
 description: "Reunir centenas de ataques públicos à cadeia de suprimentos de software, descrever cada um como uma sequência de passos e procurar os padrões que uma detecção conseguiria pegar."
 status: exploring
+area: research
 order: 2
 tags: [research, supply-chain, threat-hunting]
 ---

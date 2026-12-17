@@ -13,10 +13,19 @@ Personal blog of Victor Lima, built with Gatsby 5 + MDX and served by Nginx in D
   (relative paths, no Gatsby runtime) and publish `<out>` as an artifact, then check that it
   renders and that links navigate before sending the link.
 - Never deploy to the server directly. CI deploys on push to `main`, so merging is the deploy.
-- Content is written in English first, and English is the default at the root URLs. A Portuguese
-  translation goes in `index.pt.md` next to the post's (or idea's) `index.md`, with the same slug,
-  and is served under `/pt/`. Translated posts get Portuguese figures too (`figure-N-name.pt.svg`,
-  from `scripts/figures/build.py`). UI strings live in `src/i18n.js`.
+- **Everything is bilingual, always.** Any content you create or change ships in English and
+  Brazilian Portuguese in the same pull request: posts, ideas, figures, pages and UI strings.
+  English is written first and is the default at the root URLs; Portuguese is served under `/pt/`.
+  - A post or idea: `index.md` (English) plus `index.pt.md` (Portuguese) in the same folder, with
+    the same slug. `check-content.mjs` fails when either is missing.
+  - Figures: build every figure in both languages in `scripts/figures/build.py`
+    (`T("English", "Português")`); the Portuguese file is `figure-N-name.pt.svg` and
+    `index.pt.md` imports it. Use Portuguese number formats there (3.000, 0,02).
+  - Pages in `src/pages/` read `pageContext.lang` and keep their copy for both languages;
+    UI strings live in `src/i18n.js` with an `en` and a `pt` entry. A new page also needs its
+    `/pt/` version created in `gatsby-node.js`.
+  - Links inside a Portuguese text point to the Portuguese version (`/pt/blog/...`).
+  - Translate naturally for a Brazilian reader; keep code, field names and commands as they are.
 
 ## Layout
 
@@ -27,7 +36,8 @@ Personal blog of Victor Lima, built with Gatsby 5 + MDX and served by Nginx in D
 - Posts live in `content/blog/YYYY/MM/DD-slug/index.md` with `title`, `date`, `slug`,
   `description`, `tags` and optional `illustration` / `featuredImage` frontmatter.
 - Ideas live in `content/ideas/<slug>/index.md` with `title`, `date`, `updated`, `slug`,
-  `description`, `status` (idea, exploring, building, shipped), `order` and `tags`.
+  `description`, `status` (idea, exploring, building, shipped), `area` (defense, offense, purple,
+  research), `order` and `tags`.
 - Home (`src/pages/index.js`) is the introduction; About (`src/pages/about.js`) is the longer
   reference page. Both, plus Blog and Ideas, are built for `/` and `/pt/` from gatsby-node.
 - In Markdown, external links get the icon of their platform automatically (GitHub, HackerOne,

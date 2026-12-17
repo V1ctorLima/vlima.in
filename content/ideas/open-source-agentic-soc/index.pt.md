@@ -5,6 +5,7 @@ updated: "2026-12-17"
 slug: "open-source-agentic-soc"
 description: "Um SOC pequeno, fácil de rodar em casa, em que cada alerta recebe uma primeira olhada de um agente com ferramentas somente leitura e cada veredito vai para uma pessoa que responde por ele."
 status: exploring
+area: defense
 order: 1
 tags: [agentic-triage, detection-as-code, open-source]
 ---

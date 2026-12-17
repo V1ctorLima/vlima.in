@@ -5,6 +5,7 @@ updated: "2026-12-17"
 slug: "open-source-agentic-soc"
 description: "A small, self-hostable SOC where every alert gets a first look from an agent with read-only tools, and every verdict goes to a person who owns it."
 status: exploring
+area: defense
 order: 1
 tags: [agentic-triage, detection-as-code, open-source]
 ---

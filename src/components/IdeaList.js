@@ -3,6 +3,7 @@ import { Link, graphql } from "gatsby"
 import { localePath, t } from "../i18n"
 
 export const STATUSES = ["building", "exploring", "idea", "shipped"]
+export const AREAS = ["defense", "offense", "purple", "research"]
 
 export const StatusChip = ({ status, lang }) => (
   <span className={`idea-status idea-status--${status}`}>{t(lang, `ideas.status.${status}`)}</span>
@@ -16,7 +17,10 @@ const IdeaList = ({ ideas, lang = "en", compact = false }) => (
       return (
         <li key={idea.id} className="idea-card">
           <Link to={localePath(lang, `/ideas/${fm.slug}/`)} className="idea-card__link">
-            <StatusChip status={fm.status} lang={lang} />
+            <span className="idea-card__chips">
+              <StatusChip status={fm.status} lang={lang} />
+              {fm.area && <span className="idea-area">{t(lang, `ideas.area.${fm.area}`)}</span>}
+            </span>
             <h3 className="idea-card__title">{fm.title}</h3>
             <p className="idea-card__summary">{fm.description}</p>
             {!compact && fm.tags && <p className="idea-card__tags">{fm.tags.join(" · ")}</p>}
@@ -38,6 +42,7 @@ export const ideaFields = graphql`
       slug
       description
       status
+      area
       tags
       order
       isoDate: date(formatString: "YYYY-MM-DD")
