@@ -19,6 +19,9 @@ RUN npm run build
 # ---- Runtime stage: Nginx serving the static build ----
 FROM nginx:alpine
 
+# Links the image pushed to GHCR to this repository.
+LABEL org.opencontainers.image.source="https://github.com/V1ctorLima/vlima.in"
+
 WORKDIR /app
 
 # Same paths as before: nginx serves /app/public (favicons included) and
