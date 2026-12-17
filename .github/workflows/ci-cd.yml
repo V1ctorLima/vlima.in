@@ -92,12 +92,14 @@ jobs:
 
     # On main, the image that passed the smoke test is the one that ships: the
     # server pulls it instead of building its own (which took 10+ minutes there).
+    # It goes to ghcr.io/<owner>/vlima.in/site: a package this workflow creates
+    # itself, so it is linked to the repository and GITHUB_TOKEN may write it.
     - name: Push the tested image to GHCR (main only)
       if: github.ref == 'refs/heads/main' && github.event_name == 'push'
       env:
         GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |
-        image="ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA}"
+        image="ghcr.io/${GITHUB_REPOSITORY,,}/site:${GITHUB_SHA}"
         echo "$GHCR_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
         docker tag vlima-ci "$image"
         docker push "$image"
@@ -172,7 +174,7 @@ jobs:
           echo "SERVER_NAME=${{ secrets.SERVER_NAME }}" > .env
           echo "GIT_SHA=${{ github.sha }}" >> .env
           # The image CI built, tested and pushed for this commit; deploy.sh pulls it.
-          IMAGE="ghcr.io/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]'):${{ github.sha }}"
+          IMAGE="ghcr.io/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')/site:${{ github.sha }}"
           echo "IMAGE=$IMAGE" >> .env
 
           # Setup certificates
