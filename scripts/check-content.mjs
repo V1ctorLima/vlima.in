@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Validates every post under content/blog (and every idea under content/ideas)
-// before it can be built or merged.
+// Validates every post under content/blog, every idea under content/ideas and
+// every project under content/projects before it can be built or merged.
 //
 // Errors (fail CI): missing or malformed frontmatter, an invalid date, a bad or
 // duplicate slug, tags that are not a non-empty list, an unknown illustration,
@@ -11,14 +11,21 @@
 // Warnings (annotated, do not fail): placeholder descriptions, a folder date
 // that differs from the frontmatter date.
 //
-// Usage: node scripts/check-content.mjs [content/blog]
+// Projects also need a known status and kind, and every post or idea they list
+// must exist.
+//
+// Usage: node scripts/check-content.mjs [content/blog] [content/ideas] [content/projects]
 
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs"
 import { join, relative, dirname, resolve } from "node:path"
+import { parseFrontmatter } from "./lib/frontmatter.mjs"
 
 const ROOT = resolve(process.argv[2] || "content/blog")
 const IDEAS = resolve(process.argv[3] || join(dirname(ROOT), "ideas"))
+const PROJECTS = resolve(process.argv[4] || join(dirname(ROOT), "projects"))
 const STATUSES = ["idea", "exploring", "building", "shipped"]
+const PROJECT_STATUSES = ["planned", "building", "released", "archived"]
+const PROJECT_KINDS = ["security", "tooling", "web"]
 const AREAS = ["defense", "offense", "purple", "research"]
 const ILLUSTRATIONS = ["network", "layers", "signal", "orbit", "grid", "funnel", "radar", "pipeline", "shield", "steps", "terminal"]
 const REQUIRED = ["title", "date", "slug", "description", "tags"]
@@ -43,51 +50,18 @@ function walk(dir) {
   })
 }
 
-function unquote(v) {
-  v = v.trim()
-  if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
-    return v.slice(1, -1)
-  }
-  return v
-}
-
-// Small YAML subset: `key: value`, `key: "value"` and `key: [a, b]`.
-// Nested keys (indented lines) are kept as raw text under their parent.
-function parseFrontmatter(src) {
-  const m = src.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/)
-  if (!m) return null
-  const data = {}
-  let last = null
-  for (const line of m[1].split(/\r?\n/)) {
-    if (!line.trim() || line.trim().startsWith("#")) continue
-    if (/^\s/.test(line) && last) {
-      data[last] += "\n" + line
-      continue
-    }
-    const kv = line.match(/^([A-Za-z_][\w-]*):\s*(.*)$/)
-    if (!kv) return { __invalid: line }
-    const [, key, raw] = kv
-    last = key
-    if (raw.startsWith("[")) {
-      data[key] = raw.endsWith("]")
-        ? raw.slice(1, -1).split(",").map(unquote).filter(Boolean)
-        : { __invalid: raw }
-    } else {
-      data[key] = unquote(raw)
-    }
-  }
-  return { data, body: src.slice(m[0].length) }
-}
-
 if (!existsSync(ROOT)) {
   console.error(`No content folder at ${ROOT}`)
   process.exit(1)
 }
 
-const files = [...walk(ROOT), ...(existsSync(IDEAS) ? walk(IDEAS) : [])]
+const files = [...walk(ROOT), ...[IDEAS, PROJECTS].flatMap(d => (existsSync(d) ? walk(d) : []))]
 const slugs = new Map()
 const isPt = file => /\.pt\.mdx?$/.test(file)
 const isIdea = file => file.startsWith(IDEAS + "/")
+const isProject = file => file.startsWith(PROJECTS + "/")
+const collection = file => (isIdea(file) ? "idea" : isProject(file) ? "project" : "post")
+const references = [] // [file, "post" | "idea", slug, lang], checked once every slug is known
 
 for (const file of files) {
   const parsed = parseFrontmatter(readFileSync(file, "utf8"))
@@ -111,7 +85,7 @@ for (const file of files) {
   if (data.date) {
     const ok = /^\d{4}-\d{2}-\d{2}$/.test(data.date) && !Number.isNaN(Date.parse(data.date))
     if (!ok) error(file, `date "${data.date}" must be YYYY-MM-DD`)
-    const folder = isIdea(file) ? null : relative(ROOT, dirname(file)).match(/^(\d{4})\/(\d{2})\/(\d{2})-/)
+    const folder = collection(file) !== "post" ? null : relative(ROOT, dirname(file)).match(/^(\d{4})\/(\d{2})\/(\d{2})-/)
     if (ok && folder && data.date !== `${folder[1]}-${folder[2]}-${folder[3]}`) {
       warn(file, `folder date ${folder[1]}-${folder[2]}-${folder[3]} differs from frontmatter date ${data.date}`)
     }
@@ -122,13 +96,13 @@ for (const file of files) {
       error(file, `slug "${data.slug}" must be lowercase kebab-case (a-z, 0-9, -)`)
     }
     // A slug is unique per collection and language; a translation reuses its original's slug.
-    const key = `${isIdea(file) ? "idea" : "post"}:${isPt(file) ? "pt" : "en"}:${data.slug}`
+    const key = `${collection(file)}:${isPt(file) ? "pt" : "en"}:${data.slug}`
     if (slugs.has(key)) {
       error(file, `slug "${data.slug}" is also used by ${relative(process.cwd(), slugs.get(key))}`)
     }
     slugs.set(key, file)
     if (!isPt(file) && !["index.pt.md", "index.pt.mdx"].some(n => existsSync(join(dirname(file), n)))) {
-      error(file, "missing the Portuguese translation: add index.pt.md next to it, with the same slug (every post and idea is bilingual)")
+      error(file, "missing the Portuguese translation: add index.pt.md next to it, with the same slug (every post, idea and project is bilingual)")
     }
     if (isPt(file)) {
       const original = ["index.md", "index.mdx"].map(n => join(dirname(file), n)).find(existsSync)
@@ -136,7 +110,7 @@ for (const file of files) {
       if (!original) error(file, "a translation needs the English index.md next to it")
       else if (originalSlug !== data.slug) error(file, `slug "${data.slug}" must match the English original's slug "${originalSlug}"`)
     }
-    if (!isIdea(file) && !isPt(file) && !existsSync(resolve("static", "og", `${data.slug}.png`))) {
+    if (collection(file) === "post" && !isPt(file) && !existsSync(resolve("static", "og", `${data.slug}.png`))) {
       warn(file, `no social card at static/og/${data.slug}.png (run python3 scripts/make-social-cards.py); shares will use the default card`)
     }
   }
@@ -162,6 +136,29 @@ for (const file of files) {
   }
   if (isIdea(file) && !AREAS.includes(data.area)) {
     error(file, `area "${data.area ?? ""}" must be one of: ${AREAS.join(", ")}`)
+  }
+
+  if (isProject(file)) {
+    if (!PROJECT_STATUSES.includes(data.status)) {
+      error(file, `status "${data.status ?? ""}" must be one of: ${PROJECT_STATUSES.join(", ")}`)
+    }
+    if (!PROJECT_KINDS.includes(data.kind)) {
+      error(file, `kind "${data.kind ?? ""}" must be one of: ${PROJECT_KINDS.join(", ")}`)
+    }
+    if (data.repo && !/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+(\/.*)?$/.test(data.repo)) {
+      error(file, `repo "${data.repo}" must be a https://github.com/<owner>/<repo> address`)
+    }
+    if (data.repo && data.repoPrivate === "true") {
+      error(file, "a private repository must not be linked: drop repo or repoPrivate")
+    }
+    if (data.status === "released" && !data.repo) {
+      error(file, "a released project needs a public repo address")
+    }
+    for (const kind of ["posts", "ideas"]) {
+      if (data[kind] === undefined) continue
+      if (!Array.isArray(data[kind])) error(file, `${kind} must be a list of slugs, e.g. ${kind}: [some-slug]`)
+      else for (const slug of data[kind]) references.push([file, kind === "posts" ? "post" : "idea", slug, isPt(file) ? "pt" : "en"])
+    }
   }
 
   const desc = data.description || ""
@@ -198,6 +195,11 @@ for (const file of files) {
   if (/[ãõç]/i.test(`${data.title || ""} ${desc}`)) {
     warn(file, "title or description has Portuguese characters (ã, õ, ç); the English original belongs in index.md, translations in index.pt.md")
   }
+}
+
+// Projects point at posts and ideas by slug; each one must exist in the same language.
+for (const [file, kind, slug, lang] of references) {
+  if (!slugs.has(`${kind}:${lang}:${slug}`)) error(file, `lists ${kind} "${slug}", which has no ${lang} version`)
 }
 
 console.log(`Checked ${files.length} file(s): ${errors.length} error(s), ${warnings.length} warning(s).`)

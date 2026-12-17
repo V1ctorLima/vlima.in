@@ -1,0 +1,169 @@
+// Functional tests on the built site (public/): what a visitor and a search
+// engine get. Run after `npm run build`: npm run test:site
+// PUBLIC_DIR points at another build, e.g. one copied out of the Docker image.
+import { test } from "node:test"
+import assert from "node:assert/strict"
+import { existsSync, readFileSync } from "node:fs"
+import { join, resolve } from "node:path"
+import { STRINGS } from "../../src/i18n.js"
+import { ROOT, entries, files, rel } from "../lib/content.mjs"
+
+const PUBLIC = resolve(process.env.PUBLIC_DIR || join(ROOT, "public"))
+const SITE = "https://vlima.in"
+const built = existsSync(join(PUBLIC, "index.html"))
+
+test("the site was built", () => {
+  assert.ok(built, `no build at ${PUBLIC}: run npm run build first, or set PUBLIC_DIR`)
+})
+
+// Every page a visitor can reach, without Gatsby's internal ones.
+const pages = built
+  ? files(PUBLIC, f => f.endsWith("/index.html") || f.endsWith("/404.html"))
+      .map(f => f.slice(PUBLIC.length))
+      .filter(p => !/^\/(dev-404-page|404)\//.test(p) && !/^\/page-data\//.test(p))
+  : []
+const html = p => readFileSync(join(PUBLIC, p), "utf8")
+const urlOf = p => p.replace(/index\.html$/, "")
+const fileOf = path => join(PUBLIC, path.replace(/^https:\/\/vlima\.in/, ""), path.endsWith(".html") ? "" : "index.html")
+const isPt = p => p.startsWith("/pt/")
+const attr = (tag, name) => (tag.match(new RegExp(`\\s${name}="([^"]*)"`, "i")) || [])[1]
+const tags = (src, re) => [...src.matchAll(re)].map(m => m[0])
+const decode = s => s.replace(/&amp;/g, "&").replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+
+test("there are pages in both languages", () => {
+  assert.ok(pages.filter(isPt).length >= 20, "too few Portuguese pages")
+  assert.ok(pages.filter(p => !isPt(p)).length >= 20, "too few English pages")
+})
+
+for (const page of pages) {
+  const src = built ? html(page) : ""
+  const lang = isPt(page) ? "pt" : "en"
+  const head = src.split("</head>")[0]
+  const isNotFound = page.endsWith("404.html")
+
+  test(`${page}: html lang, title and description match the language`, () => {
+    assert.match(src, new RegExp(`<html[^>]*\\slang="${lang === "pt" ? "pt-BR" : "en"}"`), "wrong <html lang>")
+    const title = (head.match(/<title[^>]*>([^<]*)<\/title>/) || [])[1]
+    assert.ok(title && title.trim(), "no <title>")
+    const desc = tags(head, /<meta[^>]+name="description"[^>]*>/g)
+    assert.equal(desc.length, 1, "needs exactly one meta description")
+    assert.ok((attr(desc[0], "content") || "").length >= 30, "meta description is too short")
+  })
+
+  test(`${page}: one h1, and no broken values in the text`, () => {
+    assert.equal((src.match(/<h1[\s>]/g) || []).length, 1, "a page needs exactly one <h1>")
+    const text = src.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<style[\s\S]*?<\/style>/g, "").replace(/<[^>]+>/g, " ")
+    for (const bad of ["undefined", "[object Object]", "NaN", "Invalid Date"]) {
+      assert.ok(!new RegExp(`(^|[\\s>])${bad.replace(/[[\]]/g, "\\$&")}([\\s<.,]|$)`).test(text), `page text shows "${bad}"`)
+    }
+    // A UI key that was never translated shows as its raw name, e.g. "projects.status.planned".
+    const raw = Object.keys(STRINGS.en).filter(k => k.includes(".") && text.includes(` ${k} `))
+    assert.deepEqual(raw, [], "raw string keys on the page")
+  })
+
+  if (!isNotFound) {
+    test(`${page}: canonical points at itself`, () => {
+      const canonical = tags(head, /<link[^>]+rel="canonical"[^>]*>/g)
+      assert.equal(canonical.length, 1, "needs exactly one canonical link")
+      assert.equal(attr(canonical[0], "href"), SITE + urlOf(page))
+    })
+  }
+
+  test(`${page}: hreflang alternates exist and point back`, () => {
+    const alternates = tags(head, /<link[^>]+rel="alternate"[^>]+hreflang[^>]*>/gi)
+    for (const link of alternates) {
+      const href = attr(link, "href")
+      const hl = attr(link, "hreflang")
+      assert.ok(["en", "pt-BR"].includes(hl), `unknown hreflang ${hl}`)
+      assert.ok(existsSync(fileOf(href)), `hreflang ${hl} points to ${href}, which was not built`)
+      if (href !== SITE + urlOf(page)) {
+        const back = html(fileOf(href).slice(PUBLIC.length))
+        assert.ok(back.includes(`href="${SITE + urlOf(page)}"`), `${href} does not point back to this page`)
+      }
+    }
+  })
+
+  test(`${page}: navigation stays in the page's language`, () => {
+    const nav = (src.match(/<nav class="site-nav"[\s\S]*?<\/nav>/) || [])[0]
+    assert.ok(nav, "no main navigation")
+    const links = [...nav.matchAll(/<a [^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map(m => [m[1], decode(m[2].replace(/<[^>]+>/g, "").trim())])
+    const want = ["home", "blog", "ideas", "projects", "about"].map(k => STRINGS[lang][`nav.${k}`])
+    assert.deepEqual(links.map(([, label]) => label), want, "nav labels or order differ from the agreement")
+    for (const [href] of links) {
+      assert.equal(isPt(href), lang === "pt", `nav link ${href} is in the other language`)
+      assert.ok(existsSync(fileOf(href)), `nav link ${href} was not built`)
+    }
+  })
+
+  test(`${page}: the language switch leads to a page that exists`, () => {
+    const sw = (src.match(/<span class="lang-switch"[\s\S]*?<\/span>\s*<\/span>|<span class="lang-switch"[\s\S]*?<\/a>/) || [])[0]
+    assert.ok(sw, "no language switch")
+    const href = (sw.match(/<a [^>]*href="([^"]+)"/) || [])[1]
+    assert.ok(href, "the switch has no link to the other language")
+    assert.equal(isPt(href), lang === "en", "the switch points to the same language")
+    assert.ok(existsSync(fileOf(href)), `the switch points to ${href}, which was not built`)
+  })
+}
+
+test("each post, idea and project page is built in both languages and linked as a pair", () => {
+  const base = { blog: "blog", ideas: "ideas", projects: "projects" }
+  for (const e of entries()) {
+    const slug = e.en.data.slug
+    const en = `/${base[e.collection]}/${slug}/`
+    const pt = `/pt${en}`
+    assert.ok(existsSync(fileOf(en)), `${rel(e.dir)}: ${en} not built`)
+    assert.ok(existsSync(fileOf(pt)), `${rel(e.dir)}: ${pt} not built`)
+    assert.ok(html(en + "index.html").includes(`hrefLang="pt-BR"`) || html(en + "index.html").includes(`hreflang="pt-BR"`), `${en} has no pt-BR alternate`)
+  }
+})
+
+test("project pages link the posts and ideas they list, and those link back", () => {
+  for (const p of entries().filter(e => e.collection === "projects")) {
+    for (const lang of ["en", "pt"]) {
+      const prefix = lang === "pt" ? "/pt" : ""
+      const page = `${prefix}/projects/${p.en.data.slug}/`
+      const src = html(page + "index.html")
+      for (const [kind, folder] of [["posts", "blog"], ["ideas", "ideas"]]) {
+        for (const slug of p.en.data[kind] || []) {
+          const target = `${prefix}/${folder}/${slug}/`
+          assert.ok(src.includes(`href="${target}"`), `${page} does not link ${target}`)
+          assert.ok(html(target + "index.html").includes(`href="${page}"`), `${target} does not link back to ${page}`)
+        }
+      }
+      if (p.en.data.repoPrivate === "true") {
+        assert.ok(!/href="https:\/\/github\.com\/[^"]*supply-chain/i.test(src), `${page} links a private repository`)
+        assert.ok(src.includes(STRINGS[lang]["projects.repoPrivate"]), `${page} does not say the repository opens later`)
+      }
+    }
+  }
+})
+
+test("the projects index lists every project in both languages", () => {
+  const projects = entries().filter(e => e.collection === "projects")
+  for (const prefix of ["", "/pt"]) {
+    const src = html(`${prefix}/projects/index.html`)
+    for (const p of projects) assert.ok(src.includes(`href="${prefix}/projects/${p.en.data.slug}/"`), `${prefix}/projects/ misses ${p.en.data.slug}`)
+  }
+})
+
+test("Portuguese pages carry no English interface text", () => {
+  // Interface strings that differ between the languages must not leak into /pt/.
+  const leaks = Object.entries(STRINGS.en)
+    .filter(([k, v]) => typeof v === "string" && v.length > 14 && v !== STRINGS.pt[k] && !/^[A-Z][a-z]+$/.test(v))
+    .map(([, v]) => v)
+  for (const page of pages.filter(isPt)) {
+    const chrome = html(page).replace(/<article[\s\S]*<\/article>/, "")
+    for (const s of leaks) assert.ok(!chrome.includes(`>${s}<`), `${page} shows the English "${s}"`)
+  }
+})
+
+test("the RSS feed has English posts only, each one built", () => {
+  const rss = readFileSync(join(PUBLIC, "rss.xml"), "utf8")
+  const links = [...rss.matchAll(/<item>[\s\S]*?<link>([^<]+)<\/link>/g)].map(m => m[1])
+  const posts = entries().filter(e => e.collection === "blog")
+  assert.equal(links.length, posts.length, "one item per English post")
+  for (const link of links) {
+    assert.ok(link.startsWith(`${SITE}/blog/`), `${link} is not an English post`)
+    assert.ok(existsSync(fileOf(link)), `${link} was not built`)
+  }
+})

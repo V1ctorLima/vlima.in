@@ -1,0 +1,21 @@
+---
+title: "Starter bilíngue para Gatsby"
+date: "2026-12-17"
+updated: "2026-12-17"
+slug: "bilingual-gatsby-starter"
+description: "O esquema bilíngue deste site, extraído como starter: um arquivo Markdown por língua, um seletor de idioma, hreflang e checagens que mantêm as duas línguas em dia."
+status: planned
+kind: web
+posts: []
+ideas: []
+order: 7
+tags: [gatsby, i18n, open-source]
+---
+
+## O que seria
+
+A maioria dos plugins de i18n para Gatsby é mais pesada do que um site pessoal precisa. Este site resolve com um prefixo `/pt/`, uma convenção de nome de arquivo (`index.pt.md`), um arquivo pequeno de textos e uma checagem no build. Um starter deixaria qualquer pessoa que escreve em duas línguas começar dali, em vez de começar do zero.
+
+## Status
+
+Planejado. Não é segurança, só algo útil para devolver.

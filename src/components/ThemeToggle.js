@@ -13,7 +13,9 @@ const ThemeToggle = () => {
     document.documentElement.dataset.theme = next
     try {
       localStorage.setItem("theme", next)
-    } catch (e) {}
+    } catch (e) {
+      // Private mode or storage disabled: the theme still applies for this visit.
+    }
     setTheme(next)
   }
 

@@ -35,10 +35,10 @@ const COPY = {
     ],
     workTitle: "What I work on",
     work: [
-      [<strong>Agentic triage.</strong>, " Pipelines where an LLM agent investigates every alert with read-only tools, hands a structured verdict to the right person, and gets measured against what analysts decide. Including the new roles that appear around it."],
-      [<strong>Detection as code.</strong>, " Detections in git, tested in CI, deployed by merge and monitored in production, with enough written intent that both people and agents can use them."],
-      [<strong>Threat hunting and research.</strong>, " Turning hypotheses into hunts and hunts into rules, and using data (similarity, baselines, clustering) to separate signal from noise."],
-      [<strong>Architecture.</strong>, " How the parts fit: data, context, tools, cost, evaluation and the trade-offs between them."],
+      ["Agentic triage.", "Pipelines where an LLM agent investigates every alert with read-only tools, hands a structured verdict to the right person, and gets measured against what analysts decide. Including the new roles that appear around it."],
+      ["Detection as code.", "Detections in git, tested in CI, deployed by merge and monitored in production, with enough written intent that both people and agents can use them."],
+      ["Threat hunting and research.", "Turning hypotheses into hunts and hunts into rules, and using data (similarity, baselines, clustering) to separate signal from noise."],
+      ["Architecture.", "How the parts fit: data, context, tools, cost, evaluation and the trade-offs between them."],
     ],
     blogTitle: "How this blog is written",
     blog: (
@@ -88,10 +88,10 @@ const COPY = {
     ],
     workTitle: "No que eu trabalho",
     work: [
-      [<strong>Triagem com agentes.</strong>, " Pipelines em que um agente de LLM investiga cada alerta com ferramentas somente leitura, entrega um veredito estruturado para a pessoa certa e é medido contra o que os analistas decidem. Incluindo os papéis novos que surgem em volta dele."],
-      [<strong>Detecção como código.</strong>, " Detecções no git, testadas no CI, publicadas por merge e monitoradas em produção, com intenção escrita suficiente para que pessoas e agentes consigam usá-las."],
-      [<strong>Threat hunting e pesquisa.</strong>, " Transformar hipóteses em caçadas e caçadas em regras, usando dados (similaridade, baselines, clusterização) para separar sinal de ruído."],
-      [<strong>Arquitetura.</strong>, " Como as partes se encaixam: dados, contexto, ferramentas, custo, avaliação e os trade-offs entre eles."],
+      ["Triagem com agentes.", "Pipelines em que um agente de LLM investiga cada alerta com ferramentas somente leitura, entrega um veredito estruturado para a pessoa certa e é medido contra o que os analistas decidem. Incluindo os papéis novos que surgem em volta dele."],
+      ["Detecção como código.", "Detecções no git, testadas no CI, publicadas por merge e monitoradas em produção, com intenção escrita suficiente para que pessoas e agentes consigam usá-las."],
+      ["Threat hunting e pesquisa.", "Transformar hipóteses em caçadas e caçadas em regras, usando dados (similaridade, baselines, clusterização) para separar sinal de ruído."],
+      ["Arquitetura.", "Como as partes se encaixam: dados, contexto, ferramentas, custo, avaliação e os trade-offs entre eles."],
     ],
     blogTitle: "Como este blog é escrito",
     blog: (
@@ -176,7 +176,7 @@ const AboutPage = ({ location, pageContext }) => {
 
           <h2>{c.workTitle}</h2>
           <ul>
-            {c.work.map(([head, body], i) => <li key={i}>{head}{body}</li>)}
+            {c.work.map(([head, body]) => <li key={head}><strong>{head}</strong> {body}</li>)}
           </ul>
 
           <h2>{c.blogTitle}</h2>

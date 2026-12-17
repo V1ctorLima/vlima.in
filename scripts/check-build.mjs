@@ -13,9 +13,10 @@ import { join, relative, resolve } from "node:path"
 const PUBLIC = resolve(process.argv[2] || "public")
 const CONTENT = resolve(process.argv[3] || "content/blog")
 const IDEAS = resolve(process.argv[4] || join(CONTENT, "..", "ideas"))
+const PROJECTS = resolve(process.argv[5] || join(CONTENT, "..", "projects"))
 const REQUIRED = [
-  "index.html", "404.html", "blog/index.html", "tags/index.html", "about/index.html", "ideas/index.html", "privacy/index.html",
-  "pt/index.html", "pt/blog/index.html", "pt/about/index.html", "pt/ideas/index.html", "pt/tags/index.html", "pt/privacy/index.html",
+  "index.html", "404.html", "blog/index.html", "tags/index.html", "about/index.html", "ideas/index.html", "projects/index.html", "privacy/index.html",
+  "pt/index.html", "pt/blog/index.html", "pt/about/index.html", "pt/ideas/index.html", "pt/projects/index.html", "pt/tags/index.html", "pt/privacy/index.html",
   "rss.xml", "version.txt", "favicon.ico", "favicon.svg", "apple-touch-icon.png",
 ]
 
@@ -43,10 +44,11 @@ if (!existsSync(PUBLIC)) {
 for (const page of REQUIRED) {
   if (!existsSync(join(PUBLIC, page))) fail(`missing ${page}`)
 }
-// Every post and idea, and every translation (index.pt.md) under /pt/.
+// Every post, idea and project, and every translation (index.pt.md) under /pt/.
 const entries = [
   ...(existsSync(CONTENT) ? walk(CONTENT, n => /^index(\.pt)?\.mdx?$/.test(n)).map(f => [f, "blog"]) : []),
   ...(existsSync(IDEAS) ? walk(IDEAS, n => /^index(\.pt)?\.mdx?$/.test(n)).map(f => [f, "ideas"]) : []),
+  ...(existsSync(PROJECTS) ? walk(PROJECTS, n => /^index(\.pt)?\.mdx?$/.test(n)).map(f => [f, "projects"]) : []),
 ]
 const posts = entries.filter(([, kind]) => kind === "blog")
 for (const [file, kind] of entries) {

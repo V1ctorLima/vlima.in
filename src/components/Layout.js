@@ -15,6 +15,7 @@ const NAV = [
   { path: "/", key: "nav.home", match: p => p === "/" },
   { path: "/blog/", key: "nav.blog", match: p => p.startsWith("/blog") || p.startsWith("/tags") },
   { path: "/ideas/", key: "nav.ideas", match: p => p.startsWith("/ideas") },
+  { path: "/projects/", key: "nav.projects", match: p => p.startsWith("/projects") },
   { path: "/about/", key: "nav.about", match: p => p.startsWith("/about") },
 ]
 
@@ -93,6 +94,7 @@ const Layout = ({ location, children, wide = false, lang = "en", alternatePath }
           <div className="site-footer__links">
             <Link to={localePath(lang, "/blog/")}>{t(lang, "nav.blog")}</Link>
             <Link to={localePath(lang, "/ideas/")}>{t(lang, "nav.ideas")}</Link>
+            <Link to={localePath(lang, "/projects/")}>{t(lang, "nav.projects")}</Link>
             <Link to={localePath(lang, "/tags/")}>{t(lang, "nav.topics")}</Link>
             <Link to={localePath(lang, "/about/")}>{t(lang, "nav.about")}</Link>
             <a href="/rss.xml">RSS</a>

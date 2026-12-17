@@ -6,7 +6,7 @@ const path = require("path")
 const langOf = file => (/\.pt\.mdx?$/.test(file || "") ? "pt" : "en")
 const localePath = (lang, p) => (lang === "en" ? p : `/${lang}${p}`)
 const collectionOf = file => {
-  const m = (file || "").match(/\/content\/(blog|ideas|pages)\//)
+  const m = (file || "").match(/\/content\/(blog|ideas|projects|pages)\//)
   return m ? m[1] : null
 }
 
@@ -28,6 +28,7 @@ exports.createPages = async ({ graphql, actions, reporter }) => {
 
   const blogPost = require.resolve(`./src/templates/blog-post.js`)
   const ideaTemplate = require.resolve(`./src/templates/idea.js`)
+  const projectTemplate = require.resolve(`./src/templates/project.js`)
   const pageTemplate = require.resolve(`./src/templates/page.js`)
   const tagTemplate = require.resolve(`./src/templates/tag.js`)
 
@@ -49,6 +50,14 @@ exports.createPages = async ({ graphql, actions, reporter }) => {
           id
           fields { lang }
           frontmatter { slug }
+          internal { contentFilePath }
+        }
+      }
+      projects: allMdx(filter: { frontmatter: { slug: { ne: null } }, fields: { collection: { eq: "projects" } } }) {
+        nodes {
+          id
+          fields { lang }
+          frontmatter { slug posts ideas }
           internal { contentFilePath }
         }
       }
@@ -77,7 +86,7 @@ exports.createPages = async ({ graphql, actions, reporter }) => {
     return
   }
 
-  const { posts, ideas, pages, tagsEn, tagsPt } = result.data
+  const { posts, ideas, projects, pages, tagsEn, tagsPt } = result.data
   const has = (nodes, lang, slug) => nodes.some(n => n.fields.lang === lang && n.frontmatter.slug === slug)
   const other = lang => (lang === "en" ? "pt" : "en")
 
@@ -98,6 +107,7 @@ exports.createPages = async ({ graphql, actions, reporter }) => {
         component: `${blogPost}?__contentFilePath=${post.internal.contentFilePath}`,
         context: {
           id: post.id,
+          slug,
           lang,
           ogImage,
           alternatePath: has(posts.nodes, alt, slug) ? localePath(alt, `/blog/${slug}/`) : null,
@@ -118,14 +128,39 @@ exports.createPages = async ({ graphql, actions, reporter }) => {
       component: `${ideaTemplate}?__contentFilePath=${idea.internal.contentFilePath}`,
       context: {
         id: idea.id,
+        slug,
         lang,
         alternatePath: has(ideas.nodes, alt, slug) ? localePath(alt, `/ideas/${slug}/`) : null,
       },
     })
   }
 
+  // Projects: /projects/<slug>/ and /pt/projects/<slug>/, with the posts and ideas they link to.
+  for (const project of projects.nodes) {
+    const { lang } = project.fields
+    const { slug } = project.frontmatter
+    const alt = other(lang)
+    for (const s of project.frontmatter.posts || []) {
+      if (!has(posts.nodes, lang, s)) reporter.panicOnBuild(`${project.internal.contentFilePath}: links to post "${s}", which has no ${lang} version`)
+    }
+    for (const s of project.frontmatter.ideas || []) {
+      if (!has(ideas.nodes, lang, s)) reporter.panicOnBuild(`${project.internal.contentFilePath}: links to idea "${s}", which has no ${lang} version`)
+    }
+    createPage({
+      path: localePath(lang, `/projects/${slug}/`),
+      component: `${projectTemplate}?__contentFilePath=${project.internal.contentFilePath}`,
+      context: {
+        id: project.id,
+        lang,
+        posts: project.frontmatter.posts || [],
+        ideas: project.frontmatter.ideas || [],
+        alternatePath: has(projects.nodes, alt, slug) ? localePath(alt, `/projects/${slug}/`) : null,
+      },
+    })
+  }
+
   // Portuguese versions of the section pages. The English ones come from src/pages.
-  for (const [p, file] of [["/", "index"], ["/blog/", "blog"], ["/about/", "about"], ["/ideas/", "ideas"], ["/tags/", "tags"], ["/privacy/", "privacy"]]) {
+  for (const [p, file] of [["/", "index"], ["/blog/", "blog"], ["/about/", "about"], ["/ideas/", "ideas"], ["/projects/", "projects"], ["/tags/", "tags"], ["/privacy/", "privacy"]]) {
     createPage({
       path: localePath("pt", p),
       component: require.resolve(`./src/pages/${file}.js`),
@@ -172,6 +207,11 @@ exports.createSchemaCustomization = ({ actions }) => {
       illustration: String
       status: String
       area: String
+      kind: String
+      repo: String
+      repoPrivate: Boolean
+      posts: [String]
+      ideas: [String]
       updated: Date @dateformat
       order: Int
     }

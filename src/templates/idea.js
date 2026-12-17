@@ -5,9 +5,10 @@ import Layout from "../components/Layout"
 import Seo from "../components/Seo"
 import TableOfContents from "../components/TableOfContents"
 import { StatusChip } from "../components/IdeaList"
+import ProjectBacklinks from "../components/ProjectBacklinks"
 import { formatDate, localePath, t } from "../i18n"
 
-const IdeaTemplate = ({ data: { mdx: idea }, children, location, pageContext }) => {
+const IdeaTemplate = ({ data: { mdx: idea, projects }, children, location, pageContext }) => {
   const fm = idea.frontmatter
   const lang = pageContext.lang || "en"
 
@@ -30,7 +31,10 @@ const IdeaTemplate = ({ data: { mdx: idea }, children, location, pageContext }) 
           <aside className="post__aside">
             <TableOfContents items={idea.tableOfContents?.items} lang={lang} />
           </aside>
-          <div className="post__body prose">{children}</div>
+          <div className="post__body prose">
+            {children}
+            <ProjectBacklinks projects={projects?.nodes} lang={lang} />
+          </div>
         </div>
       </article>
     </Layout>
@@ -48,7 +52,18 @@ export const Head = ({ data: { mdx: idea }, pageContext }) => (
 )
 
 export const pageQuery = graphql`
-  query IdeaById($id: String!) {
+  query IdeaById($id: String!, $slug: String, $lang: String = "en") {
+    projects: allMdx(
+      sort: { frontmatter: { order: ASC } }
+      filter: { fields: { collection: { eq: "projects" }, lang: { eq: $lang } }, frontmatter: { ideas: { eq: $slug } } }
+    ) {
+      nodes {
+        frontmatter {
+          title
+          slug
+        }
+      }
+    }
     mdx(id: { eq: $id }) {
       tableOfContents(maxDepth: 2)
       frontmatter {
