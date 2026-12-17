@@ -28,10 +28,22 @@ POSTS = {
 }
 
 
-def out(post, name):
+def out(post, name, lang="en"):
+    """figure-1-map.svg, or figure-1-map.pt.svg for the Portuguese version."""
     d = POSTS[post]
     d.mkdir(parents=True, exist_ok=True)
+    if lang != "en":
+        name = name.replace(".svg", f".{lang}.svg")
     return d / name
+
+
+def tr(lang):
+    """T("English", "Português") picks the string for the figure's language."""
+    return lambda en, pt: pt if lang == "pt" else en
+
+
+# Posts with a Portuguese translation (index.pt.md) get their figures in Portuguese too.
+TRANSLATED = ["why", "age"]
 
 
 # ------------------------------------------------------------ MinHash post ---
@@ -74,19 +86,21 @@ def minhash_figures():
 
 
 # ---------------------------------------------------------------- Why post ---
-def why_figures():
-    c = Canvas(800, 360, "Three threads, one system", "What this blog is about")
-    a = c.node(40, 120, 200, 70, "Detection as code", sub="rules as software")
-    b = c.node(40, 230, 200, 70, "Threat hunting", sub="hypotheses → signal")
-    m = c.node(300, 160, 200, 90, "The agentic SOC", kind="agent", sub="agents + people, one loop", size=14)
-    d = c.node(560, 120, 200, 70, "Agentic triage", sub="agents investigate")
-    e = c.node(560, 230, 200, 70, "Analysts", kind="human", sub="judgement + ownership")
+def why_figures(lang="en"):
+    T = tr(lang)
+    c = Canvas(800, 360, T("Three threads, one system", "Três frentes, um sistema"), T("What this blog is about", "Sobre o que é este blog"))
+    a = c.node(40, 120, 200, 70, T("Detection as code", "Detecção como código"), sub=T("rules as software", "regras como software"))
+    b = c.node(40, 230, 200, 70, "Threat hunting", sub=T("hypotheses → signal", "hipóteses → sinal"))
+    m = c.node(300, 160, 200, 90, T("The agentic SOC", "O SOC agêntico"), kind="agent", sub=T("agents + people, one loop", "agentes + pessoas, um ciclo"), size=14)
+    d = c.node(560, 120, 200, 70, T("Agentic triage", "Triagem com agentes"), sub=T("agents investigate", "agentes investigam"))
+    e = c.node(560, 230, 200, 70, T("Analysts", "Analistas"), kind="human", sub=T("judgement + ownership", "julgamento + responsabilidade"))
     for n in (a, b):
         c.arrow(n, m, side="h")
     c.arrow(m, d, side="h")
     c.arrow(m, e, side="h")
-    c.note(40, 332, "Architecture posts sit underneath all of it: data, tools, evaluation and the trade-offs between them.")
-    c.save(out("why", "figure-1-map.svg"), "Map of the blog's topics around the agentic SOC")
+    c.note(40, 332, T("Architecture posts sit underneath all of it: data, tools, evaluation and the trade-offs between them.",
+                      "Os artigos de arquitetura ficam por baixo de tudo: dados, ferramentas, avaliação e os trade-offs entre eles."))
+    c.save(out("why", "figure-1-map.svg", lang), T("Map of the blog's topics around the agentic SOC", "Mapa dos temas do blog em volta do SOC agêntico"))
 
 
 # ------------------------------------------------------------ Anatomy post ---
@@ -187,28 +201,40 @@ def dac_figures():
 
 
 # ------------------------------------------------- Age of agents post ---
-def age_figures():
-    c = Canvas(800, 430, "The agent drafts, a person decides", "Where an LLM helps in a detection's life, and the gate that stays human")
+def age_figures(lang="en"):
+    T = tr(lang)
+    c = Canvas(800, 430, T("The agent drafts, a person decides", "O agente rascunha, uma pessoa decide"),
+               T("Where an LLM helps in a detection's life, and the gate that stays human",
+                 "Onde um LLM ajuda na vida de uma detecção, e a aprovação que continua humana"))
     xs = [32, 160, 288, 416, 544, 672]
     y, w, h = 112, 104, 60
-    stages = ["Hypothesis", "Rule", "Tests", "Deploy", "Triage", "Tuning"]
+    stages = [T("Hypothesis", "Hipótese"), T("Rule", "Regra"), T("Tests", "Testes"), "Deploy", T("Triage", "Triagem"), T("Tuning", "Ajuste")]
     boxes = [c.node(x, y, w, h, s, kind="system", size=12.5) for x, s in zip(xs, stages)]
     for a, b in zip(boxes, boxes[1:]):
         c.arrow(a, b)
-    help_ = [("reads intel,", "proposes hunts"), ("drafts query", "+ intent"), ("writes benign", "+ evasive cases"),
-             ("", ""), ("first look at", "every alert"), ("proposes", "tuning PRs")]
-    gate = [("picks what", "to detect"), ("reviews the", "logic"), ("approves", "the fixtures"),
-            ("merge is", "the deploy"), ("makes the", "call"), ("keeps true", "positives")]
-    c.text(24, 210, "AGENT", size=10, fill=MUTED, weight=600)
-    c.text(24, 300, "HUMAN GATE", size=10, fill=MUTED, weight=600)
+    if lang == "pt":
+        help_ = [("lê intel,", "propõe caçadas"), ("rascunha query", "+ intenção"), ("escreve casos", "benignos + evasivos"),
+                 ("", ""), ("primeira olhada", "em cada alerta"), ("propõe PRs", "de ajuste")]
+        gate = [("escolhe o que", "detectar"), ("revisa a", "lógica"), ("aprova as", "fixtures"),
+                ("o merge é", "o deploy"), ("toma a", "decisão"), ("preserva os", "acertos reais")]
+    else:
+        help_ = [("reads intel,", "proposes hunts"), ("drafts query", "+ intent"), ("writes benign", "+ evasive cases"),
+                 ("", ""), ("first look at", "every alert"), ("proposes", "tuning PRs")]
+        gate = [("picks what", "to detect"), ("reviews the", "logic"), ("approves", "the fixtures"),
+                ("merge is", "the deploy"), ("makes the", "call"), ("keeps true", "positives")]
+    c.text(24, 210, T("AGENT", "AGENTE"), size=10, fill=MUTED, weight=600)
+    c.text(24, 300, T("HUMAN GATE", "APROVAÇÃO HUMANA"), size=10, fill=MUTED, weight=600)
     for x, (a, b), (g1, g2), box in zip(xs, help_, gate, boxes):
         if a:
             ag = c.node(x, 220, w, 52, a, kind="agent", sub=b, size=11.5)
             c.line(x + w / 2, y + h, x + w / 2, 216, stroke=COBALT, dash="4 4")
         hu = c.node(x, 310, w, 52, g1, kind="human", sub=g2, size=11.5)
-    c.note(32, 392, "Agents make each step faster. None of the yellow boxes can be handed over without losing ownership.")
-    c.legend([("system", "lifecycle step"), ("agent", "agent assist"), ("human", "human gate")], y=414)
-    c.save(out("age", "figure-1-lifecycle.svg"), "Detection lifecycle in six steps, with an agent assist under five of them and a human gate under all six")
+    c.note(32, 392, T("Agents make each step faster. None of the yellow boxes can be handed over without losing ownership.",
+                      "Agentes aceleram cada etapa. Nenhuma das caixas amarelas pode ser entregue sem perder a responsabilidade."))
+    c.legend([("system", T("lifecycle step", "etapa do ciclo")), ("agent", T("agent assist", "ajuda do agente")), ("human", T("human gate", "aprovação humana"))], y=414)
+    c.save(out("age", "figure-1-lifecycle.svg", lang),
+           T("Detection lifecycle in six steps, with an agent assist under five of them and a human gate under all six",
+             "Ciclo de vida de uma detecção em seis etapas, com ajuda de um agente em cinco delas e aprovação humana em todas"))
 
 
 if __name__ == "__main__":
@@ -218,6 +244,9 @@ if __name__ == "__main__":
     roles_figures()
     dac_figures()
     age_figures()
+    builders = {"why": why_figures, "age": age_figures}
+    for post in TRANSLATED:
+        builders[post]("pt")
     for post, d in POSTS.items():
         for f in sorted(d.glob("figure-*.svg")):
             print(f.relative_to(ROOT))

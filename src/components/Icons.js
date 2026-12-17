@@ -67,3 +67,71 @@ const panelPaths = {
 }
 
 export const PanelIcon = ({ type }) => <svg {...base}>{panelPaths[type] || panelPaths.info}</svg>
+
+// HackerOne: an "h" with the bracket of the logo, drawn as strokes.
+export const HackerOneIcon = () => (
+  <svg {...base}>
+    <path d="M7 3v18M7 12.5c1-1.6 2.6-2.5 4.5-2.5 2.8 0 4.5 1.8 4.5 4.6V21M14 3h3" />
+  </svg>
+)
+
+export const YouTubeIcon = () => (
+  <svg {...base}>
+    <rect x="2.5" y="5" width="19" height="14" rx="4" />
+    <path d="m10 9 5 3-5 3z" />
+  </svg>
+)
+
+export const XIcon = () => (
+  <svg {...base}>
+    <path d="M4 4l16 16M20 4 4 20" />
+  </svg>
+)
+
+export const WikipediaIcon = () => (
+  <svg {...base}>
+    <path d="M2.5 6h4M17.5 6h4M4.5 6l4.5 12 3-7.5M10 6l5 12 4.5-12" />
+  </svg>
+)
+
+export const PaperIcon = () => (
+  <svg {...base}>
+    <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" />
+    <path d="M14 3v6h6M8 13h8M8 17h6" />
+  </svg>
+)
+
+export const TargetIcon = () => (
+  <svg {...base}>
+    <circle cx="12" cy="12" r="9" />
+    <circle cx="12" cy="12" r="5" />
+    <circle cx="12" cy="12" r="1" />
+  </svg>
+)
+
+export const PackageIcon = () => (
+  <svg {...base}>
+    <path d="M21 8 12 3 3 8v8l9 5 9-5z" />
+    <path d="m3 8 9 5 9-5M12 13v8" />
+  </svg>
+)
+
+export const BookIcon = () => (
+  <svg {...base}>
+    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z" />
+    <path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5" />
+  </svg>
+)
+
+export const GlobeIcon = () => (
+  <svg {...base}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+  </svg>
+)
+
+export const GitLabIcon = () => (
+  <svg {...base}>
+    <path d="m12 21-9-7 2.5-10 2.5 7h8l2.5-7 2.5 10z" />
+  </svg>
+)

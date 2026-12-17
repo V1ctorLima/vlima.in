@@ -48,6 +48,13 @@ const config = {
     {
       resolve: `gatsby-source-filesystem`,
       options: {
+        name: `ideas`,
+        path: `${__dirname}/content/ideas`,
+      },
+    },
+    {
+      resolve: `gatsby-source-filesystem`,
+      options: {
         name: `pages`,
         path: `${__dirname}/content/pages`,
       },
@@ -113,7 +120,7 @@ const config = {
               {
                 allMdx(
                   filter: {
-                    internal: { contentFilePath: { regex: "/content/blog/" } }
+                    fields: { collection: { eq: "blog" }, lang: { eq: "en" } }
                     frontmatter: { title: { ne: null }, slug: { ne: null } }
                   }
                   sort: { frontmatter: { date: DESC } }

@@ -7,6 +7,7 @@ import TagList from "../components/TagList"
 import TableOfContents from "../components/TableOfContents"
 import ReadingProgress from "../components/ReadingProgress"
 import { PostVisual } from "../components/PostCard"
+import { formatDate, localePath, t } from "../i18n"
 
 // Rough word count of the MDX source, ignoring code, JSX tags and markup.
 const countWords = (raw = "") =>
@@ -17,13 +18,15 @@ const countWords = (raw = "") =>
     .split(/\s+/)
     .filter(Boolean).length
 
-const BlogPostTemplate = ({ data: { previous, next, mdx: post }, children, location }) => {
+const BlogPostTemplate = ({ data: { previous, next, mdx: post }, children, location, pageContext }) => {
   const fm = post.frontmatter
+  const lang = pageContext.lang || "en"
+  const alt = pageContext.alternatePath
   const words = countWords(post.body)
   const minutes = Math.max(1, Math.round(words / 230))
 
   return (
-    <Layout location={location} wide>
+    <Layout location={location} wide lang={lang} alternatePath={alt}>
       <ReadingProgress targetId="article-body" />
       <article className="post" itemScope itemType="http://schema.org/Article" id="top">
         <header className="post__header">
@@ -33,11 +36,17 @@ const BlogPostTemplate = ({ data: { previous, next, mdx: post }, children, locat
             <p className="post__dek" itemProp="description">{fm.description}</p>
           )}
           <dl className="post__meta">
-            <div><dt>Published</dt><dd><time dateTime={fm.isoDate} itemProp="datePublished">{fm.date}</time></dd></div>
-            <div><dt>Reading</dt><dd>{minutes} min</dd></div>
-            <div><dt>Words</dt><dd>{words.toLocaleString("en-US")}</dd></div>
-            <div><dt>Author</dt><dd><Link to="/about/" itemProp="author">Victor Lima</Link></dd></div>
+            <div><dt>{t(lang, "post.published")}</dt><dd><time dateTime={fm.isoDate} itemProp="datePublished">{formatDate(fm.isoDate, lang)}</time></dd></div>
+            <div><dt>{t(lang, "post.reading")}</dt><dd>{minutes} {t(lang, "post.min")}</dd></div>
+            <div><dt>{t(lang, "post.words")}</dt><dd>{words.toLocaleString(lang === "pt" ? "pt-BR" : "en-US")}</dd></div>
+            <div><dt>{t(lang, "post.author")}</dt><dd><Link to={localePath(lang, "/about/")} itemProp="author">Victor Lima</Link></dd></div>
           </dl>
+          {alt && (
+            <p className="post__translation" lang={lang === "en" ? "pt-BR" : "en"}>
+              <span>{t(lang, "post.translationLede")}</span>{" "}
+              <Link to={alt} hrefLang={lang === "en" ? "pt-BR" : "en"}>{t(lang, "post.translation")} →</Link>
+            </p>
+          )}
         </header>
 
         <figure className="post__hero">
@@ -46,7 +55,7 @@ const BlogPostTemplate = ({ data: { previous, next, mdx: post }, children, locat
 
         <div className="post__layout">
           <aside className="post__aside">
-            <TableOfContents items={post.tableOfContents?.items} />
+            <TableOfContents items={post.tableOfContents?.items} lang={lang} />
           </aside>
 
           <div className="post__body prose" id="article-body" itemProp="articleBody">
@@ -56,25 +65,23 @@ const BlogPostTemplate = ({ data: { previous, next, mdx: post }, children, locat
 
         <footer className="post__footer">
           <div className="author-card">
-            <p className="author-card__label">Written by</p>
+            <p className="author-card__label">{t(lang, "post.writtenBy")}</p>
             <p className="author-card__name">Victor Lima</p>
-            <p className="author-card__bio">
-              Security engineer building the agentic SOC: detection as code, agentic triage and threat hunting. I write here about what works, what breaks and why.
-            </p>
-            <Link to="/about/" className="text-link">More about me →</Link>
+            <p className="author-card__bio">{t(lang, "post.bio")}</p>
+            <Link to={localePath(lang, "/about/")} className="text-link">{t(lang, "post.more")}</Link>
           </div>
 
           {(previous || next) && (
-            <nav className="post-pager" aria-label="More articles">
+            <nav className="post-pager" aria-label={t(lang, "post.moreArticles")}>
               {previous ? (
-                <Link to={`/blog/${previous.frontmatter.slug}/`} rel="prev" className="post-pager__item">
-                  <span className="post-pager__label">← Previous</span>
+                <Link to={localePath(lang, `/blog/${previous.frontmatter.slug}/`)} rel="prev" className="post-pager__item">
+                  <span className="post-pager__label">{t(lang, "post.prev")}</span>
                   <span className="post-pager__title">{previous.frontmatter.title}</span>
                 </Link>
               ) : <span />}
               {next ? (
-                <Link to={`/blog/${next.frontmatter.slug}/`} rel="next" className="post-pager__item post-pager__item--next">
-                  <span className="post-pager__label">Next →</span>
+                <Link to={localePath(lang, `/blog/${next.frontmatter.slug}/`)} rel="next" className="post-pager__item post-pager__item--next">
+                  <span className="post-pager__label">{t(lang, "post.next")}</span>
                   <span className="post-pager__title">{next.frontmatter.title}</span>
                 </Link>
               ) : <span />}
@@ -94,7 +101,9 @@ export const Head = ({ data: { mdx: post }, pageContext }) => {
       description={description}
       type="article"
       image={pageContext.ogImage}
-      pathname={`/blog/${post.frontmatter.slug}/`}
+      pathname={localePath(pageContext.lang, `/blog/${post.frontmatter.slug}/`)}
+      lang={pageContext.lang}
+      alternatePath={pageContext.alternatePath}
     />
   )
 }

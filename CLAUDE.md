@@ -13,7 +13,10 @@ Personal blog of Victor Lima, built with Gatsby 5 + MDX and served by Nginx in D
   (relative paths, no Gatsby runtime) and publish `<out>` as an artifact, then check that it
   renders and that links navigate before sending the link.
 - Never deploy to the server directly. CI deploys on push to `main`, so merging is the deploy.
-- Blog content is English only.
+- Content is written in English first, and English is the default at the root URLs. A Portuguese
+  translation goes in `index.pt.md` next to the post's (or idea's) `index.md`, with the same slug,
+  and is served under `/pt/`. Translated posts get Portuguese figures too (`figure-N-name.pt.svg`,
+  from `scripts/figures/build.py`). UI strings live in `src/i18n.js`.
 
 ## Layout
 
@@ -23,6 +26,13 @@ Personal blog of Victor Lima, built with Gatsby 5 + MDX and served by Nginx in D
   `--illo-*` CSS variables.
 - Posts live in `content/blog/YYYY/MM/DD-slug/index.md` with `title`, `date`, `slug`,
   `description`, `tags` and optional `illustration` / `featuredImage` frontmatter.
+- Ideas live in `content/ideas/<slug>/index.md` with `title`, `date`, `updated`, `slug`,
+  `description`, `status` (idea, exploring, building, shipped), `order` and `tags`.
+- Home (`src/pages/index.js`) is the introduction; About (`src/pages/about.js`) is the longer
+  reference page. Both, plus Blog and Ideas, are built for `/` and `/pt/` from gatsby-node.
+- In Markdown, external links get the icon of their platform automatically (GitHub, HackerOne,
+  MITRE, arXiv...), numeric table cells right-align, and code fences take `title="x"` and
+  line highlights like `{2,4-6}`.
 
 ## Checks
 

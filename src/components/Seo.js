@@ -1,7 +1,7 @@
 import React from "react"
 import { useStaticQuery, graphql } from "gatsby"
 
-const Seo = ({ description, title, type = "website", image, pathname, children }) => {
+const Seo = ({ description, title, type = "website", image, pathname, lang = "en", alternatePath, children }) => {
   const { site } = useStaticQuery(
     graphql`
       query {
@@ -23,9 +23,12 @@ const Seo = ({ description, title, type = "website", image, pathname, children }
   // Social preview card, made by scripts/make-social-cards.py.
   const imageUrl = `${siteUrl}${image || "/og/default.png"}`
   const pageUrl = pathname ? `${siteUrl}${pathname}` : null
+  const altLang = lang === "pt" ? "en" : "pt"
+  const locale = { en: "en_US", pt: "pt_BR" }
 
   return (
     <>
+      <html lang={lang === "pt" ? "pt-BR" : "en"} />
       <title>{defaultTitle && title !== defaultTitle ? `${title} | ${defaultTitle}` : title}</title>
       <meta name="description" content={metaDescription} />
       <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -47,6 +50,10 @@ const Seo = ({ description, title, type = "website", image, pathname, children }
       <meta name="twitter:creator" content={site.siteMetadata?.author || ``} />
       <meta name="twitter:title" content={title} />
       <meta name="twitter:description" content={metaDescription} />
+      <meta property="og:locale" content={locale[lang]} />
+      {alternatePath && <meta property="og:locale:alternate" content={locale[altLang]} />}
+      {pageUrl && alternatePath && <link rel="alternate" hrefLang={lang === "pt" ? "pt-BR" : "en"} href={pageUrl} />}
+      {alternatePath && <link rel="alternate" hrefLang={altLang === "pt" ? "pt-BR" : "en"} href={`${siteUrl}${alternatePath}`} />}
       {children}
     </>
   )

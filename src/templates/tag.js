@@ -37,14 +37,14 @@ export const pageQuery = graphql`
     allMdx(
       limit: 2000
       sort: { frontmatter: { date: DESC } }
-      filter: { frontmatter: { tags: { in: [$tag] } }, internal: { contentFilePath: { regex: "/content/blog/" } } }
+      filter: { frontmatter: { tags: { in: [$tag] } }, fields: { collection: { eq: "blog" }, lang: { eq: "en" } } }
     ) {
       totalCount
       nodes {
         ...PostCardFields
       }
     }
-    allTags: allMdx(filter: { internal: { contentFilePath: { regex: "/content/blog/" } } }) {
+    allTags: allMdx(filter: { fields: { collection: { eq: "blog" }, lang: { eq: "en" } } }) {
       group(field: { frontmatter: { tags: SELECT } }) {
         fieldValue
         totalCount

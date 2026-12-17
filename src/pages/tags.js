@@ -39,7 +39,7 @@ export const Head = () => <Seo title="Topics" />
 
 export const pageQuery = graphql`
   query {
-    allMdx(filter: { internal: { contentFilePath: { regex: "/content/blog/" } } }) {
+    allMdx(filter: { fields: { collection: { eq: "blog" }, lang: { eq: "en" } } }) {
       group(field: { frontmatter: { tags: SELECT } }) {
         fieldValue
         totalCount

@@ -79,3 +79,11 @@ import pipeline from "./figure-1-pipeline.svg"
 - `description` is one sentence that would work as a LinkedIn hook.
 - Never name an employer, customer or internal project. Talk about patterns
   and architecture; use synthetic data for anything measured.
+
+## Translated figures
+
+A post with a Portuguese translation (`index.pt.md`) gets its figures in
+Portuguese too. Write the figure function with `T = tr(lang)` and
+`T("English", "Português")` for every string, add the post to `TRANSLATED`,
+and call it with `"pt"` in `build.py`: the file is saved as
+`figure-N-name.pt.svg` next to the English one, and `index.pt.md` imports it.
