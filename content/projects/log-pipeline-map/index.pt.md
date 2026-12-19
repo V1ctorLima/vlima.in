@@ -1,9 +1,9 @@
 ---
-title: "Mapa de ingestão de logs"
+title: "Mapas de operações de segurança"
 date: "2026-12-19"
 updated: "2026-12-19"
 slug: "log-pipeline-map"
-description: "Um cheat sheet interativo de uma pipeline de logs de segurança na AWS, da coleta por push e leitura no S3, passando por stream, ETL para OCSF e índices com RBAC, até o data lake e a busca federada."
+description: "Cheat sheets interativos de operações de segurança, navegáveis com zoom: uma pipeline de ingestão de logs na AWS, depois engenharia de detecção e threat hunting, com as ferramentas de cada parte."
 cover: "./cover.pt.svg"
 coverAlt: "Pipeline de logs em resumo: fontes enviadas ou lidas para stream e fila, ETL para OCSF, índices e data lake atrás de RBAC, e então a busca"
 status: released
@@ -13,7 +13,7 @@ demo: "/log-pipeline/"
 posts: []
 ideas: []
 order: 2
-tags: [logging, data-pipeline, aws, siem]
+tags: [logging, data-pipeline, aws, siem, detection-engineering, threat-hunting]
 ---
 
 ## O que é
@@ -22,7 +22,9 @@ Uma referência de como os logs de segurança deveriam viajar, desenhada como [u
 
 O mapa ocupa a tela inteira. Percorra etapa por etapa e ele dá zoom em cada uma; passe o mouse ou clique numa caixa para ver o que ela faz, as boas práticas, o erro clássico e o que eu já escrevi sobre ela neste blog. Siga uma fonte para acender o caminho dos logs dela, escolha um papel para ver quais índices ele lê, ou siga um login no console do CloudTrail até a entrega para a detecção.
 
-É o primeiro de vários mapas. Engenharia de detecção e triagem vêm em seguida, cada uma com o próprio desenho, e as caixas de entrega no fim deste são onde eles vão se conectar.
+Por enquanto são dois mapas, e você navega entre eles com zoom. A caixa Engenharia de detecção, no fim do mapa de ingestão, abre o segundo: pattern matching, correlação, anomalias e match de threat intel, risco por usuário e host, ajuste, um formato único de saída para a triagem e uma faixa de threat hunting cujos achados viram regras. Triagem e resposta vêm em seguida, cada uma com o próprio mapa.
+
+Cada caixa mostra as ferramentas que costumam fazer aquele papel, com um selo e um link: serviços da AWS, projetos open source e produtos comerciais lado a lado. São exemplos, não recomendações.
 
 ## O que cobre
 
@@ -32,6 +34,8 @@ O mapa ocupa a tela inteira. Percorra etapa por etapa e ele dá zoom em cada uma
 - **Armazenamento e acesso.** Um índice por domínio com leitores próprios, um data lake bruto e um curado, e RBAC até o nível de documento e de campo.
 - **Busca federada.** Consultar o lake onde ele está, com o mesmo schema dos índices.
 - **Watchers.** Contratos de log conferidos contra o tráfego real, alertas de fonte silenciosa e saúde da pipeline.
+- **Detecção.** Regras de pattern match, correlação, anomalia e threat intel; risk-based alerting; supressão; findings em OCSF; threat hunting; detection as code, testes com emulação, cobertura ATT&CK e métricas.
+- **O alvo.** Como é uma operação madura ao longo dos mapas, os modelos de maturidade para se medir, repositórios de detection as code para aprender e as listas awesome de onde a página tirou ideias.
 
 ## Status
 

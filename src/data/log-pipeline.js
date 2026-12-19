@@ -4,9 +4,9 @@
 // and the unit tests can check it: every edge joins two nodes, every source
 // path is connected, and nothing overlaps.
 
-const L = (en, pt) => ({ en, pt })
+import { L, blogLinks, makeMap, pick, withLinks } from "./maps.js"
 
-export const VIEW = { w: 1300, h: 620 }
+export const VIEW = { w: 1300, h: 716 }
 
 // Columns of the map, left to right.
 export const STAGES = [
@@ -27,7 +27,7 @@ export const STAGES = [
 export const NODES = [
   // Sources
   {
-    id: "src-cloud", stage: "sources", x: 16, y: 56, w: 170, h: 64,
+    id: "src-cloud", stage: "sources", x: 16, y: 56, w: 170, h: 80,
     title: L("Cloud audit logs", "Auditoria da nuvem"), tech: L("CloudTrail · Config", "CloudTrail · Config"),
     summary: L("Every API call made in the cloud accounts: who did what, from where, and whether it worked.",
       "Toda chamada de API feita nas contas de nuvem: quem fez o quê, de onde e se deu certo."),
@@ -42,7 +42,7 @@ export const NODES = [
       "Um trail por conta, criado à mão: a conta que ninguém lembrou é a que vai ser usada."),
   },
   {
-    id: "src-network", stage: "sources", x: 16, y: 142, w: 170, h: 64,
+    id: "src-network", stage: "sources", x: 16, y: 154, w: 170, h: 80,
     title: L("Network", "Rede"), tech: L("VPC Flow · WAF · DNS", "VPC Flow · WAF · DNS"),
     summary: L("Flows, firewall and resolver logs. The highest volume in most pipelines and the cheapest per event.",
       "Flows, firewall e logs do resolver. O maior volume da maioria das pipelines e o mais barato por evento."),
@@ -57,7 +57,7 @@ export const NODES = [
       "Indexar todo flow aceito no tier quente. É a maior parte da conta e quase nenhum alerta."),
   },
   {
-    id: "src-endpoint", stage: "sources", x: 16, y: 228, w: 170, h: 64,
+    id: "src-endpoint", stage: "sources", x: 16, y: 252, w: 170, h: 80,
     title: L("Endpoints & servers", "Endpoints e servidores"), tech: L("EDR · Sysmon · auditd", "EDR · Sysmon · auditd"),
     summary: L("Process, file, network and login activity on laptops and servers.",
       "Atividade de processos, arquivos, rede e login em notebooks e servidores."),
@@ -72,7 +72,7 @@ export const NODES = [
       "Logar tudo em nível debug e filtrar no SIEM, depois de já ter pago por isso."),
   },
   {
-    id: "src-apps", stage: "sources", x: 16, y: 314, w: 170, h: 64,
+    id: "src-apps", stage: "sources", x: 16, y: 350, w: 170, h: 80,
     title: L("Apps & containers", "Apps e containers"), tech: L("EKS · app logs", "EKS · logs de app"),
     summary: L("Application and Kubernetes logs: audit, auth decisions, errors, admin actions.",
       "Logs de aplicação e Kubernetes: auditoria, decisões de autenticação, erros, ações de admin."),
@@ -87,7 +87,7 @@ export const NODES = [
       "Mensagens em texto livre que só quem escreveu consegue parsear."),
   },
   {
-    id: "src-saas", stage: "sources", x: 16, y: 400, w: 170, h: 64,
+    id: "src-saas", stage: "sources", x: 16, y: 448, w: 170, h: 80,
     title: L("SaaS & identity", "SaaS e identidade"), tech: L("Okta · M365 · GitHub", "Okta · M365 · GitHub"),
     summary: L("Identity provider, email, collaboration and code platforms. Where most intrusions start today.",
       "Provedor de identidade, e-mail, colaboração e plataformas de código. Onde a maioria das intrusões começa hoje."),
@@ -104,7 +104,7 @@ export const NODES = [
 
   // Collect
   {
-    id: "col-s3", stage: "collect", x: 226, y: 80, w: 170, h: 72,
+    id: "col-s3", stage: "collect", x: 226, y: 100, w: 170, h: 80,
     title: L("Pull from S3", "Leitura no S3"), tech: L("S3 event → SQS → reader", "evento S3 → SQS → leitor"),
     summary: L("The source writes files to a bucket; a notification tells a connector which object to read. Pull, not push.",
       "A fonte grava arquivos num bucket; uma notificação diz ao conector qual objeto ler. Pull, não push."),
@@ -119,7 +119,7 @@ export const NODES = [
       "Um cron que lista o bucket a cada cinco minutos. Fica mais lento a cada dia e perde objetos."),
   },
   {
-    id: "col-agent", stage: "collect", x: 226, y: 230, w: 170, h: 72,
+    id: "col-agent", stage: "collect", x: 226, y: 300, w: 170, h: 80,
     title: L("Agent push", "Push por agente"), tech: L("Fluent Bit · Vector", "Fluent Bit · Vector"),
     summary: L("A small agent on the host tails files and journals and pushes batches to the stream.",
       "Um agente pequeno no host lê arquivos e journals e envia lotes para o stream."),
@@ -134,7 +134,7 @@ export const NODES = [
       "Parsear e enriquecer em cada host: uma mudança de configuração vira um rollout na frota inteira."),
   },
   {
-    id: "col-http", stage: "collect", x: 226, y: 340, w: 170, h: 64,
+    id: "col-http", stage: "collect", x: 226, y: 400, w: 170, h: 80,
     title: L("HTTP push & webhooks", "Push HTTP e webhooks"), tech: L("API Gateway · HEC", "API Gateway · HEC"),
     summary: L("The source calls you: SaaS webhooks or an HTTP event collector endpoint.",
       "A fonte chama você: webhooks de SaaS ou um endpoint HTTP coletor de eventos."),
@@ -149,7 +149,7 @@ export const NODES = [
       "Fazer o ETL dentro do handler do webhook. O fornecedor estoura o timeout, tenta de novo e você ganha duplicados."),
   },
   {
-    id: "col-api", stage: "collect", x: 226, y: 420, w: 170, h: 64,
+    id: "col-api", stage: "collect", x: 226, y: 492, w: 170, h: 80,
     title: L("API pull connectors", "Conectores de API"), tech: L("Lambda + Scheduler", "Lambda + Scheduler"),
     summary: L("A scheduled function polls a vendor's audit API and keeps a checkpoint of where it stopped.",
       "Uma função agendada consulta a API de auditoria do fornecedor e guarda um checkpoint de onde parou."),
@@ -166,7 +166,7 @@ export const NODES = [
 
   // Messaging
   {
-    id: "msg-queue", stage: "messaging", x: 436, y: 60, w: 160, h: 90,
+    id: "msg-queue", stage: "messaging", x: 436, y: 100, w: 160, h: 90,
     title: L("Queue + DLQ", "Fila + DLQ"), tech: L("Amazon SQS", "Amazon SQS"),
     summary: L("Holds the work items (which object to read) until a worker takes them. Failures go to a dead-letter queue.",
       "Guarda os itens de trabalho (qual objeto ler) até um worker pegar. Falhas vão para uma dead-letter queue."),
@@ -181,7 +181,7 @@ export const NODES = [
       "Sem DLQ: uma mensagem envenenada é reprocessada para sempre, ou descartada em silêncio."),
   },
   {
-    id: "msg-stream", stage: "messaging", x: 436, y: 220, w: 160, h: 160,
+    id: "msg-stream", stage: "messaging", x: 436, y: 260, w: 160, h: 220,
     title: L("Event stream", "Stream de eventos"), tech: L("Kinesis · MSK (Kafka)", "Kinesis · MSK (Kafka)"),
     summary: L("A durable, ordered log between collection and processing. Producers and consumers scale on their own, and you can replay.",
       "Um log durável e ordenado entre coleta e processamento. Produtores e consumidores escalam sozinhos, e dá para fazer replay."),
@@ -198,7 +198,7 @@ export const NODES = [
 
   // ETL
   {
-    id: "etl-parse", stage: "etl", x: 636, y: 76, w: 170, h: 62,
+    id: "etl-parse", stage: "etl", x: 636, y: 76, w: 170, h: 80,
     title: L("Parse", "Parsing"), tech: L("JSON · syslog · CEF", "JSON · syslog · CEF"),
     summary: L("Turn bytes into fields: split batches, decode the format, read the event time.",
       "Transformar bytes em campos: separar lotes, decodificar o formato, ler a hora do evento."),
@@ -213,7 +213,7 @@ export const NODES = [
       "Regex escrita para o formato do ano passado. O fornecedor adicionou um campo e metade dos eventos falha."),
   },
   {
-    id: "etl-normalize", stage: "etl", x: 636, y: 162, w: 170, h: 62,
+    id: "etl-normalize", stage: "etl", x: 636, y: 172, w: 170, h: 80,
     title: L("Normalize to a schema", "Normalizar no schema"), tech: L("OCSF · ECS", "OCSF · ECS"),
     summary: L("Map every source to one schema, so a login looks the same from Okta, AWS or Linux.",
       "Mapear toda fonte para um schema único, para um login ter a mesma cara no Okta, na AWS ou no Linux."),
@@ -228,7 +228,7 @@ export const NODES = [
       "Cada time inventando o próprio campo para a mesma coisa: user, username, user_name, actor."),
   },
   {
-    id: "etl-clean", stage: "etl", x: 636, y: 248, w: 170, h: 62,
+    id: "etl-clean", stage: "etl", x: 636, y: 268, w: 170, h: 80,
     title: L("Clean up & mask", "Limpar e mascarar"), tech: L("drop · dedupe · PII", "drop · dedupe · PII"),
     summary: L("Remove empty and useless fields, drop exact duplicates, and mask personal data you do not need to read.",
       "Remover campos vazios e inúteis, descartar duplicados exatos e mascarar dados pessoais que você não precisa ler."),
@@ -243,7 +243,7 @@ export const NODES = [
       "Mascarar o campo de que a investigação precisa, e descobrir isso no meio de um incidente."),
   },
   {
-    id: "etl-filter", stage: "etl", x: 636, y: 334, w: 170, h: 62,
+    id: "etl-filter", stage: "etl", x: 636, y: 364, w: 170, h: 80,
     title: L("Filter & route", "Filtrar e rotear"), tech: L("keep · sample · lake", "manter · amostrar · lake"),
     summary: L("Decide where each event goes. Not every log deserves the expensive hot index.",
       "Decidir para onde cada evento vai. Nem todo log merece o índice quente, que é caro."),
@@ -258,7 +258,7 @@ export const NODES = [
       "Um filtro criado para economizar que cega um alerta que ninguém associou a ele."),
   },
   {
-    id: "etl-enrich", stage: "etl", x: 636, y: 420, w: 170, h: 62,
+    id: "etl-enrich", stage: "etl", x: 636, y: 460, w: 170, h: 80,
     title: L("Enrich", "Enriquecer"), tech: L("CMDB · IdP · GeoIP · TI", "CMDB · IdP · GeoIP · TI"),
     summary: L("Add the context an analyst would look up anyway: who the user is, what the host is, where the IP is.",
       "Adicionar o contexto que o analista buscaria de qualquer jeito: quem é o usuário, o que é o host, onde fica o IP."),
@@ -275,7 +275,7 @@ export const NODES = [
 
   // Store
   {
-    id: "idx-identity", stage: "store", x: 846, y: 56, w: 170, h: 50,
+    id: "idx-identity", stage: "store", x: 846, y: 56, w: 170, h: 56,
     title: L("Identity index", "Índice de identidade"), tech: L("identity-*", "identity-*"),
     summary: L("Logins, MFA, role changes and SaaS admin actions, kept hot for fast search.",
       "Logins, MFA, mudanças de papel e ações de admin em SaaS, no tier quente para busca rápida."),
@@ -290,7 +290,7 @@ export const NODES = [
       "Um índice gigante para tudo, onde o acesso é tudo ou nada."),
   },
   {
-    id: "idx-cloud", stage: "store", x: 846, y: 116, w: 170, h: 50,
+    id: "idx-cloud", stage: "store", x: 846, y: 122, w: 170, h: 56,
     title: L("Cloud index", "Índice de nuvem"), tech: L("cloud-*", "cloud-*"),
     summary: L("Control-plane activity of the cloud accounts, mapped to the schema.",
       "Atividade do plano de controle das contas de nuvem, mapeada no schema."),
@@ -303,7 +303,7 @@ export const NODES = [
       "Dar a todo engenheiro leitura no trail de todas as contas."),
   },
   {
-    id: "idx-host", stage: "store", x: 846, y: 176, w: 170, h: 50,
+    id: "idx-host", stage: "store", x: 846, y: 188, w: 170, h: 56,
     title: L("Host & app index", "Índice de hosts e apps"), tech: L("host-*", "host-*"),
     summary: L("Endpoint, server and application events, the bulk of what an investigation reads.",
       "Eventos de endpoints, servidores e aplicações, a maior parte do que uma investigação lê."),
@@ -316,7 +316,7 @@ export const NODES = [
       "Copiar logs de produção, com dados de clientes, para um índice que a empresa inteira lê."),
   },
   {
-    id: "idx-network", stage: "store", x: 846, y: 236, w: 170, h: 50,
+    id: "idx-network", stage: "store", x: 846, y: 254, w: 170, h: 56,
     title: L("Network index", "Índice de rede"), tech: L("network-*", "network-*"),
     summary: L("Denied flows, WAF blocks and DNS answers: the network events that alerts use.",
       "Flows negados, bloqueios do WAF e respostas DNS: os eventos de rede que os alertas usam."),
@@ -329,7 +329,7 @@ export const NODES = [
       "Um índice quente de 30 dias com o resumo de cada pacote, pesquisado duas vezes por ano."),
   },
   {
-    id: "lake-curated", stage: "store", x: 846, y: 330, w: 170, h: 64,
+    id: "lake-curated", stage: "store", x: 846, y: 360, w: 170, h: 80,
     title: L("Data lake · curated", "Data lake · curado"), tech: L("Iceberg · Security Lake", "Iceberg · Security Lake"),
     summary: L("Every normalized event, after ETL, in open columnar tables. Cheap, long retention, queryable with SQL.",
       "Todo evento normalizado, depois do ETL, em tabelas colunares abertas. Barato, retenção longa, consultável com SQL."),
@@ -344,7 +344,7 @@ export const NODES = [
       "Milhões de arquivos minúsculos. Compacte, ou toda consulta paga pela listagem."),
   },
   {
-    id: "lake-raw", stage: "store", x: 846, y: 418, w: 170, h: 64,
+    id: "lake-raw", stage: "store", x: 846, y: 460, w: 170, h: 80,
     title: L("Data lake · raw", "Data lake · bruto"), tech: L("S3 · Object Lock", "S3 · Object Lock"),
     summary: L("A copy of everything as it arrived, before any processing. The safety net for replays and for evidence.",
       "Uma cópia de tudo como chegou, antes de qualquer processamento. A rede de segurança para replay e para evidência."),
@@ -361,7 +361,7 @@ export const NODES = [
 
   // Access control
   {
-    id: "rbac", stage: "access", x: 1036, y: 56, w: 44, h: 426,
+    id: "rbac", stage: "access", x: 1036, y: 56, w: 44, h: 484,
     title: L("Access control · RBAC", "Controle de acesso · RBAC"), tech: L("roles · DLS · Lake Formation", "papéis · DLS · Lake Formation"),
     summary: L("Every read goes through a role. Each index and table has its own readers, and some fields are hidden.",
       "Toda leitura passa por um papel. Cada índice e tabela tem leitores próprios, e alguns campos ficam ocultos."),
@@ -378,7 +378,7 @@ export const NODES = [
 
   // Hand-off: where ingestion ends and the next maps begin
   {
-    id: "use-search", stage: "use", x: 1104, y: 60, w: 180, h: 110,
+    id: "use-search", stage: "use", x: 1104, y: 60, w: 180, h: 120,
     title: L("Search & federated", "Busca e federada"), tech: L("OpenSearch · Athena", "OpenSearch · Athena"),
     summary: L("Analysts search the hot indexes, and query the lake where it lies, joined with the indexes, without ingesting it again.",
       "Analistas pesquisam os índices quentes e consultam o lake onde ele está, cruzando com os índices, sem ingerir de novo."),
@@ -395,10 +395,10 @@ export const NODES = [
     refs: ["opensearch-direct-query"],
   },
   {
-    id: "next-detection", stage: "use", next: true, x: 1104, y: 214, w: 180, h: 76,
-    title: L("Detection engineering", "Engenharia de detecção"), tech: L("next map", "próximo mapa"),
-    summary: L("Where this map ends: rules read the normalized data and emit signals. It gets its own map next.",
-      "Onde este mapa termina: regras leem os dados normalizados e emitem sinais. Ganha um mapa próprio em seguida."),
+    id: "next-detection", stage: "use", next: true, opens: "detection", x: 1104, y: 230, w: 180, h: 90,
+    title: L("Detection engineering", "Engenharia de detecção"), tech: L("open the map ↘", "abrir o mapa ↘"),
+    summary: L("Where this map ends: rules read the normalized data and emit signals. Click to zoom into its own map.",
+      "Onde este mapa termina: regras leem os dados normalizados e emitem sinais. Clique para entrar no mapa dela."),
     practices: L(
       ["Write rules on the schema, never on a vendor's raw field names.",
         "Emit every signal in one format (OCSF Detection Finding, class 2004), so triage reads every rule the same way."],
@@ -410,7 +410,7 @@ export const NODES = [
     posts: ["detection-engineering-in-the-age-of-agents"],
   },
   {
-    id: "next-triage", stage: "use", next: true, x: 1104, y: 318, w: 180, h: 76,
+    id: "next-triage", stage: "use", next: true, x: 1104, y: 370, w: 180, h: 90,
     title: L("Triage", "Triagem"), tech: L("next map", "próximo mapa"),
     summary: L("Signals arrive with the context ingestion already added. Triage, and the agent that helps with it, get their own map.",
       "Os sinais chegam com o contexto que a ingestão já adicionou. A triagem, e o agente que ajuda nela, ganham um mapa próprio."),
@@ -427,7 +427,7 @@ export const NODES = [
 
   // Across the whole pipeline
   {
-    id: "x-security", stage: "cross", x: 16, y: 546, w: 300, h: 56,
+    id: "x-security", stage: "cross", x: 16, y: 630, w: 300, h: 70,
     title: L("Secure the pipe", "Proteja o caminho"), tech: L("KMS · IAM · VPC endpoints", "KMS · IAM · VPC endpoints"),
     summary: L("The pipeline carries the evidence of an attack, so it is a target too.",
       "A pipeline carrega a evidência do ataque, então também é um alvo."),
@@ -442,7 +442,7 @@ export const NODES = [
       "O primeiro passo do atacante, StopLogging, passando despercebido."),
   },
   {
-    id: "x-observe", stage: "cross", x: 336, y: 546, w: 300, h: 56,
+    id: "x-observe", stage: "cross", x: 336, y: 630, w: 300, h: 70,
     title: L("Pipeline health & silence", "Saúde e silêncio"), tech: L("lag · drops · DLQ · heartbeats", "atraso · descartes · DLQ · heartbeat"),
     summary: L("Know when any stage fails, and when a source simply stops sending, before an investigation needs it.",
       "Saber quando qualquer etapa falha, e quando uma fonte simplesmente para de enviar, antes que uma investigação precise dela."),
@@ -459,7 +459,7 @@ export const NODES = [
       "Descobrir que uma fonte morreu há três semanas, pelo relatório de um incidente."),
   },
   {
-    id: "x-schema", stage: "cross", x: 656, y: 546, w: 300, h: 56,
+    id: "x-schema", stage: "cross", x: 656, y: 630, w: 300, h: 70,
     title: L("Log contract watchers", "Watchers de contrato"), tech: L("fields · types · freshness", "campos · tipos · frescor"),
     summary: L("Each source has a written contract: the fields, types and volume it promises. Watchers check live traffic against it.",
       "Cada fonte tem um contrato escrito: os campos, tipos e volume que ela promete. Watchers conferem o tráfego real contra ele."),
@@ -476,7 +476,7 @@ export const NODES = [
       "O fornecedor renomeia um campo; todo evento continua chegando, e a detecção que lia esse campo nunca mais dispara."),
   },
   {
-    id: "x-cost", stage: "cross", x: 976, y: 546, w: 308, h: 56,
+    id: "x-cost", stage: "cross", x: 976, y: 630, w: 308, h: 70,
     title: L("Retention & cost", "Retenção e custo"), tech: L("hot · warm · cold · lake", "quente · morno · frio · lake"),
     summary: L("Decide how long each kind of data lives in each tier, from how it is used and what the rules require.",
       "Decidir quanto tempo cada tipo de dado vive em cada tier, pelo uso e pelo que as normas exigem."),
@@ -506,7 +506,7 @@ export const EDGES = [
   { from: "col-api", to: "msg-stream" },
   { from: "msg-queue", to: "etl-parse" },
   { from: "msg-stream", to: "etl-parse" },
-  { from: "msg-stream", to: "lake-raw", kind: "lake", route: "M516 380 V512 H931 V482" },
+  { from: "msg-stream", to: "lake-raw", kind: "lake", route: "M516 480 V588 H931 V540" },
   { from: "etl-parse", to: "etl-normalize" },
   { from: "etl-normalize", to: "etl-clean" },
   { from: "etl-clean", to: "etl-filter" },
@@ -690,10 +690,10 @@ export const STAGE_INTROS = {
     "O que mantém a pipeline inteira honesta: segurança, alertas de saúde e silêncio, contratos de log e o custo de guardar tudo."),
 }
 
-// The maps of the whole process. This page is the first; the others are planned.
+// The maps of the whole process, in order. The ready ones are on this page; the others are planned.
 export const MAPS = [
-  { id: "ingestion", current: true, title: L("Log ingestion & telemetry", "Ingestão de logs e telemetria") },
-  { id: "detection", title: L("Detection engineering", "Engenharia de detecção") },
+  { id: "ingestion", ready: true, title: L("Log ingestion & telemetry", "Ingestão de logs e telemetria") },
+  { id: "detection", ready: true, title: L("Detection & hunting", "Detecção e hunting") },
   { id: "triage", title: L("Triage", "Triagem") },
   { id: "response", title: L("Response", "Resposta") },
 ]
@@ -722,40 +722,37 @@ export const REFS = {
  * keys of REFS.
  */
 const LINKS = {
-  "src-cloud": { topics: ["cloud-logging"], refs: ["cloudtrail-org", "aws-log-archive"] },
-  "src-network": { topics: ["network-logging"] },
-  "src-endpoint": { topics: ["endpoint-telemetry"] },
-  "src-apps": { topics: ["application-logging"], refs: ["owasp-logging"] },
-  "src-saas": { topics: ["saas-logging"] },
-  "col-s3": { topics: ["log-collection"], refs: ["s3-events"] },
-  "col-agent": { topics: ["log-collection"], refs: ["otel-collector"] },
-  "col-http": { topics: ["log-collection"] },
-  "col-api": { topics: ["log-collection"] },
-  "msg-queue": { topics: ["streaming"], refs: ["sqs-dlq"] },
-  "msg-stream": { topics: ["streaming"] },
-  "etl-parse": { topics: ["parsing"] },
-  "etl-normalize": { topics: ["normalization", "ocsf"], posts: ["finding-duplicate-alerts-with-minhash"], refs: ["ocsf", "security-lake-ocsf"] },
-  "etl-clean": { topics: ["data-quality"], refs: ["owasp-logging"] },
-  "etl-filter": { topics: ["log-filtering"] },
-  "etl-enrich": { topics: ["enrichment"], posts: ["anatomy-of-an-agentic-triage-pipeline"] },
-  "idx-identity": { topics: ["siem"] },
-  "idx-cloud": { topics: ["siem"] },
-  "idx-host": { topics: ["siem"] },
-  "idx-network": { topics: ["siem"] },
-  "lake-curated": { topics: ["data-lake"], refs: ["security-lake-ocsf"] },
-  "lake-raw": { topics: ["data-lake"], refs: ["aws-log-archive"] },
-  "rbac": { topics: ["access-control"], refs: ["opensearch-fgac"] },
-  "x-security": { topics: ["cloud-security"], refs: ["aws-sec04"] },
-  "x-observe": { topics: ["observability"], refs: ["cis-8"] },
-  "x-schema": { topics: ["detection-as-code"], posts: ["detection-as-code-from-scratch"] },
-  "x-cost": { topics: ["log-retention"], refs: ["nist-800-92"] },
+  "src-cloud": { topics: ["cloud-logging"], refs: ["cloudtrail-org", "aws-log-archive"], tools: ["cloudtrail", "config"] },
+  "src-network": { topics: ["network-logging"], tools: ["vpcflow", "waf", "r53", "zeek", "suricata"] },
+  "src-endpoint": { topics: ["endpoint-telemetry"], tools: ["sysmon", "osquery", "wazuh"] },
+  "src-apps": { topics: ["application-logging"], refs: ["owasp-logging"], tools: ["eks", "kubernetes", "otel"] },
+  "src-saas": { topics: ["saas-logging"], tools: ["okta", "m365", "githubaudit"] },
+  "col-s3": { topics: ["log-collection"], refs: ["s3-events"], tools: ["s3", "sqs", "lambda", "vector"] },
+  "col-agent": { topics: ["log-collection"], refs: ["otel-collector"], tools: ["fluentbit", "vector", "otelcol"] },
+  "col-http": { topics: ["log-collection"], tools: ["apigw", "firehose", "splunkhec"] },
+  "col-api": { topics: ["log-collection"], tools: ["lambda", "scheduler"] },
+  "msg-queue": { topics: ["streaming"], refs: ["sqs-dlq"], tools: ["sqs"] },
+  "msg-stream": { topics: ["streaming"], tools: ["kinesis", "msk", "kafka", "redpanda"] },
+  "etl-parse": { topics: ["parsing"], tools: ["logstash", "vector", "cribl", "fluentbit"] },
+  "etl-normalize": { topics: ["normalization", "ocsf"], posts: ["finding-duplicate-alerts-with-minhash"], refs: ["ocsf", "security-lake-ocsf"], tools: ["ocsf", "ecs", "securitylake", "tenzir"] },
+  "etl-clean": { topics: ["data-quality"], refs: ["owasp-logging"], tools: ["vector", "cribl"] },
+  "etl-filter": { topics: ["log-filtering"], tools: ["cribl", "vector", "firehose", "substation"] },
+  "etl-enrich": { topics: ["enrichment"], posts: ["anatomy-of-an-agentic-triage-pipeline"], tools: ["dynamodb", "maxmind", "misp", "opencti"] },
+  "idx-identity": { topics: ["siem"], tools: ["opensearch", "elasticsearch"] },
+  "idx-cloud": { topics: ["siem"], tools: ["opensearch", "elasticsearch"] },
+  "idx-host": { topics: ["siem"], tools: ["opensearch", "elasticsearch"] },
+  "idx-network": { topics: ["siem"], tools: ["opensearch", "elasticsearch"] },
+  "lake-curated": { topics: ["data-lake"], refs: ["security-lake-ocsf"], tools: ["securitylake", "iceberg", "glue", "matano"] },
+  "lake-raw": { topics: ["data-lake"], refs: ["aws-log-archive"], tools: ["s3", "objectlock"] },
+  "rbac": { topics: ["access-control"], refs: ["opensearch-fgac"], tools: ["iam", "lakeformation", "opensearch"] },
+  "x-security": { topics: ["cloud-security"], refs: ["aws-sec04"], tools: ["kms", "iam", "privatelink"] },
+  "x-observe": { topics: ["observability"], refs: ["cis-8"], tools: ["cloudwatch", "prometheus", "grafana"] },
+  "x-schema": { topics: ["detection-as-code"], posts: ["detection-as-code-from-scratch"], tools: ["ocsfvalidator", "gx"] },
+  "x-cost": { topics: ["log-retention"], refs: ["nist-800-92"], tools: ["tiering", "ism"] },
+  "use-search": { tools: ["opensearch", "athena", "trino", "grafana"] },
+  "next-detection": { tools: ["sigma"] },
 }
-for (const n of NODES) Object.assign(n, { topics: [], posts: [], refs: [] }, LINKS[n.id], pickOwn(n))
-function pickOwn(n) {
-  const own = {}
-  for (const k of ["topics", "posts", "refs"]) if (n[k] && n[k].length) own[k] = n[k]
-  return own
-}
+withLinks(NODES, LINKS)
 
 // The whole checklist, short: the page's cheat sheet header.
 export const GOLDEN_RULES = L(
@@ -778,62 +775,16 @@ export const GOLDEN_RULES = L(
     "Toda fonte tem um contrato de log, e watchers conferem o tráfego real contra ele.",
     "Parsers, filtros e mapeamentos são código, com testes."])
 
-export const nodeById = id => NODES.find(n => n.id === id)
-
-// The stops of the stage navigation, in order: the whole map, each column, then the cross-cutting strip.
-// The access band belongs to the storage stop.
-export const STOPS = ["overview", ...STAGES.filter(s => s.id !== "access").map(s => s.id), "cross"]
-export const stageOf = node => (node.stage === "access" ? "store" : node.stage)
-
-// The part of the map a stop zooms into, as an SVG viewBox [x, y, w, h]: the stage's
-// column with some of its neighbours, so the arrows in and out stay visible.
-export function zoomBox(stop) {
-  if (stop === "cross") return [0, 500, VIEW.w, 120]
-  const nodes = NODES.filter(n => stageOf(n) === stop)
-  if (!nodes.length) return [0, 0, VIEW.w, VIEW.h]
-  const x0 = Math.min(...nodes.map(n => n.x))
-  const x1 = Math.max(...nodes.map(n => n.x + n.w))
-  const w = 620
-  const x = Math.max(0, Math.min(VIEW.w - w, (x0 + x1) / 2 - w / 2))
-  return [x, 0, w, 515]
-}
-export const pick = (value, lang) => (value && typeof value === "object" && "en" in value ? value[lang] ?? value.en : value)
-
-// Path of an edge in map coordinates: a curve from the right side of one box
-// to the left side of the next, a straight drop inside a column, or the
-// hand-drawn route. Edges into and out of the access band stay horizontal.
-export function edgePath(edge) {
-  if (edge.route) return edge.route
-  const a = nodeById(edge.from)
-  const b = nodeById(edge.to)
-  if (a.stage === b.stage) {
-    const x = a.x + a.w / 2
-    return `M${x} ${a.y + a.h} V${b.y}`
-  }
-  let y1 = a.y + a.h / 2 + (edge.fy || 0)
-  let y2 = b.y + b.h / 2 + (edge.ty || 0)
-  if (b.id === "rbac") y2 = y1
-  if (a.id === "rbac") y1 = y2
-  const x1 = a.x + a.w
-  const x2 = b.x
-  const dx = (x2 - x1) / 2
-  return `M${x1} ${y1} C${x1 + dx} ${y1} ${x2 - dx} ${y2} ${x2} ${y2}`
-}
-
-// The blog posts and tag pages a box links to, from a list of { slug, title, tags }
-// posts in one language: the posts it names first, then posts tagged with one of its
-// topics, four at most; and the topics that have posts.
-export function blogLinks(node, posts) {
-  const bySlug = new Map(posts.map(p => [p.slug, p]))
-  const out = []
-  const add = p => {
-    if (p && !out.includes(p) && out.length < 4) out.push(p)
-  }
-  node.posts.forEach(slug => add(bySlug.get(slug)))
-  const tags = node.topics.filter(tag => posts.some(p => (p.tags || []).includes(tag)))
-  tags.forEach(tag => posts.filter(p => (p.tags || []).includes(tag)).forEach(add))
-  return { posts: out, tags }
-}
+// The ingestion map, with its helpers; the named exports below keep the old names.
+export const INGESTION = makeMap({
+  id: "ingestion", VIEW, STAGES, NODES, EDGES, STAGE_INTROS,
+  alias: { access: "store" }, level: ["rbac"], zoomHeight: 595, cross: { y: 588, h: 128 },
+  // The shaded ETL zone and the line above the cross-cutting strip.
+  zone: { x: 626, y: 66, w: 190, h: 484 }, divider: 600,
+  SOURCES, ROLES, TRACE,
+})
+export const { nodeById, stageOf, STOPS, zoomBox, edgePath, neighbours } = INGESTION
+export { pick, blogLinks }
 
 // Nodes and edges on a source's path.
 export function pathOf(sourceId) {
@@ -841,19 +792,5 @@ export function pathOf(sourceId) {
   if (!source) return null
   const nodes = new Set(source.path)
   const edges = new Set(EDGES.filter(e => nodes.has(e.from) && nodes.has(e.to)).map(e => `${e.from}>${e.to}`))
-  return { nodes, edges }
-}
-
-// The neighbours of a node: what feeds it and what it feeds.
-export function neighbours(id) {
-  const nodes = new Set([id])
-  const edges = new Set()
-  for (const e of EDGES) {
-    if (e.from === id || e.to === id) {
-      nodes.add(e.from)
-      nodes.add(e.to)
-      edges.add(`${e.from}>${e.to}`)
-    }
-  }
   return { nodes, edges }
 }

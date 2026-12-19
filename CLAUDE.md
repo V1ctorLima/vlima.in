@@ -47,11 +47,15 @@ Personal blog of Victor Lima, built with Gatsby 5 + MDX and served by Nginx in D
   with a `coverAlt`, drawn in `scripts/figures/projects.py`: the result for a project that has one
   (a chart or dashboard from real data), or what it looks like and how it works for one that does
   not yet (a screen mock-up or a diagram). It shows on the card and at the top of the page.
-- The log ingestion map (`src/pages/log-pipeline.js`, data in `src/data/log-pipeline.js`) links each
-  box to the blog: `posts` names posts that already cover it, and `topics` are blog tags, so a new
-  post tagged with a box's topic (e.g. `enrichment`) shows on that box with no code change. A box
-  can be opened directly with `/log-pipeline/#<box-id>` (e.g. `#etl-enrich`) or a stage with
-  `#stage-<id>`, which is how a post links back to the map.
+- The maps page (`src/pages/log-pipeline.js`) shows the maps of the process and zooms between them:
+  ingestion (`src/data/log-pipeline.js`) and detection (`src/data/detection-map.js`), listed in
+  `src/data/process-maps.js`; `src/data/maps.js` holds what they share. A box with `opens: "<map>"`
+  zooms into that map. Each box links to the blog: `posts` names posts that already cover it, and
+  `topics` are blog tags, so a new post tagged with a box's topic (e.g. `enrichment`) shows on that box
+  with no code change. `tools` are keys of `src/data/tools.js` (AWS, open source, commercial, each with
+  a link); brand glyphs come from Simple Icons (CC0) in `src/data/tool-icons.js`, and AWS services use
+  a monogram. Deep links: a box `#<box-id>` (e.g. `#etl-enrich`, `#det-risk`), an ingestion stage
+  `#stage-<id>`, another map `#map-detection` and its stages `#map-detection/stage-<id>`.
 - The top nav is Home, Blog, Ideas, Projects, About, in that order (a contract test holds it).
 - Home (`src/pages/index.js`) is the introduction; About (`src/pages/about.js`) is the longer
   reference page. Every page in `src/pages/` but 404 is built for `/` and `/pt/` from gatsby-node.

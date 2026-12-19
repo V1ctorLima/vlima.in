@@ -210,29 +210,40 @@ test("projects with a demo link it, in the page's language, and the demo was bui
   }
 })
 
-test("the log pipeline map renders the map and the whole cheat sheet, in both languages", async () => {
+test("the log pipeline map renders the map and the whole cheat sheet of every map, in both languages", async () => {
   const { NODES, TRACE, pick } = await import("../../src/data/log-pipeline.js")
+  const { AWESOME, MAP_LIST, MATURITY } = await import("../../src/data/process-maps.js")
+  const { DAC_REPOS, TOOLS } = await import("../../src/data/tools.js")
+  const all = MAP_LIST.flatMap(m => m.NODES)
   for (const [prefix, lang] of [["", "en"], ["/pt", "pt"]]) {
     const src = html(`${prefix}/log-pipeline/index.html`)
     assert.match(src, /<svg class="pl-map"/, `${prefix}/log-pipeline/ has no map`)
+    // The page opens on the ingestion map; the detection map is drawn when you zoom into it.
     const boxes = [...src.matchAll(/data-node="([\w-]+)"/g)].map(m => m[1])
     assert.deepEqual(boxes, NODES.map(n => n.id), `${prefix}/log-pipeline/ map does not draw every box`)
+    assert.match(src, /data-node="next-detection" data-opens="detection"/, `${prefix}/log-pipeline/ has no way into the detection map`)
+    assert.match(src, /class="pl-mapbar"/, `${prefix}/log-pipeline/ has no map bar`)
     const text = decode(src.replace(/<[^>]+>/g, " "))
-    for (const n of NODES) {
+    const card = id => {
+      const start = src.indexOf(`id="sheet-${id}"`)
+      const end = src.indexOf('class="pl-sheet__card"', start + 1)
+      return start < 0 ? "" : src.slice(start, end < 0 ? undefined : end)
+    }
+    for (const n of all) {
       assert.ok(src.includes(`id="sheet-${n.id}"`), `${prefix}/log-pipeline/ cheat sheet misses ${n.id}`)
       assert.ok(text.includes(pick(n.title, lang)), `${prefix}/log-pipeline/ does not show "${pick(n.title, lang)}"`)
       assert.ok(text.includes(pick(n.pitfall, lang)), `${prefix}/log-pipeline/ misses the pitfall of ${n.id}`)
+      // Each card names its tools with their links, and links the posts it names in the page's language.
+      for (const id of n.tools) assert.ok(card(n.id).includes(`href="${TOOLS[id].url.replace(/&/g, "&amp;")}"`), `${prefix}/log-pipeline/ ${n.id} does not link the tool ${id}`)
+      for (const slug of n.posts) assert.ok(card(n.id).includes(`href="${prefix}/blog/${slug}/"`), `${prefix}/log-pipeline/ ${n.id} does not link ${slug}`)
     }
     assert.ok(text.includes(STRINGS[lang]["pipeline.trace.title"]), `${prefix}/log-pipeline/ has no event trace`)
     assert.ok(TRACE.length > 0)
-    // Boxes that name a post link it, in the page's language, from the cheat sheet.
-    for (const n of NODES) {
-      for (const slug of n.posts) {
-        const card = (src.match(new RegExp(`id="sheet-${n.id}"[\\s\\S]*?</div>`)) || [])[0] || ""
-        assert.ok(card.includes(`href="${prefix}/blog/${slug}/"`), `${prefix}/log-pipeline/ ${n.id} does not link ${slug}`)
-      }
+    for (const r of DAC_REPOS) assert.ok(src.includes(`href="${r.url}"`), `${prefix}/log-pipeline/ does not link the repository ${r.repo}`)
+    for (const m of [...MATURITY, ...AWESOME]) assert.ok(src.includes(`href="${m.url}"`), `${prefix}/log-pipeline/ does not link ${m.url}`)
+    for (const id of ["pl-target-title", "pl-dac-title", "pl-refs-title", "pl-awesome-title"]) {
+      assert.ok(src.includes(`id="${id}"`), `${prefix}/log-pipeline/ has no section ${id}`)
     }
-    assert.match(src, /class="pl-refs"/, `${prefix}/log-pipeline/ has no references`)
     assert.ok(src.includes(`href="${prefix}/projects/log-pipeline-map/"`), `${prefix}/log-pipeline/ does not link its project`)
   }
 })

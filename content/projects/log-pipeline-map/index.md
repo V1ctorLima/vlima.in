@@ -1,9 +1,9 @@
 ---
-title: "Log ingestion map"
+title: "Security operations maps"
 date: "2026-12-19"
 updated: "2026-12-19"
 slug: "log-pipeline-map"
-description: "An interactive cheat sheet of a security log pipeline on AWS, from push and S3 pull collection through a stream, ETL to OCSF and indexes with RBAC, to a data lake and federated search."
+description: "Interactive cheat sheets of security operations you zoom between: a log ingestion pipeline on AWS, then detection engineering and threat hunting, with the tools that play each part."
 cover: "./cover.svg"
 coverAlt: "Log pipeline at a glance: sources pushed or pulled into a stream and queue, ETL to OCSF, indexes and a data lake behind RBAC, then search"
 status: released
@@ -13,7 +13,7 @@ demo: "/log-pipeline/"
 posts: []
 ideas: []
 order: 2
-tags: [logging, data-pipeline, aws, siem]
+tags: [logging, data-pipeline, aws, siem, detection-engineering, threat-hunting]
 ---
 
 ## What it is
@@ -22,7 +22,9 @@ A reference for how security logs should travel, drawn as [an interactive map](/
 
 The map fills the screen. Walk through it stage by stage and it zooms into each one; hover over or click a box to see what it does, the best practices, the classic mistake and what I have written about it on this blog. Follow a source to light up the path its logs take, choose a role to see which indexes it can read, or follow one console login from CloudTrail to the hand-off to detection.
 
-It is the first of several maps. Detection engineering and triage come next, each with its own drawing, and the hand-off boxes at the end of this one are where they will connect.
+There are two maps so far, and you zoom between them. The Detection engineering box at the end of the ingestion map opens the second one: pattern matching, correlation, anomalies and threat-intel matches, risk scoring per user and host, tuning, one output format for triage, and a threat hunting lane whose findings become rules. Triage and response come next, each with its own map.
+
+Every box names the tools that usually play its part, with a badge and a link: AWS services, open-source projects and commercial products side by side. They are examples, not recommendations.
 
 ## What it covers
 
@@ -32,6 +34,8 @@ It is the first of several maps. Detection engineering and triage come next, eac
 - **Storage and access.** One index per domain with its own readers, a raw and a curated data lake, and RBAC down to the document and the field.
 - **Federated search.** Querying the lake where it lies, with the same schema as the indexes.
 - **Watchers.** Log contracts checked against live traffic, silent-source alerts and pipeline health.
+- **Detection.** Pattern match, correlation, anomaly and threat-intel rules; risk-based alerting; suppression; findings in OCSF; threat hunting; detection as code, emulation tests, ATT&CK coverage and metrics.
+- **The target.** What a mature operation looks like across the maps, the maturity models to measure against, detection-as-code repositories to learn from and the awesome lists the page borrowed from.
 
 ## Status
 

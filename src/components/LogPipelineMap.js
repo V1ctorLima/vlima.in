@@ -1,19 +1,26 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Link } from "gatsby"
-import {
-  EDGES, MAPS, NODES, REFS, ROLES, SOURCES, STAGES, STAGE_INTROS, STOPS, TRACE, VIEW, blogLinks, edgePath, neighbours, nodeById, pathOf, pick, stageOf, zoomBox,
-} from "../data/log-pipeline"
+import { pathOf } from "../data/log-pipeline"
+import { BADGE, badgeRow, blogLinks, pick, textRows } from "../data/maps"
+import { ALL_REFS, DEFAULT_MAP as DEFAULT, MAPS, hashFor, mapById, parseHash } from "../data/process-maps"
+import { TOOLS, toolIcon } from "../data/tools"
 import { localePath, t } from "../i18n"
 import "../styles/pipeline.css"
 
 const key = e => `${e.from}>${e.to}`
-const stageTitle = (id, lang) =>
-  id === "overview" ? t(lang, "pipeline.overview") : id === "cross" ? t(lang, "pipeline.cross") : pick(STAGES.find(s => s.id === id).title, lang)
+const stageTitle = (map, id, lang) =>
+  id === "overview" ? t(lang, "pipeline.overview") : id === "cross" ? t(lang, `pipeline.cross.${map.id}`) : pick(map.STAGES.find(s => s.id === id).title, lang)
+const mapTitle = (id, lang) => pick(MAPS.find(m => m.id === id).title, lang)
 
-// Animates the SVG viewBox towards a target box: the zoom in and out.
+// Animates the SVG viewBox towards a target box: the zoom in and out. jump() moves it at once,
+// which is how a trip between maps starts from inside the box it came through.
 function useViewBox(target) {
   const [box, setBox] = useState(target)
   const from = useRef(target)
+  const jump = useCallback(b => {
+    from.current = b
+    setBox(b)
+  }, [])
   useEffect(() => {
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
     const start = from.current
@@ -35,14 +42,43 @@ function useViewBox(target) {
     frame = requestAnimationFrame(step)
     return () => cancelAnimationFrame(frame)
   }, [target])
-  return box
+  return [box, jump]
 }
 
-// One box on the map. Focus or hover shows it in the panel; Enter, Space or a click selects it.
+// A tool's badge: its brand glyph on a white tile, or its monogram on a tile coloured by kind.
+// Drawn inside the map's SVG, or as a small inline SVG in the panel.
+const BadgeArt = ({ id }) => {
+  const tool = TOOLS[id]
+  const icon = toolIcon(id)
+  const s = BADGE.size
+  const size = tool.mark.length <= 2 ? 7.2 : tool.mark.length === 3 ? 5.6 : 4.6
+  return (
+    <>
+      <rect className={`pl-badge pl-badge--${icon ? "logo" : tool.kind}`} width={s} height={s} rx="3" />
+      {icon ? (
+        <svg x="2" y="2" width={s - 4} height={s - 4} viewBox="0 0 24 24" aria-hidden="true">
+          <path d={icon.path} fill={icon.hex} />
+        </svg>
+      ) : (
+        <text className="pl-badge__mark" x={s / 2} y={s / 2 + size * 0.36} fontSize={size} textAnchor="middle">{tool.mark}</text>
+      )}
+    </>
+  )
+}
+const ToolBadge = ({ id }) => (
+  <svg className="pl-tool__badge" width={BADGE.size + 3} height={BADGE.size + 3} viewBox={`0 0 ${BADGE.size} ${BADGE.size}`} aria-hidden="true">
+    <BadgeArt id={id} />
+  </svg>
+)
+
+// One box on the map. Focus or hover shows it in the panel; Enter, Space or a click selects it,
+// or, on a box that opens another map, zooms into that map.
 const Node = ({ node, lang, state, onEnter, onLeave, onPick }) => {
-  const vertical = node.id === "rbac"
+  const vertical = node.h > node.w * 3
   const title = pick(node.title, lang)
   const tech = pick(node.tech, lang)
+  const rows = textRows(node)
+  const badges = vertical ? null : badgeRow(node)
   const onKeyDown = e => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault()
@@ -51,12 +87,13 @@ const Node = ({ node, lang, state, onEnter, onLeave, onPick }) => {
   }
   return (
     <g
-      className={`pl-node pl-node--${node.stage}${node.next ? " pl-node--next" : ""}${state ? ` ${state}` : ""}`}
+      className={`pl-node pl-node--${node.stage}${node.next ? " pl-node--next" : ""}${node.opens ? " pl-node--door" : ""}${state ? ` ${state}` : ""}`}
       data-node={node.id}
+      data-opens={node.opens || undefined}
       tabIndex={0}
       role="button"
       aria-label={`${title}: ${pick(node.summary, lang)}`}
-      aria-pressed={state.includes("is-pinned")}
+      aria-pressed={node.opens ? undefined : state.includes("is-pinned")}
       onMouseEnter={() => onEnter(node.id)}
       onMouseLeave={onLeave}
       onFocus={() => onEnter(node.id)}
@@ -64,24 +101,53 @@ const Node = ({ node, lang, state, onEnter, onLeave, onPick }) => {
       onClick={() => onPick(node.id)}
       onKeyDown={onKeyDown}
     >
-      <rect x={node.x} y={node.y} width={node.w} height={node.h} rx="6" />
+      <rect className="pl-node__box" x={node.x} y={node.y} width={node.w} height={node.h} rx="6" />
       {vertical ? (
         <text className="pl-node__title" transform={`translate(${node.x + node.w / 2 + 5} ${node.y + node.h / 2}) rotate(-90)`} textAnchor="middle">
           {title}
         </text>
       ) : (
         <>
-          <text className="pl-node__title" x={node.x + 12} y={node.y + (node.h < 56 ? 21 : node.h / 2 - 2)}>{title}</text>
-          <text className="pl-node__tech" x={node.x + 12} y={node.y + (node.h < 56 ? 39 : node.h / 2 + 16)}>{tech}</text>
+          <text className="pl-node__title" x={node.x + 12} y={rows.title}>{title}</text>
+          <text className="pl-node__tech" x={node.x + 12} y={rows.tech}>{tech}</text>
         </>
       )}
+      {badges && node.tools.slice(0, badges.n).map((id, i) => (
+        <g key={id} transform={`translate(${badges.x + i * (BADGE.size + BADGE.gap)} ${badges.y})`} className="pl-node__badge">
+          <title>{TOOLS[id].name}</title>
+          <BadgeArt id={id} />
+        </g>
+      ))}
       {node.posts.length > 0 && !vertical && <circle className="pl-node__dot" cx={node.x + node.w - 10} cy={node.y + 10} r="4" />}
+      {node.opens && !vertical && (
+        <g className="pl-node__door" transform={`translate(${node.x + node.w - 28} ${node.y + node.h - 28})`} aria-hidden="true">
+          <circle cx="9" cy="9" r="9" />
+          <path d="M5 13 L13 5 M7.5 5 H13 V10.5" />
+        </g>
+      )}
       {state.includes("is-locked") && (
         <text className="pl-node__lock" x={node.x + node.w - 12} y={node.y + node.h - 8} textAnchor="end" aria-hidden="true">⊘</text>
       )}
     </g>
   )
 }
+
+// The tools of a box, each with its own link and what kind of tool it is.
+export const ToolList = ({ node, lang }) =>
+  node.tools.length > 0 ? (
+    <div className="pl-tools">
+      <h3>{t(lang, "pipeline.tools")}</h3>
+      <ul>
+        {node.tools.map(id => (
+          <li key={id} className="pl-tool">
+            <ToolBadge id={id} />
+            <a href={TOOLS[id].url} rel="noopener noreferrer" target="_blank">{TOOLS[id].name}</a>
+            <span className={`pl-tool__kind pl-tool__kind--${TOOLS[id].kind}`}>{t(lang, `pipeline.kind.${TOOLS[id].kind}`)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ) : null
 
 // "On the blog": the posts a box names, then posts tagged with one of its topics, and the topic pages.
 export const BlogLinks = ({ node, lang, posts: all, quiet = false }) => {
@@ -106,7 +172,7 @@ export const BlogLinks = ({ node, lang, posts: all, quiet = false }) => {
         <>
           <h3>{t(lang, "pipeline.refs")}</h3>
           <ul className="pl-links__refs">
-            {node.refs.map(r => <li key={r}><a href={REFS[r].url} rel="noopener noreferrer" target="_blank">{REFS[r].title}</a></li>)}
+            {node.refs.map(r => <li key={r}><a href={ALL_REFS[r].url} rel="noopener noreferrer" target="_blank">{ALL_REFS[r].title}</a></li>)}
           </ul>
         </>
       )}
@@ -114,50 +180,59 @@ export const BlogLinks = ({ node, lang, posts: all, quiet = false }) => {
   )
 }
 
-const Detail = ({ node, lang, posts, pinned, onBack }) => (
+const Detail = ({ map, node, lang, posts, pinned, onBack, onTravel }) => (
   <div className="pl-detail" aria-live="polite">
     <p className="pl-detail__stage">
-      {stageTitle(stageOf(node), lang)}
+      {stageTitle(map, map.stageOf(node), lang)}
       {pinned && <button type="button" className="pl-detail__back" onClick={onBack}>{t(lang, "pipeline.back")}</button>}
     </p>
     <h2 className="pl-detail__title">{pick(node.title, lang)}</h2>
     <p className="pl-detail__summary">{pick(node.summary, lang)}</p>
-    <p className="pl-detail__tech"><span>{t(lang, "pipeline.tech")}</span> {pick(node.tech, lang)}</p>
+    {node.opens && (
+      <button type="button" className="pl-detail__open" onClick={() => onTravel(node.opens)}>
+        {t(lang, "pipeline.openMap", mapTitle(node.opens, lang))}
+      </button>
+    )}
     <h3>{t(lang, "pipeline.practices")}</h3>
     <ul>
       {pick(node.practices, lang).map(p => <li key={p}>{p}</li>)}
     </ul>
     <p className="pl-detail__pitfall"><strong>{t(lang, "pipeline.pitfall")}</strong> {pick(node.pitfall, lang)}</p>
+    <ToolList node={node} lang={lang} />
     <BlogLinks node={node} lang={lang} posts={posts} />
   </div>
 )
 
-// The panel when no box is selected: the whole process, or the stage you zoomed into.
-const StagePanel = ({ stop, lang, onPick }) => {
+// The panel when no box is selected: the whole map, or the stage you zoomed into.
+const StagePanel = ({ map, stop, lang, onPick, onTravel }) => {
   if (stop === "overview") {
     return (
       <div className="pl-detail" aria-live="polite">
         <p className="pl-detail__stage">{t(lang, "pipeline.intro.eyebrow")}</p>
-        <h2 className="pl-detail__title">{t(lang, "pipeline.intro.title")}</h2>
-        <p>{t(lang, "pipeline.intro.body")}</p>
+        <h2 className="pl-detail__title">{mapTitle(map.id, lang)}</h2>
+        <p>{t(lang, `pipeline.intro.${map.id}`)}</p>
         <h3>{t(lang, "pipeline.maps")}</h3>
         <ol className="pl-maps">
           {MAPS.map(m => (
-            <li key={m.id} className={m.current ? "is-current" : undefined}>
-              <span>{pick(m.title, lang)}</span>
-              <em>{t(lang, m.current ? "pipeline.mapHere" : "pipeline.mapSoon")}</em>
+            <li key={m.id} className={m.id === map.id ? "is-current" : undefined}>
+              {m.ready && m.id !== map.id ? (
+                <button type="button" onClick={() => onTravel(m.id)}>{pick(m.title, lang)}</button>
+              ) : (
+                <span>{pick(m.title, lang)}</span>
+              )}
+              <em>{t(lang, m.id === map.id ? "pipeline.mapHere" : m.ready ? "pipeline.mapOpen" : "pipeline.mapSoon")}</em>
             </li>
           ))}
         </ol>
       </div>
     )
   }
-  const nodes = NODES.filter(n => stageOf(n) === stop)
+  const nodes = map.NODES.filter(n => map.stageOf(n) === stop)
   return (
     <div className="pl-detail" aria-live="polite">
-      <p className="pl-detail__stage">{t(lang, "pipeline.stage", STOPS.indexOf(stop), STOPS.length - 1)}</p>
-      <h2 className="pl-detail__title">{stageTitle(stop, lang)}</h2>
-      <p className="pl-detail__summary">{pick(STAGE_INTROS[stop], lang)}</p>
+      <p className="pl-detail__stage">{t(lang, "pipeline.stage", map.STOPS.indexOf(stop), map.STOPS.length - 1)}</p>
+      <h2 className="pl-detail__title">{stageTitle(map, stop, lang)}</h2>
+      <p className="pl-detail__summary">{pick(map.STAGE_INTROS[stop], lang)}</p>
       <h3>{t(lang, "pipeline.inStage")}</h3>
       <ul className="pl-stage-list">
         {nodes.map(n => (
@@ -173,14 +248,15 @@ const StagePanel = ({ stop, lang, onPick }) => {
   )
 }
 
-const Trace = ({ lang, step, setStep }) => {
-  const current = step == null ? null : TRACE[step]
+const Trace = ({ map, lang, step, setStep }) => {
+  const trace = map.TRACE
+  const current = step == null ? null : trace[step]
   return (
     <section className="pl-trace" aria-labelledby="pl-trace-title">
       <h2 id="pl-trace-title" className="pl-detail__title">{t(lang, "pipeline.trace.title")}</h2>
       <p className="pl-trace__lede">{t(lang, "pipeline.trace.lede")}</p>
       <ol className="pl-trace__steps">
-        {TRACE.map((s, i) => (
+        {trace.map((s, i) => (
           <li key={s.node}>
             <button type="button" className={i === step ? "is-active" : undefined} aria-current={i === step ? "step" : undefined} onClick={() => setStep(i)}>
               <span className="pl-trace__n">{i + 1}</span> {pick(s.title, lang)}
@@ -190,13 +266,13 @@ const Trace = ({ lang, step, setStep }) => {
       </ol>
       {current ? (
         <div className="pl-trace__panel" aria-live="polite">
-          <p className="pl-detail__stage">{t(lang, "pipeline.trace.step", step + 1, TRACE.length)} · {pick(nodeById(current.node).title, lang)}</p>
+          <p className="pl-detail__stage">{t(lang, "pipeline.trace.step", step + 1, trace.length)} · {pick(map.nodeById(current.node).title, lang)}</p>
           <p>{pick(current.note, lang)}</p>
           <pre className="pl-trace__sample"><code>{current.sample}</code></pre>
           <div className="pl-trace__nav">
             <button type="button" onClick={() => setStep(Math.max(0, step - 1))} disabled={step === 0}>{t(lang, "pipeline.trace.prev")}</button>
             <button type="button" onClick={() => setStep(null)}>{t(lang, "pipeline.trace.stop")}</button>
-            <button type="button" onClick={() => setStep(Math.min(TRACE.length - 1, step + 1))} disabled={step === TRACE.length - 1}>{t(lang, "pipeline.trace.next")}</button>
+            <button type="button" onClick={() => setStep(Math.min(trace.length - 1, step + 1))} disabled={step === trace.length - 1}>{t(lang, "pipeline.trace.next")}</button>
           </div>
         </div>
       ) : (
@@ -217,17 +293,17 @@ const Chips = ({ label, items, value, onChange, lang }) => (
   </div>
 )
 
-// The address keeps what you are looking at: #stage-etl for a stage, #etl-enrich for a box.
-const readHash = () => {
-  const h = decodeURIComponent(window.location.hash.slice(1))
-  if (h.startsWith("stage-") && STOPS.includes(h.slice(6))) return { stop: h.slice(6), pinned: null }
-  const n = nodeById(h)
-  return n ? { stop: stageOf(n), pinned: n.id } : { stop: "overview", pinned: null }
-}
-const writeHash = h => window.history.replaceState(null, "", h ? `#${h}` : window.location.pathname)
+const writeHash = h => window.history.replaceState(null, "", h ? `#${h}` : window.location.pathname + window.location.search)
+
+// A box grown a little, as a viewBox: where a trip between maps zooms through.
+const around = (n, pad = 24) => [n.x - pad, n.y - pad, n.w + pad * 2, n.h + pad * 2]
+// Far out: the whole map shrunk to a point in the middle, for the other end of the trip.
+const far = map => [-map.VIEW.w * 2, -map.VIEW.h * 2, map.VIEW.w * 5, map.VIEW.h * 5]
 
 const LogPipelineMap = ({ lang = "en", posts = [] }) => {
   const app = useRef(null)
+  const timer = useRef(null)
+  const [mapId, setMapId] = useState(DEFAULT)
   const [hover, setHover] = useState(null)
   const [pinned, setPinned] = useState(null)
   const [stop, setStop] = useState("overview")
@@ -235,16 +311,22 @@ const LogPipelineMap = ({ lang = "en", posts = [] }) => {
   const [role, setRole] = useState("all")
   const [step, setStep] = useState(null)
   const [tab, setTab] = useState("detail")
+  const [fly, setFly] = useState(null)
+  const map = mapById(mapId)
 
   useEffect(() => {
     const apply = () => {
-      const h = readHash()
+      const h = parseHash(window.location.hash)
+      setMapId(h.map)
       setStop(h.stop)
       setPinned(h.pinned)
     }
     apply()
     window.addEventListener("hashchange", apply)
-    return () => window.removeEventListener("hashchange", apply)
+    return () => {
+      window.removeEventListener("hashchange", apply)
+      clearTimeout(timer.current)
+    }
   }, [])
 
   const goStop = useCallback(id => {
@@ -252,28 +334,68 @@ const LogPipelineMap = ({ lang = "en", posts = [] }) => {
     setPinned(null)
     setStep(null)
     setTab("detail")
-    writeHash(id === "overview" ? "" : `stage-${id}`)
-  }, [])
+    writeHash(hashFor(mapId, id, null))
+  }, [mapId])
+
+  const traceNode = map.TRACE && step != null ? map.TRACE[step].node : null
+  const zoomStage = traceNode ? map.stageOf(map.nodeById(traceNode)) : stop
+  const target = useMemo(() => fly || map.zoomBox(zoomStage), [fly, map, zoomStage])
+  const [box, jump] = useViewBox(target)
+
+  // A trip to another map, Prezi style: zoom into the box that leads there, then the new map
+  // grows out of it; going back, the map shrinks away and the old one opens from that box.
+  const travel = useCallback(to => {
+    const next = mapById(to)
+    if (to === mapId || !next) return
+    const forward = MAPS.findIndex(m => m.id === to) > MAPS.findIndex(m => m.id === mapId)
+    const door = forward ? map.NODES.find(n => n.opens === to) : next.NODES.find(n => n.opens === mapId)
+    const arrive = () => {
+      setMapId(to)
+      setStop("overview")
+      setPinned(null)
+      setHover(null)
+      setStep(null)
+      setTab("detail")
+      jump(!forward && door ? around(door) : far(next))
+      setFly(null)
+      writeHash(hashFor(to, "overview", null))
+    }
+    clearTimeout(timer.current)
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      arrive()
+      return
+    }
+    setFly(forward && door ? around(door) : far(map))
+    timer.current = setTimeout(arrive, 430)
+  }, [jump, map, mapId])
+
   const pickNode = useCallback(id => {
+    const node = map.nodeById(id)
+    if (!node) return
+    if (node.opens) {
+      travel(node.opens)
+      return
+    }
     setStep(null)
     setTab("detail")
     if (pinned === id) {
       setPinned(null)
-      writeHash(stop === "overview" ? "" : `stage-${stop}`)
+      writeHash(hashFor(mapId, stop, null))
       return
     }
     setPinned(id)
-    setStop(stageOf(nodeById(id)))
+    setStop(map.stageOf(node))
     writeHash(id)
-  }, [pinned, stop])
-  const moveStop = d => goStop(STOPS[Math.min(STOPS.length - 1, Math.max(0, STOPS.indexOf(stop) + d))])
+  }, [map, mapId, pinned, stop, travel])
+  const moveStop = d => goStop(map.STOPS[Math.min(map.STOPS.length - 1, Math.max(0, map.STOPS.indexOf(stop) + d))])
 
   const onKeyDown = e => {
     if (e.key === "ArrowRight") { e.preventDefault(); moveStop(1) }
     if (e.key === "ArrowLeft") { e.preventDefault(); moveStop(-1) }
     if (e.key === "Escape") {
       if (pinned) pickNode(pinned)
-      else goStop("overview")
+      else if (stop !== "overview") goStop("overview")
+      else if (mapId !== DEFAULT) travel(DEFAULT)
     }
   }
   const fullscreen = () => {
@@ -281,119 +403,154 @@ const LogPipelineMap = ({ lang = "en", posts = [] }) => {
     done?.catch?.(() => {})
   }
 
-  const traceNode = step == null ? null : TRACE[step].node
-  const traceEdge = step > 0 ? `${TRACE[step - 1].node}>${traceNode}` : null
-  const focus = hover || pinned
-  const zoomStage = traceNode ? stageOf(nodeById(traceNode)) : stop
-  const target = useMemo(() => zoomBox(zoomStage), [zoomStage])
-  const box = useViewBox(target)
+  const traceEdge = traceNode && step > 0 ? `${map.TRACE[step - 1].node}>${traceNode}` : null
+  const hovered = hover && map.nodeById(hover) ? hover : null
+  const focus = hovered || (pinned && map.nodeById(pinned) ? pinned : null)
 
   // What lights up: the trace step, else the focused box and its neighbours, else the chosen source's path.
   const lit = useMemo(() => {
-    if (traceNode && !hover) return { nodes: new Set([traceNode]), edges: new Set(traceEdge ? [traceEdge] : []) }
-    if (focus) return neighbours(focus)
-    if (source !== "all") return pathOf(source)
+    if (traceNode && !hovered) return { nodes: new Set([traceNode]), edges: new Set(traceEdge ? [traceEdge] : []) }
+    if (focus) return map.neighbours(focus)
+    if (map.SOURCES && source !== "all") return pathOf(source)
     return null
-  }, [focus, hover, source, traceNode, traceEdge])
+  }, [focus, hovered, map, source, traceNode, traceEdge])
 
-  const readable = ROLES.find(r => r.id === role)?.reads
+  const readable = map.ROLES && map.ROLES.find(r => r.id === role)?.reads
   const stateOf = node => {
     const s = []
     if (lit) s.push(lit.nodes.has(node.id) ? "is-lit" : "is-dim")
-    else if (zoomStage !== "overview" && stageOf(node) !== zoomStage) s.push("is-aside")
+    else if (zoomStage !== "overview" && map.stageOf(node) !== zoomStage) s.push("is-aside")
     if (node.id === pinned) s.push("is-pinned")
     if (node.id === traceNode) s.push("is-traced")
     if (readable && node.stage === "store" && !readable.includes(node.id)) s.push("is-locked")
     return s.join(" ")
   }
-  const notes = [source !== "all" && SOURCES.find(s => s.id === source).note, role !== "all" && ROLES.find(r => r.id === role).note].filter(Boolean)
-  const etl = STAGES.find(s => s.id === "etl")
+  const notes = map.SOURCES
+    ? [source !== "all" && map.SOURCES.find(s => s.id === source).note, role !== "all" && map.ROLES.find(r => r.id === role).note].filter(Boolean)
+    : []
+  const hasTrace = Boolean(map.TRACE)
+  const panelTab = hasTrace ? tab : "detail"
 
   return (
     // Arrow keys move between stages and Escape steps back out, wherever the focus is inside the map.
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions
-    <div className="pl" ref={app} onKeyDown={onKeyDown}>
-      <nav className="pl-stops" aria-label={t(lang, "pipeline.stages")}>
-        <button type="button" className="pl-stops__arrow" onClick={() => moveStop(-1)} disabled={stop === STOPS[0]} aria-label={t(lang, "pipeline.trace.prev")}>←</button>
+    <div className="pl" ref={app} onKeyDown={onKeyDown} data-map={map.id}>
+      <nav className="pl-mapbar" aria-label={t(lang, "pipeline.maps")}>
+        <span className="pl-mapbar__label">{t(lang, "pipeline.mapsBar")}</span>
         <ol>
-          {STOPS.map((id, i) => (
-            <li key={id}>
-              <button type="button" className={id === stop ? "is-active" : undefined} aria-current={id === stop ? "step" : undefined} onClick={() => goStop(id)}>
-                {i > 0 && i < STOPS.length - 1 && <span className="pl-stops__n">{i}</span>}
-                {stageTitle(id, lang)}
+          {MAPS.map((m, i) => (
+            <li key={m.id}>
+              <button
+                type="button"
+                className={m.id === map.id ? "is-active" : undefined}
+                aria-current={m.id === map.id ? "page" : undefined}
+                disabled={!m.ready}
+                onClick={() => travel(m.id)}
+              >
+                <span className="pl-stops__n">{i + 1}</span>
+                {pick(m.title, lang)}
+                {!m.ready && <em>{t(lang, "pipeline.mapSoon")}</em>}
               </button>
             </li>
           ))}
         </ol>
-        <button type="button" className="pl-stops__arrow" onClick={() => moveStop(1)} disabled={stop === STOPS[STOPS.length - 1]} aria-label={t(lang, "pipeline.trace.next")}>→</button>
         <button type="button" className="pl-stops__full" onClick={fullscreen}>{t(lang, "pipeline.fullscreen")}</button>
       </nav>
 
-      <div className="pl-controls">
-        <Chips label={t(lang, "pipeline.follow")} lang={lang} value={source} onChange={id => { setSource(id); setStep(null) }}
-          items={[{ id: "all", title: t(lang, "pipeline.allSources") }, ...SOURCES]} />
-        <Chips label={t(lang, "pipeline.viewAs")} lang={lang} value={role} onChange={setRole} items={ROLES} />
-        {notes.length > 0 && <p className="pl-controls__note">{notes.map(n => <span key={n.en}>{pick(n, lang)}</span>)}</p>}
-      </div>
+      <nav className="pl-stops" aria-label={t(lang, "pipeline.stages")}>
+        <button type="button" className="pl-stops__arrow" onClick={() => moveStop(-1)} disabled={stop === map.STOPS[0]} aria-label={t(lang, "pipeline.trace.prev")}>←</button>
+        <ol>
+          {map.STOPS.map((id, i) => (
+            <li key={id}>
+              <button type="button" className={id === stop ? "is-active" : undefined} aria-current={id === stop ? "step" : undefined} onClick={() => goStop(id)}>
+                {i > 0 && i < map.STOPS.length - 1 && <span className="pl-stops__n">{i}</span>}
+                {stageTitle(map, id, lang)}
+              </button>
+            </li>
+          ))}
+        </ol>
+        <button type="button" className="pl-stops__arrow" onClick={() => moveStop(1)} disabled={stop === map.STOPS[map.STOPS.length - 1]} aria-label={t(lang, "pipeline.trace.next")}>→</button>
+      </nav>
+
+      {map.SOURCES && (
+        <div className="pl-controls">
+          <Chips label={t(lang, "pipeline.follow")} lang={lang} value={source} onChange={id => { setSource(id); setStep(null) }}
+            items={[{ id: "all", title: t(lang, "pipeline.allSources") }, ...map.SOURCES]} />
+          <Chips label={t(lang, "pipeline.viewAs")} lang={lang} value={role} onChange={setRole} items={map.ROLES} />
+          {notes.length > 0 && <p className="pl-controls__note">{notes.map(n => <span key={n.en}>{pick(n, lang)}</span>)}</p>}
+        </div>
+      )}
 
       <div className="pl-body">
         <div className="pl-map-wrap">
-          <svg className="pl-map" viewBox={box.map(v => Math.round(v * 10) / 10).join(" ")} preserveAspectRatio="xMidYMid meet" role="group" aria-label={t(lang, "pipeline.mapLabel")}>
+          <svg
+            className={`pl-map${fly ? " is-travelling" : ""}`}
+            viewBox={box.map(v => Math.round(v * 10) / 10).join(" ")}
+            preserveAspectRatio="xMidYMid meet"
+            role="group"
+            aria-label={t(lang, `pipeline.mapLabel.${map.id}`)}
+          >
             <defs>
               <marker id="pl-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
                 <path d="M0 0 L10 5 L0 10 z" className="pl-arrow" />
               </marker>
             </defs>
 
-            {STAGES.filter(s => s.id !== "access").map(s => (
+            {map.STAGES.filter(s => !map.alias[s.id]).map(s => (
               <g key={s.id} className={`pl-stage${s.id === zoomStage ? " is-current" : ""}`}>
-                <text className="pl-stage__title" x={s.x} y="22">{pick(s.title, lang)}</text>
-                <text className="pl-stage__sub" x={s.x} y="40">{pick(s.sub, lang)}</text>
+                <text className="pl-stage__title" x={s.x} y={s.y ?? 22}>{pick(s.title, lang)}</text>
+                <text className="pl-stage__sub" x={s.x} y={(s.y ?? 22) + 18}>{pick(s.sub, lang)}</text>
               </g>
             ))}
-            <rect className="pl-zone" x={etl.x - 10} y="66" width={etl.w + 20} height="428" rx="10" />
-            <line className="pl-divider" x1="16" x2={VIEW.w - 16} y1="526" y2="526" />
-            <text className="pl-stage__sub" x="16" y="540">{t(lang, "pipeline.cross")}</text>
+            {map.zone && <rect className="pl-zone" x={map.zone.x} y={map.zone.y} width={map.zone.w} height={map.zone.h} rx="10" />}
+            <line className="pl-divider" x1="16" x2={map.VIEW.w - 16} y1={map.divider} y2={map.divider} />
+            <text className="pl-stage__sub" x="16" y={map.divider + 16}>{t(lang, `pipeline.cross.${map.id}`)}</text>
 
             <g className="pl-edges">
-              {EDGES.map(e => {
+              {map.EDGES.map(e => {
                 const k = key(e)
                 const cls = ["pl-edge", e.kind ? `pl-edge--${e.kind}` : ""]
                 if (lit) cls.push(lit.edges.has(k) ? "is-lit" : "is-dim")
                 if (k === traceEdge) cls.push("is-traced")
-                return <path key={k} d={edgePath(e)} className={cls.join(" ")} markerEnd="url(#pl-arrow)" />
+                return <path key={k} d={map.edgePath(e)} className={cls.join(" ")} markerEnd="url(#pl-arrow)" />
               })}
             </g>
 
-            {NODES.map(n => (
+            {map.NODES.map(n => (
               <Node key={n.id} node={n} lang={lang} state={stateOf(n)} onEnter={setHover} onLeave={() => setHover(null)} onPick={pickNode} />
             ))}
           </svg>
           <ul className="pl-legend">
             <li><span className="pl-legend__line" /> {t(lang, "pipeline.legend.flow")}</li>
-            <li><span className="pl-legend__line pl-legend__line--lake" /> {t(lang, "pipeline.legend.lake")}</li>
-            <li><span className="pl-legend__line pl-legend__line--route" /> {t(lang, "pipeline.legend.route")}</li>
+            <li><span className="pl-legend__line pl-legend__line--lake" /> {t(lang, `pipeline.legend.lake.${map.id}`)}</li>
+            <li><span className="pl-legend__line pl-legend__line--route" /> {t(lang, `pipeline.legend.route.${map.id}`)}</li>
             <li><span className="pl-legend__dot" /> {t(lang, "pipeline.legend.blog")}</li>
-            <li><span className="pl-legend__lock">⊘</span> {t(lang, "pipeline.legend.locked")}</li>
+            <li><span className="pl-legend__door">↗</span> {t(lang, "pipeline.legend.door")}</li>
+            <li><span className="pl-legend__badge pl-legend__badge--aws" /> AWS</li>
+            <li><span className="pl-legend__badge pl-legend__badge--oss" /> {t(lang, "pipeline.kind.oss")}</li>
+            <li><span className="pl-legend__badge pl-legend__badge--vendor" /> {t(lang, "pipeline.kind.vendor")}</li>
+            {map.ROLES && <li><span className="pl-legend__lock">⊘</span> {t(lang, "pipeline.legend.locked")}</li>}
           </ul>
         </div>
 
         <aside className="pl-side">
           <div className="pl-tabs" role="tablist" aria-label={t(lang, "pipeline.panel")}>
-            <button type="button" role="tab" aria-selected={tab === "detail"} className={tab === "detail" ? "is-active" : undefined} onClick={() => setTab("detail")}>
+            <button type="button" role="tab" aria-selected={panelTab === "detail"} className={panelTab === "detail" ? "is-active" : undefined} onClick={() => setTab("detail")}>
               {t(lang, "pipeline.tab.detail")}
             </button>
-            <button type="button" role="tab" aria-selected={tab === "trace"} className={tab === "trace" ? "is-active" : undefined} onClick={() => setTab("trace")}>
-              {t(lang, "pipeline.trace.title")}
-            </button>
+            {hasTrace && (
+              <button type="button" role="tab" aria-selected={panelTab === "trace"} className={panelTab === "trace" ? "is-active" : undefined} onClick={() => setTab("trace")}>
+                {t(lang, "pipeline.trace.title")}
+              </button>
+            )}
           </div>
           <div className="pl-side__body" role="tabpanel">
-            {tab === "trace" ? (
-              <Trace lang={lang} step={step} setStep={i => { setStep(i); setPinned(null) }} />
+            {panelTab === "trace" ? (
+              <Trace map={map} lang={lang} step={step} setStep={i => { setStep(i); setPinned(null) }} />
             ) : focus ? (
-              <Detail node={nodeById(focus)} lang={lang} posts={posts} pinned={!!pinned} onBack={() => pickNode(pinned)} />
+              <Detail map={map} node={map.nodeById(focus)} lang={lang} posts={posts} pinned={!!pinned} onBack={() => pickNode(pinned)} onTravel={travel} />
             ) : (
-              <StagePanel stop={stop} lang={lang} onPick={pickNode} />
+              <StagePanel map={map} stop={stop} lang={lang} onPick={pickNode} onTravel={travel} />
             )}
           </div>
         </aside>
