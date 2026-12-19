@@ -50,6 +50,10 @@ for (const page of pages) {
     assert.ok((attr(desc[0], "content") || "").length >= 30, "meta description is too short")
   })
 
+  test(`${page}: no NUL bytes in the HTML`, () => {
+    assert.ok(!src.includes("\u0000"), "the page has a NUL byte (a server-render chunk artefact)")
+  })
+
   test(`${page}: one h1, and no broken values in the text`, () => {
     assert.equal((src.match(/<h1[\s>]/g) || []).length, 1, "a page needs exactly one <h1>")
     const text = src.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<style[\s\S]*?<\/style>/g, "").replace(/<[^>]+>/g, " ")
@@ -192,5 +196,34 @@ test("the About timeline dates every step, in both languages, ending now", () =>
     assert.ok(steps.length >= 4, `${prefix}/about/ has too few timeline steps`)
     for (const step of steps) assert.match(step, /class="about-path__when">[^<]+</, `${prefix}/about/ has a step without a period`)
     assert.ok(steps.at(-1).includes(`>${now}<`), `${prefix}/about/ timeline does not end at "${now}"`)
+  }
+})
+
+test("projects with a demo link it, in the page's language, and the demo was built", () => {
+  for (const p of entries().filter(e => e.collection === "projects" && e.en.data.demo)) {
+    for (const prefix of ["", "/pt"]) {
+      const target = `${prefix}${p.en.data.demo}`
+      const src = html(`${prefix}/projects/${p.en.data.slug}/index.html`)
+      assert.ok(src.includes(`class="project-demo" href="${target}"`), `${prefix}/projects/${p.en.data.slug}/ does not link its demo ${target}`)
+      assert.ok(existsSync(fileOf(target)), `demo ${target} was not built`)
+    }
+  }
+})
+
+test("the log pipeline map renders the map and the whole cheat sheet, in both languages", async () => {
+  const { NODES, TRACE, pick } = await import("../../src/data/log-pipeline.js")
+  for (const [prefix, lang] of [["", "en"], ["/pt", "pt"]]) {
+    const src = html(`${prefix}/log-pipeline/index.html`)
+    assert.match(src, /<svg class="pl-map"/, `${prefix}/log-pipeline/ has no map`)
+    const boxes = [...src.matchAll(/data-node="([\w-]+)"/g)].map(m => m[1])
+    assert.deepEqual(boxes, NODES.map(n => n.id), `${prefix}/log-pipeline/ map does not draw every box`)
+    const text = decode(src.replace(/<[^>]+>/g, " "))
+    for (const n of NODES) {
+      assert.ok(src.includes(`id="sheet-${n.id}"`), `${prefix}/log-pipeline/ cheat sheet misses ${n.id}`)
+      assert.ok(text.includes(pick(n.title, lang)), `${prefix}/log-pipeline/ does not show "${pick(n.title, lang)}"`)
+      assert.ok(text.includes(pick(n.pitfall, lang)), `${prefix}/log-pipeline/ misses the pitfall of ${n.id}`)
+    }
+    assert.ok(text.includes(pick(TRACE[0].title, lang)), `${prefix}/log-pipeline/ has no event trace`)
+    assert.ok(src.includes(`href="${prefix}/projects/log-pipeline-map/"`), `${prefix}/log-pipeline/ does not link its project`)
   }
 })

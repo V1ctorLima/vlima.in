@@ -33,6 +33,12 @@ const ProjectTemplate = ({ data: { mdx: project, posts, ideas }, children, locat
                 )}
               </dd>
             </div>
+            {fm.demo && (
+              <div>
+                <dt>{t(lang, "projects.demo")}</dt>
+                <dd><Link className="project-demo" to={localePath(lang, fm.demo)}>{t(lang, "projects.demoOpen")}</Link></dd>
+              </div>
+            )}
           </dl>
         </header>
 
@@ -92,6 +98,7 @@ export const pageQuery = graphql`
         kind
         repo
         repoPrivate
+        demo
       }
     }
     posts: allMdx(
