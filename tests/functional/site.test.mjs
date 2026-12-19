@@ -50,6 +50,10 @@ for (const page of pages) {
     assert.ok((attr(desc[0], "content") || "").length >= 30, "meta description is too short")
   })
 
+  test(`${page}: no NUL bytes in the HTML`, () => {
+    assert.ok(!src.includes("\u0000"), "the page has a NUL byte (a server-render chunk artefact)")
+  })
+
   test(`${page}: one h1, and no broken values in the text`, () => {
     assert.equal((src.match(/<h1[\s>]/g) || []).length, 1, "a page needs exactly one <h1>")
     const text = src.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<style[\s\S]*?<\/style>/g, "").replace(/<[^>]+>/g, " ")
@@ -192,5 +196,55 @@ test("the About timeline dates every step, in both languages, ending now", () =>
     assert.ok(steps.length >= 4, `${prefix}/about/ has too few timeline steps`)
     for (const step of steps) assert.match(step, /class="about-path__when">[^<]+</, `${prefix}/about/ has a step without a period`)
     assert.ok(steps.at(-1).includes(`>${now}<`), `${prefix}/about/ timeline does not end at "${now}"`)
+  }
+})
+
+test("projects with a demo link it, in the page's language, and the demo was built", () => {
+  for (const p of entries().filter(e => e.collection === "projects" && e.en.data.demo)) {
+    for (const prefix of ["", "/pt"]) {
+      const target = `${prefix}${p.en.data.demo}`
+      const src = html(`${prefix}/projects/${p.en.data.slug}/index.html`)
+      assert.ok(src.includes(`class="project-demo" href="${target}"`), `${prefix}/projects/${p.en.data.slug}/ does not link its demo ${target}`)
+      assert.ok(existsSync(fileOf(target)), `demo ${target} was not built`)
+    }
+  }
+})
+
+test("the log pipeline map renders the map and the whole cheat sheet of every map, in both languages", async () => {
+  const { NODES, TRACE, pick } = await import("../../src/data/log-pipeline.js")
+  const { AWESOME, MAP_LIST, MATURITY } = await import("../../src/data/process-maps.js")
+  const { DAC_REPOS, TOOLS } = await import("../../src/data/tools.js")
+  const all = MAP_LIST.flatMap(m => m.NODES)
+  for (const [prefix, lang] of [["", "en"], ["/pt", "pt"]]) {
+    const src = html(`${prefix}/log-pipeline/index.html`)
+    assert.match(src, /<svg class="pl-map"/, `${prefix}/log-pipeline/ has no map`)
+    // The page opens on the ingestion map; the detection map is drawn when you zoom into it.
+    const boxes = [...src.matchAll(/data-node="([\w-]+)"/g)].map(m => m[1])
+    assert.deepEqual(boxes, NODES.map(n => n.id), `${prefix}/log-pipeline/ map does not draw every box`)
+    assert.match(src, /data-node="next-detection" data-opens="detection"/, `${prefix}/log-pipeline/ has no way into the detection map`)
+    assert.match(src, /class="pl-mapbar"/, `${prefix}/log-pipeline/ has no map bar`)
+    const text = decode(src.replace(/<[^>]+>/g, " "))
+    const card = id => {
+      const start = src.indexOf(`id="sheet-${id}"`)
+      const end = src.indexOf('class="pl-sheet__card"', start + 1)
+      return start < 0 ? "" : src.slice(start, end < 0 ? undefined : end)
+    }
+    for (const n of all) {
+      assert.ok(src.includes(`id="sheet-${n.id}"`), `${prefix}/log-pipeline/ cheat sheet misses ${n.id}`)
+      assert.ok(text.includes(pick(n.title, lang)), `${prefix}/log-pipeline/ does not show "${pick(n.title, lang)}"`)
+      assert.ok(text.includes(pick(n.pitfall, lang)), `${prefix}/log-pipeline/ misses the pitfall of ${n.id}`)
+      if (n.why) assert.ok(text.includes(pick(n.why, lang)), `${prefix}/log-pipeline/ does not say why for ${n.id}`)
+      // Each card names its tools with their links, and links the posts it names in the page's language.
+      for (const id of n.tools) assert.ok(card(n.id).includes(`href="${TOOLS[id].url.replace(/&/g, "&amp;")}"`), `${prefix}/log-pipeline/ ${n.id} does not link the tool ${id}`)
+      for (const slug of n.posts) assert.ok(card(n.id).includes(`href="${prefix}/blog/${slug}/"`), `${prefix}/log-pipeline/ ${n.id} does not link ${slug}`)
+    }
+    assert.ok(text.includes(STRINGS[lang]["pipeline.trace.title"]), `${prefix}/log-pipeline/ has no event trace`)
+    assert.ok(TRACE.length > 0)
+    for (const r of DAC_REPOS) assert.ok(src.includes(`href="${r.url}"`), `${prefix}/log-pipeline/ does not link the repository ${r.repo}`)
+    for (const m of [...MATURITY, ...AWESOME]) assert.ok(src.includes(`href="${m.url}"`), `${prefix}/log-pipeline/ does not link ${m.url}`)
+    for (const id of ["pl-target-title", "pl-dac-title", "pl-refs-title", "pl-awesome-title"]) {
+      assert.ok(src.includes(`id="${id}"`), `${prefix}/log-pipeline/ has no section ${id}`)
+    }
+    assert.ok(src.includes(`href="${prefix}/projects/log-pipeline-map/"`), `${prefix}/log-pipeline/ does not link its project`)
   }
 })

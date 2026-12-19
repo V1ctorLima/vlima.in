@@ -161,6 +161,14 @@ for (const file of files) {
     if (!data.coverAlt || data.coverAlt.length < 20) {
       error(file, "coverAlt must describe the cover figure for people who cannot see it")
     }
+    // demo: a page of this site where the project runs, e.g. "/log-pipeline/" (src/pages/log-pipeline.js).
+    if (data.demo !== undefined) {
+      const page = /^\/([\w-]+)\/$/.exec(data.demo || "")
+      if (!page) error(file, `demo "${data.demo}" must be a site path like /some-page/ (the /pt/ version is added for the translation)`)
+      else if (!existsSync(join(dirname(PROJECTS), "..", "src", "pages", `${page[1]}.js`))) {
+        error(file, `demo "${data.demo}" has no page: add src/pages/${page[1]}.js`)
+      }
+    }
     if (data.status === "released" && !data.repo) {
       error(file, "a released project needs a public repo address")
     }

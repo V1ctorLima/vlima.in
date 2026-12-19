@@ -1,0 +1,42 @@
+---
+title: "Mapas de operações de segurança"
+date: "2026-12-19"
+updated: "2026-12-19"
+slug: "log-pipeline-map"
+description: "Cheat sheets interativos de operações de segurança, navegáveis com zoom: uma pipeline de ingestão de logs na AWS, depois engenharia de detecção e threat hunting, com as ferramentas de cada parte."
+cover: "./cover.pt.svg"
+coverAlt: "Pipeline de logs em resumo: fontes enviadas ou lidas para stream e fila, ETL para OCSF, índices e data lake atrás de RBAC, e então a busca"
+status: released
+kind: security
+repo: "https://github.com/V1ctorLima/vlima.in"
+demo: "/log-pipeline/"
+posts: []
+ideas: []
+order: 2
+tags: [logging, data-pipeline, aws, siem, detection-engineering, threat-hunting]
+---
+
+## O que é
+
+Uma referência de como os logs de segurança deveriam viajar, desenhada como [um mapa interativo](/pt/log-pipeline/). Cada caixa é uma parte da pipeline: onde os eventos nascem, como são coletados (enviados por agentes e webhooks, ou lidos do S3 e de APIs de fornecedores), o stream e a fila que fazem o buffer, o ETL que parseia, normaliza em OCSF, limpa, filtra e enriquece, os índices e o data lake onde eles chegam, e o controle de acesso na frente de toda leitura.
+
+O mapa ocupa a tela inteira. Percorra etapa por etapa e ele dá zoom em cada uma; passe o mouse ou clique numa caixa para ver o que ela faz, as boas práticas, o erro clássico e o que eu já escrevi sobre ela neste blog. Siga uma fonte para acender o caminho dos logs dela, escolha um papel para ver quais índices ele lê, ou siga um login no console do CloudTrail até a entrega para a detecção.
+
+Por enquanto são dois mapas, e você navega entre eles com zoom. A caixa Engenharia de detecção, no fim do mapa de ingestão, abre o segundo: pattern matching, correlação, anomalias e match de threat intel, risco por usuário e host, ajuste, um formato único de saída para a triagem e uma faixa de threat hunting cujos achados viram regras. Triagem e resposta vêm em seguida, cada uma com o próprio mapa.
+
+Cada caixa mostra as ferramentas que costumam fazer aquele papel, com um selo e um link: serviços da AWS, projetos open source e produtos comerciais lado a lado. São exemplos, não recomendações.
+
+## O que cobre
+
+- **Coleta.** Push com agentes e HTTP, pull do S3 com notificações de evento e de APIs com checkpoints.
+- **Mensageria.** Um stream entre a coleta e o processamento, uma fila com dead-letter queue, e replay.
+- **ETL.** Parsing, normalização num schema único, limpeza e mascaramento, filtros que roteiam em vez de apagar, e enriquecimento com o contexto interno.
+- **Armazenamento e acesso.** Um índice por domínio com leitores próprios, um data lake bruto e um curado, e RBAC até o nível de documento e de campo.
+- **Busca federada.** Consultar o lake onde ele está, com o mesmo schema dos índices.
+- **Watchers.** Contratos de log conferidos contra o tráfego real, alertas de fonte silenciosa e saúde da pipeline.
+- **Detecção.** Regras de pattern match, correlação, anomalia e threat intel; risk-based alerting; supressão; findings em OCSF; threat hunting; detection as code, testes com emulação, cobertura ATT&CK e métricas.
+- **O alvo.** Como é uma operação madura ao longo dos mapas, os modelos de maturidade para se medir, repositórios de detection as code para aprender e as listas awesome de onde a página tirou ideias.
+
+## Status
+
+Publicado como primeira versão, e feito para crescer. Cada caixa está ligada a tags do blog: quando sair um post sobre enrichment ou normalização, ele aparece na caixa sozinho. Cresce com caixas novas, fontes novas e práticas melhores conforme aparecerem. É um desenho de referência, não o ambiente de uma empresa; os serviços da AWS são um jeito comum de montar cada parte.

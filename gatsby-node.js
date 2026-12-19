@@ -160,7 +160,7 @@ exports.createPages = async ({ graphql, actions, reporter }) => {
   }
 
   // Portuguese versions of the section pages. The English ones come from src/pages.
-  for (const [p, file] of [["/", "index"], ["/blog/", "blog"], ["/about/", "about"], ["/ideas/", "ideas"], ["/projects/", "projects"], ["/tags/", "tags"], ["/privacy/", "privacy"]]) {
+  for (const [p, file] of [["/", "index"], ["/blog/", "blog"], ["/about/", "about"], ["/ideas/", "ideas"], ["/projects/", "projects"], ["/tags/", "tags"], ["/privacy/", "privacy"], ["/log-pipeline/", "log-pipeline"]]) {
     createPage({
       path: localePath("pt", p),
       component: require.resolve(`./src/pages/${file}.js`),
@@ -212,6 +212,7 @@ exports.createSchemaCustomization = ({ actions }) => {
       kind: String
       repo: String
       repoPrivate: Boolean
+      demo: String
       posts: [String]
       ideas: [String]
       updated: Date @dateformat
@@ -367,4 +368,18 @@ exports.onPostBuild = ({ reporter }) => {
   const sha = (process.env.GIT_SHA || process.env.GITHUB_SHA || "unknown").trim()
   fs.writeFileSync(path.join(__dirname, "public", "version.txt"), `${sha}\n`)
   reporter.info(`version.txt: ${sha}`)
+
+  // React's streaming server render can insert a NUL byte next to a multi-byte
+  // character that falls on a chunk boundary (seen on Portuguese pages). It is
+  // never part of the content, so strip it from every built page.
+  const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]))
+  let fixed = 0
+  for (const file of walk(path.join(__dirname, "public")).filter(f => f.endsWith(".html"))) {
+    const html = fs.readFileSync(file, "utf8")
+    if (html.includes("\u0000")) {
+      fs.writeFileSync(file, html.replaceAll("\u0000", ""))
+      fixed++
+    }
+  }
+  if (fixed) reporter.info(`removed stray NUL bytes from ${fixed} page(s)`)
 }

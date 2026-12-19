@@ -11,7 +11,7 @@ const all = entries()
 const SHARED = {
   blog: ["slug", "date", "tags", "illustration", "featuredImage"],
   ideas: ["slug", "date", "updated", "status", "area", "order", "tags"],
-  projects: ["slug", "date", "updated", "status", "kind", "repo", "repoPrivate", "posts", "ideas", "order", "tags"],
+  projects: ["slug", "date", "updated", "status", "kind", "repo", "repoPrivate", "demo", "posts", "ideas", "order", "tags"],
 }
 const TRANSLATED = { blog: ["title", "description"], ideas: ["title", "description"], projects: ["title", "description", "coverAlt"] }
 
@@ -51,7 +51,7 @@ for (const e of all) {
 
   test(`${name}: links stay in their own language`, () => {
     const internal = b => [...b.replace(/```[\s\S]*?```/g, "").matchAll(/\]\((\/[^)\s]*)\)|href="(\/[^"]*)"/g)].map(m => m[1] || m[2])
-    const sections = /^\/(blog|ideas|projects|tags|about|privacy)(\/|$)|^\/$/
+    const sections = /^\/(blog|ideas|projects|tags|about|privacy|log-pipeline)(\/|$)|^\/$/
     for (const href of internal(e.pt.body)) {
       assert.ok(!sections.test(href), `index.pt.md links to the English page ${href}; use /pt${href}`)
     }
