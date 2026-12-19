@@ -754,6 +754,39 @@ const LINKS = {
 }
 withLinks(NODES, LINKS)
 
+// "Why this choice": the decision behind a box, and when you would pick something else.
+const WHY = {
+  "col-s3": L("Pull, because the source already writes durable files to S3. Pushing the same data again would pay twice and add a second place to lose it. S3 events plus a queue turn \"a file landed\" into work items, so readers scale with the backlog and nothing is polled.",
+    "Pull, porque a fonte já grava arquivos duráveis no S3. Enviar os mesmos dados de novo seria pagar duas vezes e criar mais um lugar para perder. Eventos do S3 mais uma fila transformam \"chegou um arquivo\" em itens de trabalho, e os leitores escalam com o backlog sem ficar fazendo polling."),
+  "col-agent": L("Push with an agent when the data lives on a host and nobody else stores it. The agent buffers on disk, so a network blip or a slow pipeline costs a delay, not lost events. Prefer one agent per host for every log, not one per tool.",
+    "Push com agente quando o dado vive no host e ninguém mais o guarda. O agente faz buffer em disco, então uma oscilação de rede ou uma pipeline lenta custa atraso, não eventos perdidos. Prefira um agente por host para todos os logs, não um por ferramenta."),
+  "col-http": L("Webhooks when the vendor can push: near real time and no polling quota. The endpoint only authenticates and writes to the stream, so a burst never waits on parsing.",
+    "Webhooks quando o fornecedor consegue enviar: quase tempo real e sem gastar cota de polling. O endpoint só autentica e grava no stream, então um pico nunca espera pelo parsing."),
+  "col-api": L("API polling only when there is no push: it is late by its interval and limited by quotas. A checkpoint (the last cursor or timestamp read) is what makes it safe to restart without gaps or duplicates.",
+    "Polling de API só quando não existe push: chega atrasado pelo intervalo e é limitado por cotas. O checkpoint (o último cursor ou horário lido) é o que permite reiniciar sem buracos nem duplicados."),
+  "msg-queue": L("A queue carries work, not the logs. Each SQS message says \"this S3 file is ready\"; one worker takes it, deletes it when done, and after a few failed tries it lands in the dead-letter queue to be looked at. Use a queue when the data already sits durably somewhere (here, S3) and you only need to share the work and retry it. It does not keep a message after it is processed, does not promise order and allows one reader per message, which is exactly what work items need.",
+    "Uma fila carrega trabalho, não os logs. Cada mensagem no SQS diz \"este arquivo do S3 está pronto\"; um worker pega, apaga quando termina, e depois de algumas falhas ela vai para a dead-letter queue para alguém olhar. Use fila quando o dado já está guardado de forma durável em outro lugar (aqui, no S3) e você só precisa dividir o trabalho e tentar de novo. Ela não guarda a mensagem depois de processada, não garante ordem e entrega cada mensagem a um leitor só, que é exatamente o que item de trabalho precisa."),
+  "msg-stream": L("A stream carries the events themselves, when nothing else stores them (agent and webhook pushes). Unlike a queue it keeps every event for its retention (days), keeps order per key (host, user), and lets several readers go at their own pace: the ETL, the raw copy to the lake, real-time rules. After a bad ETL deploy you rewind and reprocess. SQS would hand each event to one consumer and forget it: no replay, no second reader.",
+    "Um stream carrega os próprios eventos, quando nada mais os guarda (push de agentes e webhooks). Diferente da fila, ele mantém cada evento pela retenção (dias), mantém a ordem por chave (host, usuário) e deixa vários leitores irem no próprio ritmo: o ETL, a cópia bruta para o lake, regras em tempo real. Depois de um deploy ruim do ETL, você volta no tempo e reprocessa. O SQS entregaria cada evento a um consumidor e esqueceria: sem replay, sem segundo leitor."),
+  "etl-normalize": L("One schema so a rule, a dashboard or a hunt is written once and covers every source of that kind of event. OCSF because it is open and vendor-neutral, and AWS Security Lake and many tools speak it; ECS is the pick if your stack is Elastic.",
+    "Um schema único para uma regra, um dashboard ou um hunt ser escrito uma vez e cobrir toda fonte daquele tipo de evento. OCSF por ser aberto e neutro, e porque o Security Lake da AWS e muitas ferramentas falam ele; ECS é a escolha se a sua stack é Elastic."),
+  "etl-filter": L("Route instead of delete: the hot index is expensive per GB and the lake is cheap, so low-value events go to the lake only. Nothing is lost, it is just slower to search.",
+    "Rotear em vez de apagar: o índice quente é caro por GB e o lake é barato, então eventos de pouco valor vão só para o lake. Nada se perde, só fica mais lento de buscar."),
+  "etl-enrich": L("At ingest, not at query time, because context changes: the owner, the role and the IP reputation of that moment are what an investigation months later needs. Lookups come from caches so enrichment never waits on a slow API.",
+    "Na ingestão, não na consulta, porque o contexto muda: o dono, o papel e a reputação do IP daquele momento são o que uma investigação meses depois precisa. Os lookups vêm de cache para o enriquecimento nunca esperar uma API lenta."),
+  "idx-identity": L("One index per domain, not one big index: each gets its own readers, retention and field mappings, and a noisy source cannot slow everyone's searches.",
+    "Um índice por domínio, não um índice gigante: cada um tem seus leitores, retenção e mapeamento de campos, e uma fonte barulhenta não deixa a busca de todo mundo lenta."),
+  "lake-raw": L("Keep the raw copy because parsers have bugs and schemas change: with the original bytes, immutable, you can rebuild every index and prove what was received.",
+    "Guarde a cópia bruta porque parsers têm bugs e schemas mudam: com os bytes originais, imutáveis, dá para reconstruir todo índice e provar o que foi recebido."),
+  "lake-curated": L("Indexes are fast but expensive, so they keep weeks; the lake keeps years at a fraction of the cost in an open table format, and federated queries reach it when an investigation goes further back.",
+    "Índices são rápidos mas caros, por isso guardam semanas; o lake guarda anos por uma fração do custo, num formato de tabela aberto, e consultas federadas chegam nele quando a investigação volta mais no tempo."),
+  "rbac": L("Logs hold credentials, personal data and evidence. Access is decided per index and per field, at read time, so the same data can serve the SOC, app teams and auditors without copies.",
+    "Logs guardam credenciais, dados pessoais e evidências. O acesso é decidido por índice e por campo, na hora da leitura, para os mesmos dados servirem SOC, times de app e auditoria sem cópias."),
+  "use-search": L("Hot indexes answer in seconds for the last weeks; federated search reaches the lake for the rest. Same schema on both sides, so a query moves between them unchanged.",
+    "Os índices quentes respondem em segundos para as últimas semanas; a busca federada alcança o lake para o resto. Mesmo schema dos dois lados, então a consulta muda de um para o outro sem alteração."),
+}
+for (const n of NODES) if (WHY[n.id]) n.why = WHY[n.id]
+
 // The whole checklist, short: the page's cheat sheet header.
 export const GOLDEN_RULES = L(
   ["Land raw first, immutable: everything after it can be replayed.",

@@ -1,8 +1,10 @@
 // The tools the maps name, with a link to each one's own page. `kind` says what it is:
-// an AWS service, an open-source project, or a commercial product. A tool with an `icon`
-// shows its brand glyph (src/data/tool-icons.js); the others show `mark`, a short
+// an AWS service, an open-source project, or a commercial product. An AWS service shows its
+// official architecture icon (src/data/aws-icons.js, same key as here); another tool with an
+// `icon` shows its brand glyph (src/data/tool-icons.js); the rest show `mark`, a short
 // monogram on a badge coloured by kind. These are examples of what usually plays a part,
 // not recommendations, and the map stays vendor-neutral in what it teaches.
+import { AWS_ICONS } from "./aws-icons.js"
 import { ICONS } from "./tool-icons.js"
 
 const aws = (name, mark, url) => ({ name, kind: "aws", mark, url })
@@ -93,10 +95,13 @@ export const TOOLS = {
   peak: vendor("PEAK threat hunting framework", "PEAK", "https://www.splunk.com/en_us/blog/security/peak-threat-hunting-framework.html", "splunk"),
 }
 
+// A brand glyph ({ hex, path }) for a tool that has one, else null.
 export const toolIcon = id => {
   const tool = TOOLS[id]
   return tool && tool.icon ? ICONS[tool.icon] : null
 }
+// The official AWS icon ({ viewBox, tile, body }) for an AWS service, else null.
+export const awsIcon = id => (TOOLS[id] && TOOLS[id].kind === "aws" ? AWS_ICONS[id] || null : null)
 
 // Detection-as-code repositories worth reading: rules kept in Git, reviewed, tested and
 // shipped by CI. `kind` is what the repository holds.

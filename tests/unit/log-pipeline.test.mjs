@@ -9,7 +9,8 @@ import {
 } from "../../src/data/log-pipeline.js"
 import { BADGE, TALL, badgeRow, textRows } from "../../src/data/maps.js"
 import { ALL_REFS, AWESOME, MAP_LIST, MATURITY, TARGET, findNode, hashFor, mapById, parseHash } from "../../src/data/process-maps.js"
-import { DAC_REPOS, TOOLS, toolIcon } from "../../src/data/tools.js"
+import { DAC_REPOS, TOOLS, awsIcon, toolIcon } from "../../src/data/tools.js"
+import { AWS_ICONS } from "../../src/data/aws-icons.js"
 import { ICONS } from "../../src/data/tool-icons.js"
 import { entries } from "../lib/content.mjs"
 
@@ -43,6 +44,10 @@ test("every text on a node is in English and Portuguese, and translated", () => 
     }
     assert.notEqual(n.summary.en, n.summary.pt, `${n.id}: summary is not translated`)
     assert.notEqual(n.pitfall.en, n.pitfall.pt, `${n.id}: pitfall is not translated`)
+    if (n.why) {
+      bilingual(n.why, `${n.id}.why`)
+      assert.notEqual(n.why.en, n.why.pt, `${n.id}: why is not translated`)
+    }
   }
   bilingual(GOLDEN_RULES, "GOLDEN_RULES")
   for (const s of SOURCES) { bilingual(s.title, `source ${s.id}`); bilingual(s.note, `source ${s.id}.note`) }
@@ -93,7 +98,18 @@ test("every tool a box names is known, linked over https and has a badge", () =>
     assert.ok(tool.name && tool.mark && tool.mark.length <= 4, `${id}: needs a name and a mark of 1 to 4 characters`)
     if (tool.icon) assert.ok(ICONS[tool.icon], `${id}: unknown icon ${tool.icon}`)
     if (tool.icon) assert.equal(toolIcon(id), ICONS[tool.icon])
-    if (tool.kind === "aws") assert.ok(!tool.icon, `${id}: AWS services use their monogram`)
+    if (tool.kind === "aws") {
+      // AWS services show the official architecture icon.
+      assert.ok(!tool.icon, `${id}: AWS services use the AWS icon, not a brand glyph`)
+      assert.ok(AWS_ICONS[id], `${id}: no official AWS icon`)
+      assert.equal(awsIcon(id), AWS_ICONS[id])
+    } else assert.equal(awsIcon(id), null)
+  }
+  for (const [id, icon] of Object.entries(AWS_ICONS)) {
+    assert.equal(TOOLS[id]?.kind, "aws", `${id}: AWS icon for a tool that is not an AWS service`)
+    assert.match(icon.viewBox, /^0 0 \d+ \d+$/)
+    // Static markup only: nothing that could run, link out or clash with another badge's ids.
+    assert.doesNotMatch(icon.body, /<script|on\w+=|href|id=|url\(/i, `${id}: unsafe markup in the icon`)
   }
   for (const icon of Object.values(ICONS)) {
     assert.match(icon.hex, /^#[0-9A-F]{6}$/i)
@@ -193,6 +209,13 @@ test("roles only read storage boxes, and the trace walks real edges", () => {
   // Each step follows from the previous one, directly or through the source's path.
   const cloud = pathOf("cloud").nodes
   for (const s of TRACE) assert.ok(cloud.has(s.node), `trace step ${s.node} is not on the CloudTrail path`)
+})
+
+test("the boxes where a choice is not obvious say why", () => {
+  // A queue next to a stream, push next to pull, risk next to pattern match: each explains itself.
+  for (const id of ["msg-queue", "msg-stream", "col-s3", "col-agent", "col-api", "etl-filter", "lake-raw", "det-risk", "det-pattern", "det-dac"]) {
+    assert.ok(findNode(id).node.why, `${id} does not say why`)
+  }
 })
 
 test("pick returns the language's text and passes plain values through", () => {

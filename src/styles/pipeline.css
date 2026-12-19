@@ -244,7 +244,6 @@
 .pl-node__badge { pointer-events: none; }
 .pl-node.is-locked .pl-node__badge, .pl-node.is-dim .pl-node__badge { opacity: 0.6; }
 .pl-legend__badge { display: inline-block; width: 11px; height: 11px; border-radius: 3px; }
-.pl-legend__badge--aws { background: #ff9900; }
 .pl-legend__badge--oss { background: #2f7d5b; }
 .pl-legend__badge--vendor { background: #5b6474; }
 
@@ -263,6 +262,12 @@
 }
 .pl-detail__open:hover { background: var(--accent-ink); }
 .pl-maps li button { flex: 1; text-align: left; font: inherit; background: none; border: 0; padding: 0; color: var(--accent-ink); cursor: pointer; text-decoration: underline; }
+
+/* "Why this choice" */
+.pl-why { margin: 10px 0 4px; padding: 10px 12px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: var(--radius-sm); }
+.pl-why h3 { margin: 0 0 4px !important; color: var(--accent-ink) !important; font-size: 0.75rem; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; }
+.pl-why p { margin: 0; font-size: 0.9rem; }
+.pl-sheet__card .pl-why { margin: 8px 0; }
 
 /* Tools in the panel and the cheat sheet */
 .pl-tools ul { list-style: none; padding: 0 !important; margin: 0; display: grid; gap: 5px; }

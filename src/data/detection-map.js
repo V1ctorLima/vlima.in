@@ -341,6 +341,23 @@ const LINKS = {
 }
 withLinks(NODES, LINKS)
 
+// "Why this choice": the decision behind a box, and when you would pick something else.
+const WHY = {
+  "det-pattern": L("Pattern matching is precise and explainable, which is why it is the first tool. But it only finds what someone already described, so on its own it misses new tradecraft: that is what the other methods and hunting are for.",
+    "Pattern matching é preciso e fácil de explicar, por isso é a primeira ferramenta. Mas só acha o que alguém já descreveu, então sozinho perde técnicas novas: para isso servem os outros métodos e o hunting."),
+  "det-anomaly": L("Anomalies find the unknown, but most of them are harmless (a trip, a new project). Feeding them into the risk score instead of alerting lets them count only when other signals agree.",
+    "Anomalias acham o desconhecido, mas a maioria é inofensiva (uma viagem, um projeto novo). Mandar para o risco em vez de alertar deixa elas contarem só quando outros sinais concordam."),
+  "det-risk": L("Pattern match or risk score? Use both. A precise rule (credential dumping on a server) should alert on its own. Weak signals (a rare process, a new country, an odd API call) each alert too often to be useful, but three of them on the same user in an hour is a story. Risk scoring adds them up per entity, so fewer, better alerts reach people and noisy rules still contribute.",
+    "Pattern match ou risk score? Os dois. Uma regra precisa (dump de credenciais num servidor) deve alertar sozinha. Sinais fracos (um processo raro, um país novo, uma chamada de API estranha) alertam demais sozinhos, mas três deles no mesmo usuário em uma hora contam uma história. O risk score soma por entidade, então chegam menos alertas e melhores às pessoas, e regras ruidosas continuam contribuindo."),
+  "det-finding": L("One output format means triage, automation and metrics read every rule the same way, whatever engine or vendor produced it.",
+    "Um formato único de saída faz a triagem, a automação e as métricas lerem toda regra do mesmo jeito, seja qual for o motor ou o fornecedor que a gerou."),
+  "det-hunt-query": L("Hunting reads the lake, not only the hot indexes, because the question is often \"has this ever happened?\" and the answer is months back.",
+    "O hunting lê o lake, não só os índices quentes, porque a pergunta muitas vezes é \"isso já aconteceu alguma vez?\" e a resposta está meses atrás."),
+  "det-dac": L("Rules are code that decides who gets woken up at night. Git gives review, history and rollback; CI runs the tests on every change, so a broken rule is caught before it goes silent in production.",
+    "Regras são código que decide quem é acordado de madrugada. O Git dá revisão, histórico e rollback; o CI roda os testes a cada mudança, e uma regra quebrada é pega antes de ficar muda em produção."),
+}
+for (const n of NODES) if (WHY[n.id]) n.why = WHY[n.id]
+
 export const DETECTION = makeMap({
   id: "detection", VIEW, STAGES, NODES, EDGES, STAGE_INTROS, REFS,
   zoomHeight: 595, cross: { y: 588, h: 128 },

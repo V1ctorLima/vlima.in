@@ -3,7 +3,7 @@ import { Link } from "gatsby"
 import { pathOf } from "../data/log-pipeline"
 import { BADGE, badgeRow, blogLinks, pick, textRows } from "../data/maps"
 import { ALL_REFS, DEFAULT_MAP as DEFAULT, MAPS, hashFor, mapById, parseHash } from "../data/process-maps"
-import { TOOLS, toolIcon } from "../data/tools"
+import { TOOLS, awsIcon, toolIcon } from "../data/tools"
 import { localePath, t } from "../i18n"
 import "../styles/pipeline.css"
 
@@ -49,8 +49,25 @@ function useViewBox(target) {
 // Drawn inside the map's SVG, or as a small inline SVG in the panel.
 const BadgeArt = ({ id }) => {
   const tool = TOOLS[id]
-  const icon = toolIcon(id)
   const s = BADGE.size
+  const aws = awsIcon(id)
+  if (aws) {
+    // The official icon is a coloured square of its own; a resource icon sits on a white tile.
+    const pad = aws.tile ? 0 : 1.5
+    return (
+      <>
+        {!aws.tile && <rect className="pl-badge pl-badge--logo" width={s} height={s} rx="3" />}
+        <svg
+          x={pad} y={pad} width={s - pad * 2} height={s - pad * 2} viewBox={aws.viewBox} aria-hidden="true"
+          className={aws.tile ? "pl-badge__aws" : undefined}
+          // Static markup from src/data/aws-icons.js, never user input.
+          // eslint-disable-next-line react/no-danger
+          dangerouslySetInnerHTML={{ __html: aws.body }}
+        />
+      </>
+    )
+  }
+  const icon = toolIcon(id)
   const size = tool.mark.length <= 2 ? 7.2 : tool.mark.length === 3 ? 5.6 : 4.6
   return (
     <>
@@ -132,6 +149,14 @@ const Node = ({ node, lang, state, onEnter, onLeave, onPick }) => {
   )
 }
 
+// "Why this choice": the decision behind a box.
+export const Why = ({ node, lang }) => (
+  <div className="pl-why">
+    <h3>{t(lang, "pipeline.why")}</h3>
+    <p>{pick(node.why, lang)}</p>
+  </div>
+)
+
 // The tools of a box, each with its own link and what kind of tool it is.
 export const ToolList = ({ node, lang }) =>
   node.tools.length > 0 ? (
@@ -193,6 +218,7 @@ const Detail = ({ map, node, lang, posts, pinned, onBack, onTravel }) => (
         {t(lang, "pipeline.openMap", mapTitle(node.opens, lang))}
       </button>
     )}
+    {node.why && <Why node={node} lang={lang} />}
     <h3>{t(lang, "pipeline.practices")}</h3>
     <ul>
       {pick(node.practices, lang).map(p => <li key={p}>{p}</li>)}
@@ -526,7 +552,6 @@ const LogPipelineMap = ({ lang = "en", posts = [] }) => {
             <li><span className="pl-legend__line pl-legend__line--route" /> {t(lang, `pipeline.legend.route.${map.id}`)}</li>
             <li><span className="pl-legend__dot" /> {t(lang, "pipeline.legend.blog")}</li>
             <li><span className="pl-legend__door">↗</span> {t(lang, "pipeline.legend.door")}</li>
-            <li><span className="pl-legend__badge pl-legend__badge--aws" /> AWS</li>
             <li><span className="pl-legend__badge pl-legend__badge--oss" /> {t(lang, "pipeline.kind.oss")}</li>
             <li><span className="pl-legend__badge pl-legend__badge--vendor" /> {t(lang, "pipeline.kind.vendor")}</li>
             {map.ROLES && <li><span className="pl-legend__lock">⊘</span> {t(lang, "pipeline.legend.locked")}</li>}

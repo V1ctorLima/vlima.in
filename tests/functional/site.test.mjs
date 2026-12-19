@@ -233,6 +233,7 @@ test("the log pipeline map renders the map and the whole cheat sheet of every ma
       assert.ok(src.includes(`id="sheet-${n.id}"`), `${prefix}/log-pipeline/ cheat sheet misses ${n.id}`)
       assert.ok(text.includes(pick(n.title, lang)), `${prefix}/log-pipeline/ does not show "${pick(n.title, lang)}"`)
       assert.ok(text.includes(pick(n.pitfall, lang)), `${prefix}/log-pipeline/ misses the pitfall of ${n.id}`)
+      if (n.why) assert.ok(text.includes(pick(n.why, lang)), `${prefix}/log-pipeline/ does not say why for ${n.id}`)
       // Each card names its tools with their links, and links the posts it names in the page's language.
       for (const id of n.tools) assert.ok(card(n.id).includes(`href="${TOOLS[id].url.replace(/&/g, "&amp;")}"`), `${prefix}/log-pipeline/ ${n.id} does not link the tool ${id}`)
       for (const slug of n.posts) assert.ok(card(n.id).includes(`href="${prefix}/blog/${slug}/"`), `${prefix}/log-pipeline/ ${n.id} does not link ${slug}`)

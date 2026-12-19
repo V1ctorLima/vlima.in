@@ -3,7 +3,7 @@ import { Link, graphql } from "gatsby"
 
 import Layout from "../components/Layout"
 import Seo from "../components/Seo"
-import LogPipelineMap, { BlogLinks, ToolList } from "../components/LogPipelineMap"
+import LogPipelineMap, { BlogLinks, ToolList, Why } from "../components/LogPipelineMap"
 import { GOLDEN_RULES } from "../data/log-pipeline"
 import { pick } from "../data/maps"
 import { ALL_REFS, AWESOME, MAPS, MATURITY, MAP_LIST, TARGET } from "../data/process-maps"
@@ -61,6 +61,7 @@ const LogPipelinePage = ({ data, location, pageContext }) => {
                         <h5>{pick(n.title, lang)}</h5>
                         <p className="pl-sheet__tech">{pick(n.tech, lang)}</p>
                         <p>{pick(n.summary, lang)}</p>
+                        {n.why && <Why node={n} lang={lang} />}
                         <ul>
                           {pick(n.practices, lang).map(p => <li key={p}>{p}</li>)}
                         </ul>
