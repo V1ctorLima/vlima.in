@@ -574,6 +574,7 @@ a.lang-switch__item:hover { color: var(--accent-ink); }
 .prose .about-path li { position: relative; padding: 0 0 18px 22px; margin: 0; }
 .prose .about-path li::before { content: ""; position: absolute; left: -7px; top: 7px; width: 12px; height: 12px; border-radius: 50%; background: var(--bg); border: 2px solid var(--line-strong); }
 .prose .about-path li.is-now::before { background: var(--marker); border-color: var(--text); }
+.about-path__when { display: block; font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.04em; color: var(--muted); }
 .about-path__title { display: block; font-weight: 600; color: var(--text); }
 .about-path__body { display: block; font-size: 0.95rem; }
 .prose .about-links { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }

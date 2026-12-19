@@ -27,11 +27,12 @@ const COPY = {
     ],
     pathTitle: "How I got here",
     path: [
-      ["Network security", "Where I started: packets, firewalls, and learning what normal traffic looks like."],
-      ["Cloud security", "The same questions in AWS, GCP and Azure, with APIs and identities instead of cables."],
-      ["Incident response", "Being on the receiving end of alerts, and learning what a good one gives you."],
-      ["Detection engineering", "Writing the alerts: rules as code, tests, and measuring what they catch."],
-      ["The agentic SOC", "Now: agents that investigate, people who decide, and the system around both."],
+      ["2010–2014", "Network and perimeter security", "Where I started: running firewalls, WAFs, proxies, load balancers and endpoint protection for large enterprise networks, with vulnerability management, pentest programmes and security baselines alongside. A degree in information security at the same time."],
+      ["2014–2019", "Offensive security and incident response", "Infrastructure and web application pentests, security architecture reviews and incident response engagements for enterprise clients. Malware analysis and reverse engineering inside investigations, and my first SIEM work: Splunk apps and integrations for detection and monitoring. A postgraduate degree in cyber security on the side."],
+      ["2019", "Application and cloud security", "Architecture reviews across cloud and on-prem, web and mobile pentests, DevSecOps practices brought into engineering teams, and monitoring extended across applications, infrastructure and AWS accounts."],
+      ["2019–2023", "Detection engineering at scale", "Investigating complex events and turning what I found into data-driven detections, designing use cases from threat modelling and attack simulations, and enriching alerts with DFIR and fraud context. Co-built an event ingestion platform for large-scale analytics, and got detection and response ready for regulatory and audit requirements."],
+      ["2023–", "Detection as code and security data", "Leading a detection programme and taking incident response on call. A detection-as-code deployment service, a logging pipeline that standardises collection, enrichment and ingestion into the SIEM, a metrics platform for security KPIs, and Python and ML (Jupyter, pandas) in threat hunting: alert similarity, signal correlation and noise reduction."],
+      ["Now", "The agentic SOC", "Building on all of that: agents that investigate, people who decide, and the system around both."],
     ],
     workTitle: "What I work on",
     work: [
@@ -80,11 +81,12 @@ const COPY = {
     ],
     pathTitle: "Como cheguei aqui",
     path: [
-      ["Segurança de redes", "Onde comecei: pacotes, firewalls, e aprender como é o tráfego normal."],
-      ["Segurança em nuvem", "As mesmas perguntas em AWS, GCP e Azure, com APIs e identidades no lugar de cabos."],
-      ["Resposta a incidentes", "Estar do lado de quem recebe os alertas, e aprender o que um bom alerta entrega."],
-      ["Engenharia de detecção", "Escrever os alertas: regras como código, testes, e medir o que elas pegam."],
-      ["O SOC agêntico", "Agora: agentes que investigam, pessoas que decidem, e o sistema em volta dos dois."],
+      ["2010–2014", "Segurança de redes e de perímetro", "Onde comecei: operando firewalls, WAFs, proxies, balanceadores de carga e proteção de endpoint em redes de grandes empresas, junto com gestão de vulnerabilidades, programas de pentest e baselines de segurança. Ao mesmo tempo, a graduação em segurança da informação."],
+      ["2014–2019", "Segurança ofensiva e resposta a incidentes", "Pentests de infraestrutura e de aplicações web, revisões de arquitetura de segurança e atendimentos de resposta a incidentes para clientes corporativos. Análise de malware e engenharia reversa dentro das investigações, e meu primeiro trabalho com SIEM: apps e integrações no Splunk para detecção e monitoramento. Em paralelo, uma pós-graduação em segurança cibernética."],
+      ["2019", "Segurança de aplicações e em nuvem", "Revisões de arquitetura em nuvem e on-premises, pentests web e mobile, práticas de DevSecOps levadas para os times de engenharia, e monitoramento ampliado para aplicações, infraestrutura e contas AWS."],
+      ["2019–2023", "Engenharia de detecção em escala", "Investigar eventos complexos e transformar o que eu achava em detecções orientadas a dados, desenhar casos de uso a partir de modelagem de ameaças e simulações de ataque, e enriquecer alertas com contexto de DFIR e de fraude. Ajudei a construir uma plataforma de ingestão de eventos para análises em larga escala, e preparei detecção e resposta para exigências regulatórias e de auditoria."],
+      ["2023–", "Detecção como código e dados de segurança", "Liderando um programa de detecção e no plantão de resposta a incidentes. Um serviço de deploy de detecção como código, um pipeline de logs que padroniza coleta, enriquecimento e ingestão no SIEM, uma plataforma de métricas com os KPIs de segurança, e Python e ML (Jupyter, pandas) no threat hunting: similaridade de alertas, correlação de sinais e redução de ruído."],
+      ["Agora", "O SOC agêntico", "Em cima de tudo isso: agentes que investigam, pessoas que decidem, e o sistema em volta dos dois."],
     ],
     workTitle: "No que eu trabalho",
     work: [
@@ -166,8 +168,9 @@ const AboutPage = ({ location, pageContext }) => {
         <div className="prose">
           <h2>{c.pathTitle}</h2>
           <ol className="about-path">
-            {c.path.map(([title, body], i) => (
+            {c.path.map(([when, title, body], i) => (
               <li key={title} className={i === c.path.length - 1 ? "is-now" : undefined}>
+                <span className="about-path__when">{when}</span>
                 <span className="about-path__title">{title}</span>
                 <span className="about-path__body">{body}</span>
               </li>
