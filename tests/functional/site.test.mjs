@@ -183,3 +183,14 @@ test("the RSS feed has English posts only, each one built", () => {
     assert.ok(existsSync(fileOf(link)), `${link} was not built`)
   }
 })
+
+test("the About timeline dates every step, in both languages, ending now", () => {
+  for (const [prefix, now] of [["", "Now"], ["/pt", "Agora"]]) {
+    const src = html(`${prefix}/about/index.html`)
+    const path = (src.match(/<ol class="about-path">([\s\S]*?)<\/ol>/) || [])[1] || ""
+    const steps = [...path.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map(m => m[1])
+    assert.ok(steps.length >= 4, `${prefix}/about/ has too few timeline steps`)
+    for (const step of steps) assert.match(step, /class="about-path__when">[^<]+</, `${prefix}/about/ has a step without a period`)
+    assert.ok(steps.at(-1).includes(`>${now}<`), `${prefix}/about/ timeline does not end at "${now}"`)
+  }
+})
