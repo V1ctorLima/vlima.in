@@ -1,5 +1,5 @@
 ---
-title: "Mapa da pipeline de logs"
+title: "Mapa de ingestão de logs"
 date: "2026-12-19"
 updated: "2026-12-19"
 slug: "log-pipeline-map"
@@ -20,7 +20,9 @@ tags: [logging, data-pipeline, aws, siem]
 
 Uma referência de como os logs de segurança deveriam viajar, desenhada como [um mapa interativo](/pt/log-pipeline/). Cada caixa é uma parte da pipeline: onde os eventos nascem, como são coletados (enviados por agentes e webhooks, ou lidos do S3 e de APIs de fornecedores), o stream e a fila que fazem o buffer, o ETL que parseia, normaliza em OCSF, limpa, filtra e enriquece, os índices e o data lake onde eles chegam, e o controle de acesso na frente de toda leitura.
 
-Passe o mouse numa caixa para ver o que ela faz, as boas práticas e o erro clássico. Siga uma fonte para acender o caminho dos logs dela, escolha um papel para ver quais índices ele lê, ou siga um login no console do CloudTrail até um alerta.
+O mapa ocupa a tela inteira. Percorra etapa por etapa e ele dá zoom em cada uma; passe o mouse ou clique numa caixa para ver o que ela faz, as boas práticas, o erro clássico e o que eu já escrevi sobre ela neste blog. Siga uma fonte para acender o caminho dos logs dela, escolha um papel para ver quais índices ele lê, ou siga um login no console do CloudTrail até a entrega para a detecção.
+
+É o primeiro de vários mapas. Engenharia de detecção e triagem vêm em seguida, cada uma com o próprio desenho, e as caixas de entrega no fim deste são onde eles vão se conectar.
 
 ## O que cobre
 
@@ -33,4 +35,4 @@ Passe o mouse numa caixa para ver o que ela faz, as boas práticas e o erro clá
 
 ## Status
 
-Publicado como primeira versão, e feito para crescer: caixas novas, fontes novas e práticas melhores conforme aparecerem. É um desenho de referência, não o ambiente de uma empresa; os serviços da AWS são um jeito comum de montar cada parte.
+Publicado como primeira versão, e feito para crescer. Cada caixa está ligada a tags do blog: quando sair um post sobre enrichment ou normalização, ele aparece na caixa sozinho. Cresce com caixas novas, fontes novas e práticas melhores conforme aparecerem. É um desenho de referência, não o ambiente de uma empresa; os serviços da AWS são um jeito comum de montar cada parte.

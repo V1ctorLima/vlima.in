@@ -223,7 +223,16 @@ test("the log pipeline map renders the map and the whole cheat sheet, in both la
       assert.ok(text.includes(pick(n.title, lang)), `${prefix}/log-pipeline/ does not show "${pick(n.title, lang)}"`)
       assert.ok(text.includes(pick(n.pitfall, lang)), `${prefix}/log-pipeline/ misses the pitfall of ${n.id}`)
     }
-    assert.ok(text.includes(pick(TRACE[0].title, lang)), `${prefix}/log-pipeline/ has no event trace`)
+    assert.ok(text.includes(STRINGS[lang]["pipeline.trace.title"]), `${prefix}/log-pipeline/ has no event trace`)
+    assert.ok(TRACE.length > 0)
+    // Boxes that name a post link it, in the page's language, from the cheat sheet.
+    for (const n of NODES) {
+      for (const slug of n.posts) {
+        const card = (src.match(new RegExp(`id="sheet-${n.id}"[\\s\\S]*?</div>`)) || [])[0] || ""
+        assert.ok(card.includes(`href="${prefix}/blog/${slug}/"`), `${prefix}/log-pipeline/ ${n.id} does not link ${slug}`)
+      }
+    }
+    assert.match(src, /class="pl-refs"/, `${prefix}/log-pipeline/ has no references`)
     assert.ok(src.includes(`href="${prefix}/projects/log-pipeline-map/"`), `${prefix}/log-pipeline/ does not link its project`)
   }
 })

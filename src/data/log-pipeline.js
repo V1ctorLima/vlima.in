@@ -16,7 +16,7 @@ export const STAGES = [
   { id: "etl", x: 636, w: 170, title: L("Process (ETL)", "Processamento (ETL)"), sub: L("Lambda · Flink · Vector", "Lambda · Flink · Vector") },
   { id: "store", x: 846, w: 170, title: L("Store", "Armazenamento"), sub: L("indexes and lake", "índices e lake") },
   { id: "access", x: 1036, w: 44, title: L("", ""), sub: L("", "") },
-  { id: "use", x: 1104, w: 180, title: L("Use", "Consumo"), sub: L("detect, hunt, report", "detectar, caçar, reportar") },
+  { id: "use", x: 1104, w: 180, title: L("Hand-off", "Entrega"), sub: L("search, and the next maps", "busca e os próximos mapas") },
 ]
 
 /*
@@ -376,62 +376,53 @@ export const NODES = [
       "Todo mundo é admin porque os papéis iam ser feitos depois."),
   },
 
-  // Use
+  // Hand-off: where ingestion ends and the next maps begin
   {
-    id: "use-detect", stage: "use", x: 1104, y: 60, w: 180, h: 76,
-    title: L("Detections & alerts", "Detecções e alertas"), tech: L("rules · correlation", "regras · correlação"),
-    summary: L("Rules run on the normalized data, in real time on the stream or on a schedule on the indexes.",
-      "Regras rodam sobre os dados normalizados, em tempo real no stream ou agendadas nos índices."),
+    id: "use-search", stage: "use", x: 1104, y: 60, w: 180, h: 110,
+    title: L("Search & federated", "Busca e federada"), tech: L("OpenSearch · Athena", "OpenSearch · Athena"),
+    summary: L("Analysts search the hot indexes, and query the lake where it lies, joined with the indexes, without ingesting it again.",
+      "Analistas pesquisam os índices quentes e consultam o lake onde ele está, cruzando com os índices, sem ingerir de novo."),
     practices: L(
-      ["Detections as code: versioned, tested with true and false positives.",
-        "Emit signals in one format too (OCSF Detection Finding, class 2004), so triage reads every rule the same way.",
-        "Alert on missing data too: a silent source is a blind detection."],
-      ["Detecções como código: versionadas, testadas com verdadeiros e falsos positivos.",
-        "Emita os sinais também num formato único (Detection Finding do OCSF, classe 2004), para a triagem ler toda regra do mesmo jeito.",
-        "Alerte também sobre dado faltando: uma fonte em silêncio é uma detecção cega."]),
-    pitfall: L("Rules written on raw vendor fields that break when the source changes.",
-      "Regras escritas sobre campos crus do fornecedor, que quebram quando a fonte muda."),
-  },
-  {
-    id: "use-hunt", stage: "use", x: 1104, y: 164, w: 180, h: 76,
-    title: L("Search & hunting", "Busca e hunting"), tech: L("OpenSearch Dashboards", "OpenSearch Dashboards"),
-    summary: L("Analysts search the hot indexes interactively, within what their role can read.",
-      "Analistas pesquisam os índices quentes de forma interativa, dentro do que o papel deles lê."),
-    practices: L(
-      ["Save hunts as queries others can rerun; a good hunt becomes a detection.",
-        "Keep the hot window to what is searched daily, usually weeks."],
-      ["Salve hunts como consultas que outros podem rodar de novo; um bom hunt vira detecção.",
-        "Deixe a janela quente do tamanho do que é pesquisado todo dia, em geral semanas."]),
-    pitfall: L("Hunting only in the last 7 days because older data is somewhere nobody can query.",
-      "Caçar só nos últimos 7 dias porque o dado antigo está num lugar que ninguém consegue consultar."),
-  },
-  {
-    id: "use-federated", stage: "use", x: 1104, y: 268, w: 180, h: 76,
-    title: L("Federated search", "Busca federada"), tech: L("Athena · direct query", "Athena · direct query"),
-    summary: L("Query the lake where it lies, and join it with the indexes, without ingesting it again.",
-      "Consultar o lake onde ele está, e cruzar com os índices, sem ingerir de novo."),
-    practices: L(
-      ["Use it for long look-backs and rare questions, not for real-time alerts.",
-        "Same schema in index and lake, so one query shape works in both.",
+      ["Keep the hot window to what is searched daily, usually weeks; older questions go to the lake.",
+        "Same schema in index and lake, so one query shape works in both (OpenSearch direct query, Athena).",
         "Put limits on scanned bytes per query and per user."],
-      ["Use para buscas longas no passado e perguntas raras, não para alertas em tempo real.",
-        "O mesmo schema no índice e no lake, para o mesmo formato de consulta funcionar nos dois.",
+      ["Deixe a janela quente do tamanho do que é pesquisado todo dia, em geral semanas; perguntas antigas vão para o lake.",
+        "O mesmo schema no índice e no lake, para o mesmo formato de consulta funcionar nos dois (direct query do OpenSearch, Athena).",
         "Limite os bytes lidos por consulta e por usuário."]),
     pitfall: L("Unpartitioned tables: a one-day question scans five years.",
       "Tabelas sem partição: uma pergunta sobre um dia lê cinco anos."),
+    topics: ["federated-search", "data-lake"],
+    refs: ["opensearch-direct-query"],
   },
   {
-    id: "use-dash", stage: "use", x: 1104, y: 372, w: 180, h: 76,
-    title: L("Dashboards & ML", "Dashboards e ML"), tech: L("QuickSight · SageMaker", "QuickSight · SageMaker"),
-    summary: L("Reports, coverage metrics and models trained on the curated lake.",
-      "Relatórios, métricas de cobertura e modelos treinados no lake curado."),
+    id: "next-detection", stage: "use", next: true, x: 1104, y: 214, w: 180, h: 76,
+    title: L("Detection engineering", "Engenharia de detecção"), tech: L("next map", "próximo mapa"),
+    summary: L("Where this map ends: rules read the normalized data and emit signals. It gets its own map next.",
+      "Onde este mapa termina: regras leem os dados normalizados e emitem sinais. Ganha um mapa próprio em seguida."),
     practices: L(
-      ["Build metrics on the lake, not on the SIEM, so they do not compete with investigations.",
-        "Track coverage: which sources, accounts and hosts are sending, per day."],
-      ["Monte métricas no lake, não no SIEM, para não competir com as investigações.",
-        "Acompanhe cobertura: quais fontes, contas e hosts estão enviando, por dia."]),
-    pitfall: L("Dashboards that query the hot cluster every minute and slow down the analysts.",
-      "Dashboards que consultam o cluster quente a cada minuto e deixam os analistas lentos."),
+      ["Write rules on the schema, never on a vendor's raw field names.",
+        "Emit every signal in one format (OCSF Detection Finding, class 2004), so triage reads every rule the same way."],
+      ["Escreva regras sobre o schema, nunca sobre os nomes crus de campo do fornecedor.",
+        "Emita todo sinal num formato único (Detection Finding do OCSF, classe 2004), para a triagem ler toda regra do mesmo jeito."]),
+    pitfall: L("Rules written on raw vendor fields that break when the source changes.",
+      "Regras escritas sobre campos crus do fornecedor, que quebram quando a fonte muda."),
+    topics: ["detection-engineering", "detection-as-code"],
+    posts: ["detection-engineering-in-the-age-of-agents"],
+  },
+  {
+    id: "next-triage", stage: "use", next: true, x: 1104, y: 318, w: 180, h: 76,
+    title: L("Triage", "Triagem"), tech: L("next map", "próximo mapa"),
+    summary: L("Signals arrive with the context ingestion already added. Triage, and the agent that helps with it, get their own map.",
+      "Os sinais chegam com o contexto que a ingestão já adicionou. A triagem, e o agente que ajuda nela, ganham um mapa próprio."),
+    practices: L(
+      ["Everything an analyst looks up first should already be in the event: owner, asset, identity.",
+        "Keep the path from a signal back to its raw event one click away."],
+      ["Tudo que o analista busca primeiro já deveria estar no evento: dono, ativo, identidade.",
+        "Mantenha o caminho de um sinal até o evento bruto a um clique de distância."]),
+    pitfall: L("Alerts that arrive with an IP and nothing else, so every triage starts with ten lookups.",
+      "Alertas que chegam só com um IP, e toda triagem começa com dez consultas."),
+    topics: ["agentic-triage"],
+    posts: ["anatomy-of-an-agentic-triage-pipeline"],
   },
 
   // Across the whole pipeline
@@ -532,14 +523,13 @@ export const EDGES = [
   { from: "idx-network", to: "rbac" },
   { from: "lake-curated", to: "rbac" },
   { from: "lake-raw", to: "rbac" },
-  { from: "rbac", to: "use-detect" },
-  { from: "rbac", to: "use-hunt" },
-  { from: "rbac", to: "use-federated" },
-  { from: "rbac", to: "use-dash" },
+  { from: "rbac", to: "use-search" },
+  { from: "rbac", to: "next-detection", kind: "next" },
+  { from: "next-detection", to: "next-triage", kind: "next" },
 ]
 
 const ETL = ["etl-parse", "etl-normalize", "etl-clean", "etl-filter", "etl-enrich"]
-const USE = ["rbac", "use-detect", "use-hunt", "use-federated", "use-dash"]
+const USE = ["rbac", "use-search", "next-detection", "next-triage"]
 
 // "Follow a source": the path one kind of log takes, end to end.
 export const SOURCES = [
@@ -667,9 +657,9 @@ masked for soc-analyst: user.email` },
       "O mesmo evento no lake curado, particionado para uma pergunta sobre um dia ler só um dia."),
     sample: `s3://security-lake/ocsf/class=authentication/
   account=111122223333/region=us-east-1/dt=2026-12-18/part-00017.parquet` },
-  { node: "use-detect", title: L("A detection fires", "Uma detecção dispara"),
-    note: L("An admin signed in without MFA. The signal comes out as an OCSF Detection Finding, with the context already in it and routed to the owner team: the hand-off point for triage.",
-      "Um admin entrou sem MFA. O sinal sai como um Detection Finding do OCSF, com o contexto já dentro e roteado para o time dono: o ponto de entrega para a triagem."),
+  { node: "next-detection", title: L("Handed to detection", "Entregue para a detecção"),
+    note: L("Ingestion ends here. A rule on the next map reads the normalized event and emits a signal like this one, an OCSF Detection Finding with the context already in it, ready for triage.",
+      "A ingestão termina aqui. Uma regra do próximo mapa lê o evento normalizado e emite um sinal como este, um Detection Finding do OCSF com o contexto já dentro, pronto para a triagem."),
     sample: `{
   "class_uid": 2004, "class_name": "Detection Finding",
   "finding_info": { "title": "Console login by an admin without MFA",
@@ -681,6 +671,91 @@ masked for soc-analyst: user.email` },
   "unmapped": { "owner_team": "platform-team", "route": "soc-queue" }
 }` },
 ]
+
+// What each stage is about: shown when you zoom into it.
+export const STAGE_INTROS = {
+  sources: L("Everything starts with knowing what you have: every system that writes security-relevant events, who owns it and how long the vendor keeps it.",
+    "Tudo começa por saber o que você tem: todo sistema que escreve eventos relevantes para segurança, quem é o dono e por quanto tempo o fornecedor guarda."),
+  collect: L("Getting events out of each source and into your pipeline, reliably. Push when the source can send, pull when it writes somewhere you can read.",
+    "Tirar os eventos de cada fonte e colocar na sua pipeline, de forma confiável. Push quando a fonte consegue enviar, pull quando ela grava num lugar que você lê."),
+  messaging: L("A buffer between collection and processing, so a slow consumer never loses events at the edge and a bad deploy can be replayed.",
+    "Um buffer entre coleta e processamento, para um consumidor lento nunca perder evento na ponta e um deploy ruim poder ser reprocessado."),
+  etl: L("Where raw bytes become useful events: parsed, mapped to one schema, cleaned, routed by value and enriched with the context an analyst needs.",
+    "Onde bytes crus viram eventos úteis: parseados, mapeados num schema único, limpos, roteados pelo valor e enriquecidos com o contexto que o analista precisa."),
+  store: L("Where events land: hot indexes per domain for fast search, a raw and a curated lake for the long tail, and access control on every read.",
+    "Onde os eventos chegam: índices quentes por domínio para busca rápida, um lake bruto e um curado para o histórico, e controle de acesso em toda leitura."),
+  use: L("Where ingestion hands over: search and federated queries, and the next maps of the process, detection engineering and triage.",
+    "Onde a ingestão entrega: busca e consultas federadas, e os próximos mapas do processo, engenharia de detecção e triagem."),
+  cross: L("What keeps the whole pipeline honest: security, health and silence alerts, log contracts and the cost of keeping it all.",
+    "O que mantém a pipeline inteira honesta: segurança, alertas de saúde e silêncio, contratos de log e o custo de guardar tudo."),
+}
+
+// The maps of the whole process. This page is the first; the others are planned.
+export const MAPS = [
+  { id: "ingestion", current: true, title: L("Log ingestion & telemetry", "Ingestão de logs e telemetria") },
+  { id: "detection", title: L("Detection engineering", "Engenharia de detecção") },
+  { id: "triage", title: L("Triage", "Triagem") },
+  { id: "response", title: L("Response", "Resposta") },
+]
+
+// Further reading: public, vendor-neutral where possible.
+export const REFS = {
+  "nist-800-92": { title: "NIST SP 800-92r1 (draft): Cybersecurity Log Management Planning Guide", url: "https://csrc.nist.gov/pubs/sp/800/92/r1/ipd" },
+  "owasp-logging": { title: "OWASP Logging Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html" },
+  "cis-8": { title: "CIS Controls v8, Control 8: Audit Log Management", url: "https://controls-assessment-specification.readthedocs.io/en/stable/control-8/" },
+  "aws-log-archive": { title: "AWS Security Reference Architecture: Log Archive account", url: "https://docs.aws.amazon.com/prescriptive-guidance/latest/security-reference-architecture/log-archive.html" },
+  "aws-sec04": { title: "AWS Well-Architected SEC04-BP02: capture logs in standardized locations", url: "https://docs.aws.amazon.com/wellarchitected/latest/framework/sec_detect_investigate_events_logs.html" },
+  "cloudtrail-org": { title: "AWS CloudTrail: creating a trail for an organization", url: "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/creating-trail-organization.html" },
+  "s3-events": { title: "Amazon S3 event notifications", url: "https://docs.aws.amazon.com/AmazonS3/latest/userguide/EventNotifications.html" },
+  "sqs-dlq": { title: "Amazon SQS dead-letter queues", url: "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html" },
+  "otel-collector": { title: "OpenTelemetry Collector", url: "https://opentelemetry.io/docs/collector/" },
+  "ocsf": { title: "Open Cybersecurity Schema Framework (OCSF) schema", url: "https://schema.ocsf.io/" },
+  "security-lake-ocsf": { title: "Amazon Security Lake: OCSF in Security Lake", url: "https://docs.aws.amazon.com/security-lake/latest/userguide/open-cybersecurity-schema-framework.html" },
+  "opensearch-fgac": { title: "Amazon OpenSearch Service: fine-grained access control", url: "https://docs.aws.amazon.com/opensearch-service/latest/developerguide/fgac.html" },
+  "opensearch-direct-query": { title: "Amazon OpenSearch Service: direct queries on S3 and Security Lake", url: "https://docs.aws.amazon.com/opensearch-service/latest/developerguide/direct-query.html" },
+}
+
+/*
+ * Links to the blog. `topics` are blog tags: as soon as a post carries one,
+ * it shows on that box (tag a post "enrichment" and it appears on Enrich).
+ * `posts` are slugs of posts that already talk about the box. `refs` are
+ * keys of REFS.
+ */
+const LINKS = {
+  "src-cloud": { topics: ["cloud-logging"], refs: ["cloudtrail-org", "aws-log-archive"] },
+  "src-network": { topics: ["network-logging"] },
+  "src-endpoint": { topics: ["endpoint-telemetry"] },
+  "src-apps": { topics: ["application-logging"], refs: ["owasp-logging"] },
+  "src-saas": { topics: ["saas-logging"] },
+  "col-s3": { topics: ["log-collection"], refs: ["s3-events"] },
+  "col-agent": { topics: ["log-collection"], refs: ["otel-collector"] },
+  "col-http": { topics: ["log-collection"] },
+  "col-api": { topics: ["log-collection"] },
+  "msg-queue": { topics: ["streaming"], refs: ["sqs-dlq"] },
+  "msg-stream": { topics: ["streaming"] },
+  "etl-parse": { topics: ["parsing"] },
+  "etl-normalize": { topics: ["normalization", "ocsf"], posts: ["finding-duplicate-alerts-with-minhash"], refs: ["ocsf", "security-lake-ocsf"] },
+  "etl-clean": { topics: ["data-quality"], refs: ["owasp-logging"] },
+  "etl-filter": { topics: ["log-filtering"] },
+  "etl-enrich": { topics: ["enrichment"], posts: ["anatomy-of-an-agentic-triage-pipeline"] },
+  "idx-identity": { topics: ["siem"] },
+  "idx-cloud": { topics: ["siem"] },
+  "idx-host": { topics: ["siem"] },
+  "idx-network": { topics: ["siem"] },
+  "lake-curated": { topics: ["data-lake"], refs: ["security-lake-ocsf"] },
+  "lake-raw": { topics: ["data-lake"], refs: ["aws-log-archive"] },
+  "rbac": { topics: ["access-control"], refs: ["opensearch-fgac"] },
+  "x-security": { topics: ["cloud-security"], refs: ["aws-sec04"] },
+  "x-observe": { topics: ["observability"], refs: ["cis-8"] },
+  "x-schema": { topics: ["detection-as-code"], posts: ["detection-as-code-from-scratch"] },
+  "x-cost": { topics: ["log-retention"], refs: ["nist-800-92"] },
+}
+for (const n of NODES) Object.assign(n, { topics: [], posts: [], refs: [] }, LINKS[n.id], pickOwn(n))
+function pickOwn(n) {
+  const own = {}
+  for (const k of ["topics", "posts", "refs"]) if (n[k] && n[k].length) own[k] = n[k]
+  return own
+}
 
 // The whole checklist, short: the page's cheat sheet header.
 export const GOLDEN_RULES = L(
@@ -704,6 +779,24 @@ export const GOLDEN_RULES = L(
     "Parsers, filtros e mapeamentos são código, com testes."])
 
 export const nodeById = id => NODES.find(n => n.id === id)
+
+// The stops of the stage navigation, in order: the whole map, each column, then the cross-cutting strip.
+// The access band belongs to the storage stop.
+export const STOPS = ["overview", ...STAGES.filter(s => s.id !== "access").map(s => s.id), "cross"]
+export const stageOf = node => (node.stage === "access" ? "store" : node.stage)
+
+// The part of the map a stop zooms into, as an SVG viewBox [x, y, w, h]: the stage's
+// column with some of its neighbours, so the arrows in and out stay visible.
+export function zoomBox(stop) {
+  if (stop === "cross") return [0, 500, VIEW.w, 120]
+  const nodes = NODES.filter(n => stageOf(n) === stop)
+  if (!nodes.length) return [0, 0, VIEW.w, VIEW.h]
+  const x0 = Math.min(...nodes.map(n => n.x))
+  const x1 = Math.max(...nodes.map(n => n.x + n.w))
+  const w = 620
+  const x = Math.max(0, Math.min(VIEW.w - w, (x0 + x1) / 2 - w / 2))
+  return [x, 0, w, 515]
+}
 export const pick = (value, lang) => (value && typeof value === "object" && "en" in value ? value[lang] ?? value.en : value)
 
 // Path of an edge in map coordinates: a curve from the right side of one box
@@ -725,6 +818,21 @@ export function edgePath(edge) {
   const x2 = b.x
   const dx = (x2 - x1) / 2
   return `M${x1} ${y1} C${x1 + dx} ${y1} ${x2 - dx} ${y2} ${x2} ${y2}`
+}
+
+// The blog posts and tag pages a box links to, from a list of { slug, title, tags }
+// posts in one language: the posts it names first, then posts tagged with one of its
+// topics, four at most; and the topics that have posts.
+export function blogLinks(node, posts) {
+  const bySlug = new Map(posts.map(p => [p.slug, p]))
+  const out = []
+  const add = p => {
+    if (p && !out.includes(p) && out.length < 4) out.push(p)
+  }
+  node.posts.forEach(slug => add(bySlug.get(slug)))
+  const tags = node.topics.filter(tag => posts.some(p => (p.tags || []).includes(tag)))
+  tags.forEach(tag => posts.filter(p => (p.tags || []).includes(tag)).forEach(add))
+  return { posts: out, tags }
 }
 
 // Nodes and edges on a source's path.

@@ -1,5 +1,5 @@
 ---
-title: "Log pipeline map"
+title: "Log ingestion map"
 date: "2026-12-19"
 updated: "2026-12-19"
 slug: "log-pipeline-map"
@@ -20,7 +20,9 @@ tags: [logging, data-pipeline, aws, siem]
 
 A reference for how security logs should travel, drawn as [an interactive map](/log-pipeline/). Every box is one part of the pipeline: where events are born, how they are collected (pushed by agents and webhooks, or pulled from S3 and vendor APIs), the stream and the queue that buffer them, the ETL that parses, normalizes to OCSF, cleans, filters and enriches them, the indexes and the data lake they land in, and the access control in front of every read.
 
-Hover over a box to see what it does, the best practices and the classic mistake. Follow a source to light up the path its logs take, choose a role to see which indexes it can read, or follow one console login from CloudTrail all the way to an alert.
+The map fills the screen. Walk through it stage by stage and it zooms into each one; hover over or click a box to see what it does, the best practices, the classic mistake and what I have written about it on this blog. Follow a source to light up the path its logs take, choose a role to see which indexes it can read, or follow one console login from CloudTrail to the hand-off to detection.
+
+It is the first of several maps. Detection engineering and triage come next, each with its own drawing, and the hand-off boxes at the end of this one are where they will connect.
 
 ## What it covers
 
@@ -33,4 +35,4 @@ Hover over a box to see what it does, the best practices and the classic mistake
 
 ## Status
 
-Released as a first version, and meant to grow: new boxes, new sources and better practices as they come up. It is a reference design, not one company's setup; the AWS services are one common way to build each part.
+Released as a first version, and meant to grow. Every box is tied to blog tags: when a post about enrichment or normalization comes out, it shows on its box by itself. It grows with new boxes, new sources and better practices as they come up. It is a reference design, not one company's setup; the AWS services are one common way to build each part.

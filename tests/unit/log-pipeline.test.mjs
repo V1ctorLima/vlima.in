@@ -4,8 +4,10 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import {
-  EDGES, GOLDEN_RULES, NODES, ROLES, SOURCES, STAGES, TRACE, VIEW, edgePath, neighbours, nodeById, pathOf, pick,
+  EDGES, GOLDEN_RULES, MAPS, NODES, REFS, ROLES, SOURCES, STAGES, STAGE_INTROS, STOPS, TRACE, VIEW,
+  blogLinks, edgePath, neighbours, nodeById, pathOf, pick, stageOf, zoomBox,
 } from "../../src/data/log-pipeline.js"
+import { entries } from "../lib/content.mjs"
 
 const bilingual = (v, where) => {
   assert.ok(v && typeof v === "object", `${where}: not a { en, pt } value`)
@@ -112,4 +114,48 @@ test("pick returns the language's text and passes plain values through", () => {
   assert.equal(pick({ en: "a", pt: "b" }, "pt"), "b")
   assert.equal(pick({ en: "a", pt: "b" }, "xx"), "a")
   assert.equal(pick("plain", "pt"), "plain")
+})
+
+test("the stage navigation covers every box, and each stop zooms inside the map", () => {
+  assert.equal(STOPS[0], "overview")
+  assert.equal(STOPS.at(-1), "cross")
+  for (const n of NODES) assert.ok(STOPS.includes(stageOf(n)), `${n.id} is in no stop`)
+  for (const stop of STOPS) {
+    const [x, y, w, h] = zoomBox(stop)
+    assert.ok(x >= 0 && y >= 0 && x + w <= VIEW.w && y + h <= VIEW.h && w > 0 && h > 0, `${stop} zooms outside the map`)
+    if (stop === "overview") continue
+    bilingual(STAGE_INTROS[stop], `STAGE_INTROS.${stop}`)
+    // Every box of the stop is inside its zoom.
+    for (const n of NODES.filter(n => stageOf(n) === stop)) {
+      assert.ok(n.x >= x && n.x + n.w <= x + w && n.y >= y && n.y + n.h <= y + h, `${n.id} is cut off when zooming into ${stop}`)
+    }
+  }
+  assert.deepEqual(zoomBox("overview"), [0, 0, VIEW.w, VIEW.h])
+  assert.equal(MAPS.filter(m => m.current).length, 1, "exactly one map is this page")
+})
+
+test("blog links: topics are tag slugs, posts exist in both languages, refs are known https links", () => {
+  const posts = entries().filter(e => e.collection === "blog")
+  const slugs = new Set(posts.map(p => p.en.data.slug))
+  for (const n of NODES) {
+    for (const tag of n.topics) assert.match(tag, /^[a-z0-9]+(-[a-z0-9]+)*$/, `${n.id}: topic "${tag}" is not a tag slug`)
+    for (const slug of n.posts) {
+      assert.ok(slugs.has(slug), `${n.id} links the post "${slug}", which does not exist`)
+      assert.ok(posts.find(p => p.en.data.slug === slug).pt, `${n.id} links "${slug}", which has no Portuguese version`)
+    }
+    for (const r of n.refs) assert.ok(REFS[r], `${n.id}: unknown reference ${r}`)
+  }
+  for (const r of Object.values(REFS)) assert.match(r.url, /^https:\/\//)
+})
+
+test("blogLinks puts named posts first, adds tagged ones, and stops at four", () => {
+  const posts = [
+    { slug: "a", tags: ["x"] }, { slug: "b", tags: ["enrichment"] }, { slug: "c", tags: ["enrichment"] },
+    { slug: "d", tags: ["enrichment"] }, { slug: "e", tags: ["enrichment"] }, { slug: "f", tags: ["enrichment"] },
+  ]
+  const node = { posts: ["a", "missing"], topics: ["enrichment", "nothing-yet"] }
+  const out = blogLinks(node, posts)
+  assert.deepEqual(out.posts.map(p => p.slug), ["a", "b", "c", "d"])
+  assert.deepEqual(out.tags, ["enrichment"])
+  assert.deepEqual(blogLinks({ posts: [], topics: ["nothing-yet"] }, posts), { posts: [], tags: [] })
 })
