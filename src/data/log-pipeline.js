@@ -10,13 +10,13 @@ export const VIEW = { w: 1300, h: 716 }
 
 // Columns of the map, left to right.
 export const STAGES = [
-  { id: "sources", x: 16, w: 170, title: L("Sources", "Fontes"), sub: L("where events are born", "onde o evento nasce") },
-  { id: "collect", x: 226, w: 170, title: L("Collect", "Coleta"), sub: L("push or pull", "push ou pull") },
-  { id: "messaging", x: 436, w: 160, title: L("Messaging", "Mensageria"), sub: L("buffer and replay", "buffer e replay") },
-  { id: "etl", x: 636, w: 170, title: L("Process (ETL)", "Processamento (ETL)"), sub: L("Lambda · Flink · Vector", "Lambda · Flink · Vector") },
-  { id: "store", x: 846, w: 170, title: L("Store", "Armazenamento"), sub: L("indexes and lake", "índices e lake") },
-  { id: "access", x: 1036, w: 44, title: L("", ""), sub: L("", "") },
-  { id: "use", x: 1104, w: 180, title: L("Hand-off", "Entrega"), sub: L("search, and the next maps", "busca e os próximos mapas") },
+  { id: "sources", tone: "slate", x: 16, w: 170, title: L("Sources", "Fontes"), sub: L("where events are born", "onde o evento nasce") },
+  { id: "collect", tone: "teal", x: 226, w: 170, title: L("Collect", "Coleta"), sub: L("push or pull", "push ou pull") },
+  { id: "messaging", tone: "violet", x: 436, w: 160, title: L("Messaging", "Mensageria"), sub: L("buffer and replay", "buffer e replay") },
+  { id: "etl", tone: "orange", x: 636, w: 170, title: L("Process (ETL)", "Processamento (ETL)"), sub: L("Lambda · Flink · Vector", "Lambda · Flink · Vector") },
+  { id: "store", tone: "blue", x: 846, w: 170, title: L("Store", "Armazenamento"), sub: L("indexes and lake", "índices e lake") },
+  { id: "access", tone: "blue", x: 1036, w: 44, title: L("", ""), sub: L("", "") },
+  { id: "use", tone: "green", x: 1104, w: 180, title: L("Hand-off", "Entrega"), sub: L("search, and the next maps", "busca e os próximos mapas") },
 ]
 
 /*
@@ -28,7 +28,7 @@ export const NODES = [
   // Sources
   {
     id: "src-cloud", stage: "sources", x: 16, y: 56, w: 170, h: 80,
-    title: L("Cloud audit logs", "Auditoria da nuvem"), tech: L("CloudTrail · Config", "CloudTrail · Config"),
+    title: L("Cloud audit logs", "Auditoria cloud"), tech: L("CloudTrail · Config", "CloudTrail · Config"),
     summary: L("Every API call made in the cloud accounts: who did what, from where, and whether it worked.",
       "Toda chamada de API feita nas contas de nuvem: quem fez o quê, de onde e se deu certo."),
     practices: L(
@@ -58,7 +58,7 @@ export const NODES = [
   },
   {
     id: "src-endpoint", stage: "sources", x: 16, y: 252, w: 170, h: 80,
-    title: L("Endpoints & servers", "Endpoints e servidores"), tech: L("EDR · Sysmon · auditd", "EDR · Sysmon · auditd"),
+    title: L("Endpoints & hosts", "Endpoints e hosts"), tech: L("EDR · Sysmon · auditd", "EDR · Sysmon · auditd"),
     summary: L("Process, file, network and login activity on laptops and servers.",
       "Atividade de processos, arquivos, rede e login em notebooks e servidores."),
     practices: L(
@@ -135,7 +135,7 @@ export const NODES = [
   },
   {
     id: "col-http", stage: "collect", x: 226, y: 400, w: 170, h: 80,
-    title: L("HTTP push & webhooks", "Push HTTP e webhooks"), tech: L("API Gateway · HEC", "API Gateway · HEC"),
+    title: L("Webhooks & HTTP", "Webhooks e HTTP"), tech: L("API Gateway · HEC", "API Gateway · HEC"),
     summary: L("The source calls you: SaaS webhooks or an HTTP event collector endpoint.",
       "A fonte chama você: webhooks de SaaS ou um endpoint HTTP coletor de eventos."),
     practices: L(
@@ -150,7 +150,7 @@ export const NODES = [
   },
   {
     id: "col-api", stage: "collect", x: 226, y: 492, w: 170, h: 80,
-    title: L("API pull connectors", "Conectores de API"), tech: L("Lambda + Scheduler", "Lambda + Scheduler"),
+    title: L("API connectors", "Conectores de API"), tech: L("Lambda + Scheduler", "Lambda + Scheduler"),
     summary: L("A scheduled function polls a vendor's audit API and keeps a checkpoint of where it stopped.",
       "Uma função agendada consulta a API de auditoria do fornecedor e guarda um checkpoint de onde parou."),
     practices: L(
@@ -166,7 +166,7 @@ export const NODES = [
 
   // Messaging
   {
-    id: "msg-queue", stage: "messaging", x: 436, y: 100, w: 160, h: 90,
+    id: "msg-queue", stage: "messaging", opens: "queue", x: 436, y: 100, w: 160, h: 90,
     title: L("Queue + DLQ", "Fila + DLQ"), tech: L("Amazon SQS", "Amazon SQS"),
     summary: L("Holds the work items (which object to read) until a worker takes them. Failures go to a dead-letter queue.",
       "Guarda os itens de trabalho (qual objeto ler) até um worker pegar. Falhas vão para uma dead-letter queue."),
@@ -181,8 +181,8 @@ export const NODES = [
       "Sem DLQ: uma mensagem envenenada é reprocessada para sempre, ou descartada em silêncio."),
   },
   {
-    id: "msg-stream", stage: "messaging", x: 436, y: 260, w: 160, h: 220,
-    title: L("Event stream", "Stream de eventos"), tech: L("Kinesis · MSK (Kafka)", "Kinesis · MSK (Kafka)"),
+    id: "msg-stream", stage: "messaging", opens: "stream", x: 436, y: 260, w: 160, h: 220,
+    title: L("Event stream", "Stream de logs"), tech: L("Kinesis · MSK (Kafka)", "Kinesis · MSK (Kafka)"),
     summary: L("A durable, ordered log between collection and processing. Producers and consumers scale on their own, and you can replay.",
       "Um log durável e ordenado entre coleta e processamento. Produtores e consumidores escalam sozinhos, e dá para fazer replay."),
     practices: L(
@@ -214,7 +214,7 @@ export const NODES = [
   },
   {
     id: "etl-normalize", stage: "etl", x: 636, y: 172, w: 170, h: 80,
-    title: L("Normalize to a schema", "Normalizar no schema"), tech: L("OCSF · ECS", "OCSF · ECS"),
+    title: L("Normalize (OCSF)", "Normalizar (OCSF)"), tech: L("OCSF · ECS", "OCSF · ECS"),
     summary: L("Map every source to one schema, so a login looks the same from Okta, AWS or Linux.",
       "Mapear toda fonte para um schema único, para um login ter a mesma cara no Okta, na AWS ou no Linux."),
     practices: L(
@@ -276,7 +276,7 @@ export const NODES = [
   // Store
   {
     id: "idx-identity", stage: "store", x: 846, y: 56, w: 170, h: 56,
-    title: L("Identity index", "Índice de identidade"), tech: L("identity-*", "identity-*"),
+    title: L("Identity", "Identidade"), tech: L("index identity-*", "índice identity-*"),
     summary: L("Logins, MFA, role changes and SaaS admin actions, kept hot for fast search.",
       "Logins, MFA, mudanças de papel e ações de admin em SaaS, no tier quente para busca rápida."),
     practices: L(
@@ -291,7 +291,7 @@ export const NODES = [
   },
   {
     id: "idx-cloud", stage: "store", x: 846, y: 122, w: 170, h: 56,
-    title: L("Cloud index", "Índice de nuvem"), tech: L("cloud-*", "cloud-*"),
+    title: L("Cloud", "Nuvem"), tech: L("index cloud-*", "índice cloud-*"),
     summary: L("Control-plane activity of the cloud accounts, mapped to the schema.",
       "Atividade do plano de controle das contas de nuvem, mapeada no schema."),
     practices: L(
@@ -304,7 +304,7 @@ export const NODES = [
   },
   {
     id: "idx-host", stage: "store", x: 846, y: 188, w: 170, h: 56,
-    title: L("Host & app index", "Índice de hosts e apps"), tech: L("host-*", "host-*"),
+    title: L("Hosts & apps", "Hosts e apps"), tech: L("index host-*", "índice host-*"),
     summary: L("Endpoint, server and application events, the bulk of what an investigation reads.",
       "Eventos de endpoints, servidores e aplicações, a maior parte do que uma investigação lê."),
     practices: L(
@@ -317,7 +317,7 @@ export const NODES = [
   },
   {
     id: "idx-network", stage: "store", x: 846, y: 254, w: 170, h: 56,
-    title: L("Network index", "Índice de rede"), tech: L("network-*", "network-*"),
+    title: L("Network", "Rede"), tech: L("index network-*", "índice network-*"),
     summary: L("Denied flows, WAF blocks and DNS answers: the network events that alerts use.",
       "Flows negados, bloqueios do WAF e respostas DNS: os eventos de rede que os alertas usam."),
     practices: L(
@@ -330,7 +330,7 @@ export const NODES = [
   },
   {
     id: "lake-curated", stage: "store", x: 846, y: 360, w: 170, h: 80,
-    title: L("Data lake · curated", "Data lake · curado"), tech: L("Iceberg · Security Lake", "Iceberg · Security Lake"),
+    title: L("Lake · curated", "Lake · curado"), tech: L("Iceberg · Security Lake", "Iceberg · Security Lake"),
     summary: L("Every normalized event, after ETL, in open columnar tables. Cheap, long retention, queryable with SQL.",
       "Todo evento normalizado, depois do ETL, em tabelas colunares abertas. Barato, retenção longa, consultável com SQL."),
     practices: L(
@@ -345,7 +345,7 @@ export const NODES = [
   },
   {
     id: "lake-raw", stage: "store", x: 846, y: 460, w: 170, h: 80,
-    title: L("Data lake · raw", "Data lake · bruto"), tech: L("S3 · Object Lock", "S3 · Object Lock"),
+    title: L("Lake · raw", "Lake · bruto"), tech: L("S3 · Object Lock", "S3 · Object Lock"),
     summary: L("A copy of everything as it arrived, before any processing. The safety net for replays and for evidence.",
       "Uma cópia de tudo como chegou, antes de qualquer processamento. A rede de segurança para replay e para evidência."),
     practices: L(
@@ -396,7 +396,7 @@ export const NODES = [
   },
   {
     id: "next-detection", stage: "use", next: true, opens: "detection", x: 1104, y: 230, w: 180, h: 90,
-    title: L("Detection engineering", "Engenharia de detecção"), tech: L("open the map ↘", "abrir o mapa ↘"),
+    title: L("Detection map", "Mapa de detecção"), tech: L("open the map ↘", "abrir o mapa ↘"),
     summary: L("Where this map ends: rules read the normalized data and emit signals. Click to zoom into its own map.",
       "Onde este mapa termina: regras leem os dados normalizados e emitem sinais. Clique para entrar no mapa dela."),
     practices: L(
@@ -693,6 +693,9 @@ export const STAGE_INTROS = {
 // The maps of the whole process, in order. The ready ones are on this page; the others are planned.
 export const MAPS = [
   { id: "ingestion", ready: true, title: L("Log ingestion & telemetry", "Ingestão de logs e telemetria") },
+  // Maps inside a box of another map: reached through its door, listed under their parent.
+  { id: "queue", ready: true, parent: "ingestion", title: L("Inside the queue", "Dentro da fila") },
+  { id: "stream", ready: true, parent: "ingestion", title: L("Inside the stream", "Dentro do stream") },
   { id: "detection", ready: true, title: L("Detection & hunting", "Detecção e hunting") },
   { id: "triage", title: L("Triage", "Triagem") },
   { id: "response", title: L("Response", "Resposta") },

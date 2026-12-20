@@ -1,7 +1,7 @@
 ---
 title: "Mapas de operações de segurança"
 date: "2026-12-19"
-updated: "2026-12-19"
+updated: "2026-12-20"
 slug: "log-pipeline-map"
 description: "Cheat sheets interativos de operações de segurança, navegáveis com zoom: uma pipeline de ingestão de logs na AWS, depois engenharia de detecção e threat hunting, com as ferramentas de cada parte."
 cover: "./cover.pt.svg"
@@ -22,14 +22,14 @@ Uma referência de como os logs de segurança deveriam viajar, desenhada como [u
 
 O mapa ocupa a tela inteira. Percorra etapa por etapa e ele dá zoom em cada uma; passe o mouse ou clique numa caixa para ver o que ela faz, as boas práticas, o erro clássico e o que eu já escrevi sobre ela neste blog. Siga uma fonte para acender o caminho dos logs dela, escolha um papel para ver quais índices ele lê, ou siga um login no console do CloudTrail até a entrega para a detecção.
 
-Por enquanto são dois mapas, e você navega entre eles com zoom. A caixa Engenharia de detecção, no fim do mapa de ingestão, abre o segundo: pattern matching, correlação, anomalias e match de threat intel, risco por usuário e host, ajuste, um formato único de saída para a triagem e uma faixa de threat hunting cujos achados viram regras. Triagem e resposta vêm em seguida, cada uma com o próprio mapa.
+Cada caixa é um cartão com a etapa, o logo da ferramenta que costuma fazer aquele papel e as outras ferramentas, e uma barra de roteiro embaixo do mapa conta para que serve cada etapa enquanto a câmera vai até ela. Duas caixas têm uma porta para um mapa próprio: dentro da fila, uma mensagem "este arquivo está pronto" vai da notificação do S3 até um worker, e termina apagada ou na dead-letter queue até um redrive; dentro do stream, os eventos são divididos em shards por uma chave, guardados por dias e lidos por vários consumidores, com replay. A caixa Mapa de detecção, no fim do mapa de ingestão, abre o próximo: pattern matching, correlação, anomalias e match de threat intel, risco por usuário e host, ajuste, um formato único de saída para a triagem e uma faixa de threat hunting cujos achados viram regras. Triagem e resposta vêm em seguida, cada uma com o próprio mapa.
 
 Cada caixa mostra as ferramentas que costumam fazer aquele papel, com um selo e um link: serviços da AWS, projetos open source e produtos comerciais lado a lado. São exemplos, não recomendações.
 
 ## O que cobre
 
 - **Coleta.** Push com agentes e HTTP, pull do S3 com notificações de evento e de APIs com checkpoints.
-- **Mensageria.** Um stream entre a coleta e o processamento, uma fila com dead-letter queue, e replay.
+- **Mensageria.** Um stream entre a coleta e o processamento, uma fila com dead-letter queue, e replay, cada um com um mapa de dentro: visibility timeout, falhas parciais de lote, escrita idempotente, redrive; chaves de partição, shards quentes, retenção, checkpoints e fan-out.
 - **ETL.** Parsing, normalização num schema único, limpeza e mascaramento, filtros que roteiam em vez de apagar, e enriquecimento com o contexto interno.
 - **Armazenamento e acesso.** Um índice por domínio com leitores próprios, um data lake bruto e um curado, e RBAC até o nível de documento e de campo.
 - **Busca federada.** Consultar o lake onde ele está, com o mesmo schema dos índices.

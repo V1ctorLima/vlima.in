@@ -2,14 +2,17 @@
 // belongs to. The page shows one map at a time and zooms between them.
 import { INGESTION, MAPS, REFS as INGESTION_REFS } from "./log-pipeline.js"
 import { DETECTION } from "./detection-map.js"
+import { QUEUE } from "./queue-map.js"
+import { STREAM } from "./stream-map.js"
 
-export const MAP_LIST = [INGESTION, DETECTION]
+// In the order of MAPS: the ingestion map, the two maps inside it, then detection.
+export const MAP_LIST = [INGESTION, QUEUE, STREAM, DETECTION]
 export const mapById = id => MAP_LIST.find(m => m.id === id)
 export { MAPS }
 export const DEFAULT_MAP = MAP_LIST[0].id
 
 // Every reference any map cites, by key.
-export const ALL_REFS = { ...INGESTION_REFS, ...DETECTION.REFS }
+export const ALL_REFS = { ...INGESTION_REFS, ...QUEUE.REFS, ...STREAM.REFS, ...DETECTION.REFS }
 
 // The map a box is on, and the box: ids are unique across maps.
 export function findNode(id) {

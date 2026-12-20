@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Link } from "gatsby"
 import { pathOf } from "../data/log-pipeline"
-import { BADGE, badgeRow, blogLinks, pick, textRows } from "../data/maps"
+import { BADGE, LOGO, badgeRow, badgeTools, blogLinks, leadTool, pick, textRows } from "../data/maps"
 import { ALL_REFS, DEFAULT_MAP as DEFAULT, MAPS, hashFor, mapById, parseHash } from "../data/process-maps"
 import { TOOLS, awsIcon, toolIcon } from "../data/tools"
 import { localePath, t } from "../i18n"
@@ -88,29 +88,38 @@ const ToolBadge = ({ id }) => (
   </svg>
 )
 
-// One box on the map. Focus or hover shows it in the panel; Enter, Space or a click selects it,
-// or, on a box that opens another map, zooms into that map.
-const Node = ({ node, lang, state, onEnter, onLeave, onPick }) => {
+// One box on the map, drawn as a card: the stage as a coloured kicker, the lead tool's logo
+// beside the title, the tech line, the other tools as badges. Focus or hover shows it in the
+// panel; Enter, Space or a click selects it. A box that only leads to another map (`next`)
+// travels at once; any other box with a door travels from its door, or from the panel.
+const Node = ({ node, map, lang, state, onEnter, onLeave, onPick, onTravel }) => {
   const vertical = node.h > node.w * 3
   const title = pick(node.title, lang)
   const tech = pick(node.tech, lang)
   const rows = textRows(node)
   const badges = vertical ? null : badgeRow(node)
+  const lead = leadTool(node)
+  const stage = map.STAGES.find(s => s.id === node.stage)
+  const tone = node.stage === "cross" ? "watch" : stage?.tone || "slate"
   const onKeyDown = e => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault()
       onPick(node.id)
     }
   }
+  const travelDoor = e => {
+    e.stopPropagation()
+    onTravel(node.opens)
+  }
   return (
     <g
-      className={`pl-node pl-node--${node.stage}${node.next ? " pl-node--next" : ""}${node.opens ? " pl-node--door" : ""}${state ? ` ${state}` : ""}`}
+      className={`pl-node pl-node--${node.stage} pl-tone--${tone}${node.next ? " pl-node--next" : ""}${node.opens ? " pl-node--door" : ""}${state ? ` ${state}` : ""}`}
       data-node={node.id}
       data-opens={node.opens || undefined}
       tabIndex={0}
       role="button"
       aria-label={`${title}: ${pick(node.summary, lang)}`}
-      aria-pressed={node.opens ? undefined : state.includes("is-pinned")}
+      aria-pressed={node.next ? undefined : state.includes("is-pinned")}
       onMouseEnter={() => onEnter(node.id)}
       onMouseLeave={onLeave}
       onFocus={() => onEnter(node.id)}
@@ -118,18 +127,30 @@ const Node = ({ node, lang, state, onEnter, onLeave, onPick }) => {
       onClick={() => onPick(node.id)}
       onKeyDown={onKeyDown}
     >
-      <rect className="pl-node__box" x={node.x} y={node.y} width={node.w} height={node.h} rx="6" />
+      <rect className="pl-node__box" x={node.x} y={node.y} width={node.w} height={node.h} rx="8" />
       {vertical ? (
         <text className="pl-node__title" transform={`translate(${node.x + node.w / 2 + 5} ${node.y + node.h / 2}) rotate(-90)`} textAnchor="middle">
           {title}
         </text>
       ) : (
         <>
-          <text className="pl-node__title" x={node.x + 12} y={rows.title}>{title}</text>
+          {rows.kicker && stage && (
+            <g className="pl-node__kicker">
+              <rect x={node.x + 12} y={rows.kicker - 7} width="7" height="7" rx="1.5" />
+              <text x={node.x + 24} y={rows.kicker}>{pick(stage.title, lang).toUpperCase()}</text>
+            </g>
+          )}
+          {lead && (
+            <g className="pl-node__logo" transform={`translate(${node.x + 12} ${rows.title - 14}) scale(${LOGO / BADGE.size})`}>
+              <title>{TOOLS[lead].name}</title>
+              <BadgeArt id={lead} />
+            </g>
+          )}
+          <text className="pl-node__title" x={rows.titleX} y={rows.title}>{title}</text>
           <text className="pl-node__tech" x={node.x + 12} y={rows.tech}>{tech}</text>
         </>
       )}
-      {badges && node.tools.slice(0, badges.n).map((id, i) => (
+      {badges && badgeTools(node).slice(0, badges.n).map((id, i) => (
         <g key={id} transform={`translate(${badges.x + i * (BADGE.size + BADGE.gap)} ${badges.y})`} className="pl-node__badge">
           <title>{TOOLS[id].name}</title>
           <BadgeArt id={id} />
@@ -137,9 +158,12 @@ const Node = ({ node, lang, state, onEnter, onLeave, onPick }) => {
       ))}
       {node.posts.length > 0 && !vertical && <circle className="pl-node__dot" cx={node.x + node.w - 10} cy={node.y + 10} r="4" />}
       {node.opens && !vertical && (
-        <g className="pl-node__door" transform={`translate(${node.x + node.w - 28} ${node.y + node.h - 28})`} aria-hidden="true">
-          <circle cx="9" cy="9" r="9" />
-          <path d="M5 13 L13 5 M7.5 5 H13 V10.5" />
+        // The door: a click here always travels, even on a box whose body selects it.
+        // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
+        <g className="pl-node__door" transform={`translate(${node.x + node.w - 30} ${node.y + node.h - 30})`} onClick={travelDoor}>
+          <title>{t(lang, "pipeline.openMap", mapTitle(node.opens, lang))}</title>
+          <circle cx="10" cy="10" r="10" />
+          <path d="M6 14 L14 6 M8.5 6 H14 V11.5" />
         </g>
       )}
       {state.includes("is-locked") && (
@@ -239,7 +263,7 @@ const StagePanel = ({ map, stop, lang, onPick, onTravel }) => {
         <p>{t(lang, `pipeline.intro.${map.id}`)}</p>
         <h3>{t(lang, "pipeline.maps")}</h3>
         <ol className="pl-maps">
-          {MAPS.map(m => (
+          {MAPS.filter(m => !m.parent || m.parent === map.id || m.id === map.id).map(m => (
             <li key={m.id} className={m.id === map.id ? "is-current" : undefined}>
               {m.ready && m.id !== map.id ? (
                 <button type="button" onClick={() => onTravel(m.id)}>{pick(m.title, lang)}</button>
@@ -326,6 +350,17 @@ const around = (n, pad = 24) => [n.x - pad, n.y - pad, n.w + pad * 2, n.h + pad 
 // Far out: the whole map shrunk to a point in the middle, for the other end of the trip.
 const far = map => [-map.VIEW.w * 2, -map.VIEW.h * 2, map.VIEW.w * 5, map.VIEW.h * 5]
 
+// Which way a trip goes: down into a map inside this one (or on to the next map of the same
+// level) zooms in; up to the map a map sits inside (or back) zooms out.
+const meta = id => MAPS.find(m => m.id === id)
+const isForward = (from, to) => {
+  const a = meta(from)
+  const b = meta(to)
+  if (b.parent === from) return true
+  if (a.parent === to) return false
+  return MAPS.indexOf(b) > MAPS.indexOf(a)
+}
+
 const LogPipelineMap = ({ lang = "en", posts = [] }) => {
   const app = useRef(null)
   const timer = useRef(null)
@@ -373,7 +408,7 @@ const LogPipelineMap = ({ lang = "en", posts = [] }) => {
   const travel = useCallback(to => {
     const next = mapById(to)
     if (to === mapId || !next) return
-    const forward = MAPS.findIndex(m => m.id === to) > MAPS.findIndex(m => m.id === mapId)
+    const forward = isForward(mapId, to)
     const door = forward ? map.NODES.find(n => n.opens === to) : next.NODES.find(n => n.opens === mapId)
     const arrive = () => {
       setMapId(to)
@@ -398,7 +433,7 @@ const LogPipelineMap = ({ lang = "en", posts = [] }) => {
   const pickNode = useCallback(id => {
     const node = map.nodeById(id)
     if (!node) return
-    if (node.opens) {
+    if (node.next && node.opens) {
       travel(node.opens)
       return
     }
@@ -421,7 +456,7 @@ const LogPipelineMap = ({ lang = "en", posts = [] }) => {
     if (e.key === "Escape") {
       if (pinned) pickNode(pinned)
       else if (stop !== "overview") goStop("overview")
-      else if (mapId !== DEFAULT) travel(DEFAULT)
+      else if (mapId !== DEFAULT) travel(meta(mapId).parent || DEFAULT)
     }
   }
   const fullscreen = () => {
@@ -464,11 +499,11 @@ const LogPipelineMap = ({ lang = "en", posts = [] }) => {
       <nav className="pl-mapbar" aria-label={t(lang, "pipeline.maps")}>
         <span className="pl-mapbar__label">{t(lang, "pipeline.mapsBar")}</span>
         <ol>
-          {MAPS.map((m, i) => (
+          {MAPS.filter(m => !m.parent).map((m, i) => (
             <li key={m.id}>
               <button
                 type="button"
-                className={m.id === map.id ? "is-active" : undefined}
+                className={m.id === map.id || m.id === meta(map.id).parent ? "is-active" : undefined}
                 aria-current={m.id === map.id ? "page" : undefined}
                 disabled={!m.ready}
                 onClick={() => travel(m.id)}
@@ -477,6 +512,9 @@ const LogPipelineMap = ({ lang = "en", posts = [] }) => {
                 {pick(m.title, lang)}
                 {!m.ready && <em>{t(lang, "pipeline.mapSoon")}</em>}
               </button>
+              {m.id === meta(map.id).parent && (
+                <span className="pl-mapbar__inner" aria-current="page">› {pick(meta(map.id).title, lang)}</span>
+              )}
             </li>
           ))}
         </ol>
@@ -543,9 +581,19 @@ const LogPipelineMap = ({ lang = "en", posts = [] }) => {
             </g>
 
             {map.NODES.map(n => (
-              <Node key={n.id} node={n} lang={lang} state={stateOf(n)} onEnter={setHover} onLeave={() => setHover(null)} onPick={pickNode} />
+              <Node key={n.id} node={n} map={map} lang={lang} state={stateOf(n)} onEnter={setHover} onLeave={() => setHover(null)} onPick={pickNode} onTravel={travel} />
             ))}
           </svg>
+          <div className="pl-story" aria-live="polite">
+            <button type="button" className="pl-story__arrow" onClick={() => moveStop(-1)} disabled={stop === map.STOPS[0]} aria-label={t(lang, "pipeline.trace.prev")}>◀</button>
+            <p>
+              <span className="pl-story__n">{map.STOPS.indexOf(stop) + 1}/{map.STOPS.length}</span>
+              <strong>{stop === "overview" ? mapTitle(map.id, lang) : stageTitle(map, stop, lang)}</strong>
+              {" "}
+              {stop === "overview" ? t(lang, `pipeline.mapLabel.${map.id}`) : pick(map.STAGE_INTROS[stop], lang)}
+            </p>
+            <button type="button" className="pl-story__arrow pl-story__arrow--next" onClick={() => moveStop(1)} disabled={stop === map.STOPS[map.STOPS.length - 1]} aria-label={t(lang, "pipeline.trace.next")}>▶</button>
+          </div>
           <ul className="pl-legend">
             <li><span className="pl-legend__line" /> {t(lang, "pipeline.legend.flow")}</li>
             <li><span className="pl-legend__line pl-legend__line--lake" /> {t(lang, `pipeline.legend.lake.${map.id}`)}</li>

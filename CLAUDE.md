@@ -48,9 +48,12 @@ Personal blog of Victor Lima, built with Gatsby 5 + MDX and served by Nginx in D
   (a chart or dashboard from real data), or what it looks like and how it works for one that does
   not yet (a screen mock-up or a diagram). It shows on the card and at the top of the page.
 - The maps page (`src/pages/log-pipeline.js`) shows the maps of the process and zooms between them:
-  ingestion (`src/data/log-pipeline.js`) and detection (`src/data/detection-map.js`), listed in
+  ingestion (`src/data/log-pipeline.js`), the two maps inside it, the queue (`src/data/queue-map.js`) and
+  the stream (`src/data/stream-map.js`), and detection (`src/data/detection-map.js`), listed in
   `src/data/process-maps.js`; `src/data/maps.js` holds what they share. A box with `opens: "<map>"`
-  zooms into that map. Each box links to the blog: `posts` names posts that already cover it, and
+  has a door that zooms into that map; a map inside a box has `parent` in `MAPS` and a door back.
+  Boxes are drawn as cards: the stage's `tone` as a kicker, the lead tool's logo (`lead`, else the first
+  tool) beside the title, the other tools as badges, and a story bar under the map for each stop. Each box links to the blog: `posts` names posts that already cover it, and
   `topics` are blog tags, so a new post tagged with a box's topic (e.g. `enrichment`) shows on that box
   with no code change. `tools` are keys of `src/data/tools.js` (AWS, open source, commercial, each with
   a link); brand glyphs come from Simple Icons (CC0) in `src/data/tool-icons.js`, and AWS services use

@@ -1,5 +1,5 @@
 // Data for the detection map: the second map of the process, opened by zooming into
-// the "Detection engineering" box of the ingestion map (src/data/log-pipeline.js).
+// the "Detection map" box of the ingestion map (src/data/log-pipeline.js).
 // It stays generic on purpose: what the parts are and how they connect, with the best
 // practices of each, not one vendor's way of doing it. Same shape as the ingestion map,
 // checked by the same unit tests.
@@ -8,12 +8,12 @@ import { L, makeMap, withLinks } from "./maps.js"
 export const VIEW = { w: 1070, h: 716 }
 
 export const STAGES = [
-  { id: "d-inputs", x: 16, w: 210, title: L("Inputs", "Entradas"), sub: L("from the ingestion map", "do mapa de ingestão") },
-  { id: "d-methods", x: 276, w: 230, title: L("Detection methods", "Métodos de detecção"), sub: L("how a rule decides", "como uma regra decide") },
-  { id: "d-scoring", x: 556, w: 210, title: L("Risk & tuning", "Risco e ajuste"), sub: L("signal or alert?", "sinal ou alerta?") },
-  { id: "d-output", x: 816, w: 230, title: L("Output", "Saída"), sub: L("one format for triage", "um formato para a triagem") },
+  { id: "d-inputs", tone: "slate", x: 16, w: 210, title: L("Inputs", "Entradas"), sub: L("from the ingestion map", "do mapa de ingestão") },
+  { id: "d-methods", tone: "violet", x: 276, w: 230, title: L("Detection methods", "Métodos de detecção"), sub: L("how a rule decides", "como uma regra decide") },
+  { id: "d-scoring", tone: "orange", x: 556, w: 210, title: L("Risk & tuning", "Risco e ajuste"), sub: L("signal or alert?", "sinal ou alerta?") },
+  { id: "d-output", tone: "green", x: 816, w: 230, title: L("Output", "Saída"), sub: L("one format for triage", "um formato para a triagem") },
   // A lane under the columns, not a column: its title sits above it.
-  { id: "d-hunt", x: 276, y: 458, w: 770, title: L("Threat hunting", "Threat hunting"), sub: L("find what no rule sees yet", "achar o que nenhuma regra vê ainda") },
+  { id: "d-hunt", tone: "teal", x: 276, y: 458, w: 770, title: L("Threat hunting", "Threat hunting"), sub: L("find what no rule sees yet", "achar o que nenhuma regra vê ainda") },
 ]
 
 export const NODES = [

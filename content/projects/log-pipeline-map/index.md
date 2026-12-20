@@ -1,7 +1,7 @@
 ---
 title: "Security operations maps"
 date: "2026-12-19"
-updated: "2026-12-19"
+updated: "2026-12-20"
 slug: "log-pipeline-map"
 description: "Interactive cheat sheets of security operations you zoom between: a log ingestion pipeline on AWS, then detection engineering and threat hunting, with the tools that play each part."
 cover: "./cover.svg"
@@ -22,14 +22,14 @@ A reference for how security logs should travel, drawn as [an interactive map](/
 
 The map fills the screen. Walk through it stage by stage and it zooms into each one; hover over or click a box to see what it does, the best practices, the classic mistake and what I have written about it on this blog. Follow a source to light up the path its logs take, choose a role to see which indexes it can read, or follow one console login from CloudTrail to the hand-off to detection.
 
-There are two maps so far, and you zoom between them. The Detection engineering box at the end of the ingestion map opens the second one: pattern matching, correlation, anomalies and threat-intel matches, risk scoring per user and host, tuning, one output format for triage, and a threat hunting lane whose findings become rules. Triage and response come next, each with its own map.
+Each box is a card with its stage, the logo of the tool that usually plays the part and the rest of its tools, and a story bar under the map tells what each stage is for as the camera moves to it. Two boxes have a door into a map of their own: inside the queue, one "this file is ready" message goes from the S3 notification to a worker, and ends deleted or in the dead-letter queue until a redrive; inside the stream, events are split into shards by a key, kept for days and read by several consumers, with replay. The Detection map box at the end of the ingestion map opens the next one: pattern matching, correlation, anomalies and threat-intel matches, risk scoring per user and host, tuning, one output format for triage, and a threat hunting lane whose findings become rules. Triage and response come next, each with its own map.
 
 Every box names the tools that usually play its part, with a badge and a link: AWS services, open-source projects and commercial products side by side. They are examples, not recommendations.
 
 ## What it covers
 
 - **Collection.** Push with agents and HTTP, pull from S3 with event notifications and from APIs with checkpoints.
-- **Messaging.** A stream between collection and processing, a queue with a dead-letter queue, and replay.
+- **Messaging.** A stream between collection and processing, a queue with a dead-letter queue, and replay, each with a map of its inside: visibility timeout, partial batch failures, idempotent writes, redrive; partition keys, hot shards, retention, checkpoints and fan-out.
 - **ETL.** Parsing, normalization to one schema, cleanup and masking, filtering that routes instead of deleting, and enrichment from internal context.
 - **Storage and access.** One index per domain with its own readers, a raw and a curated data lake, and RBAC down to the document and the field.
 - **Federated search.** Querying the lake where it lies, with the same schema as the indexes.

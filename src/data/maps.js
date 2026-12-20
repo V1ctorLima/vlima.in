@@ -103,20 +103,27 @@ export function blogLinks(node, posts) {
   return { posts: out, tags }
 }
 
-// How a box shows its tools: the badges' size, and where the row goes. A box tall enough
-// gets its own row under the tech line; a short or wide one puts them at the right end
-// of its last text line. Kept here so the component and the layout tests agree.
+// How a box is drawn as a card: a coloured kicker with its stage on a tall box, the lead
+// tool's logo beside the title, the tech line under it, and the other tools as a row of
+// badges. Kept here so the component and the layout tests agree.
 export const BADGE = { size: 15, gap: 4, max: 4 }
+export const LOGO = 18
 export const TALL = 76
+// The tool whose logo sits beside the title: the box's `lead`, else its first tool.
+export const leadTool = node => (node.h > node.w * 3 ? null : node.lead || node.tools[0] || null)
+// The tools shown as badges: all but the lead.
+export const badgeTools = node => node.tools.filter(id => id !== leadTool(node))
 export function badgeRow(node) {
-  const n = Math.min(node.tools.length, BADGE.max)
+  const n = Math.min(badgeTools(node).length, BADGE.max)
   const width = n * BADGE.size + Math.max(0, n - 1) * BADGE.gap
   if (node.h >= TALL) return { n, width, x: node.x + 12, y: node.y + node.h - BADGE.size - 9, inline: false }
   return { n, width, x: node.x + node.w - 10 - width, y: node.y + node.h - BADGE.size - 8, inline: true }
 }
-// Where the title and tech lines sit in a box: higher in a tall box, to leave room for the badges.
+// Where the kicker, title and tech lines sit, and where the title starts after the logo.
+// A tall box has a kicker line on top; a short one does not.
 export function textRows(node) {
-  if (node.h >= TALL) return { title: node.y + 24, tech: node.y + 42 }
-  if (node.h < 56) return { title: node.y + 21, tech: node.y + 39 }
-  return { title: node.y + node.h / 2 - 2, tech: node.y + node.h / 2 + 16 }
+  const titleX = node.x + 12 + (leadTool(node) ? LOGO + 7 : 0)
+  if (node.h >= TALL) return { kicker: node.y + 17, title: node.y + 37, tech: node.y + 53, titleX }
+  if (node.h < 56) return { kicker: null, title: node.y + 21, tech: node.y + 39, titleX }
+  return { kicker: null, title: node.y + node.h / 2 - 2, tech: node.y + node.h / 2 + 16, titleX }
 }

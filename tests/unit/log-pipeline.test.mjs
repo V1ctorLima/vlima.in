@@ -75,7 +75,8 @@ test("titles, tech lines and tool badges fit inside their boxes", () => {
     const row = badgeRow(n)
     const text = textRows(n)
     for (const l of ["en", "pt"]) {
-      assert.ok(n.title[l].length * 7 <= n.w - 16, `${n.id}: title "${n.title[l]}" is too long for its box`)
+      // The title starts after the lead tool's logo.
+      assert.ok(n.title[l].length * 7 <= n.x + n.w - 8 - text.titleX, `${n.id}: title "${n.title[l]}" is too long for its box`)
       // Badges at the end of the tech line leave it less room.
       const room = row.inline && row.n ? n.w - 20 - row.width - 6 : n.w - 20
       assert.ok(n.tech[l].length * 6 <= room, `${n.id}: tech line "${n.tech[l]}" is too long for its box and badges`)
@@ -83,6 +84,8 @@ test("titles, tech lines and tool badges fit inside their boxes", () => {
     // The badge row is inside the box, under the text when it has a row of its own.
     assert.ok(row.x >= n.x && row.x + row.width <= n.x + n.w && row.y >= n.y && row.y + BADGE.size <= n.y + n.h, `${n.id}: badges outside the box`)
     if (!row.inline) assert.ok(row.y >= text.tech + 2, `${n.id}: badges overlap the tech line`)
+    // A tall box shows its stage as a kicker above the title.
+    if (n.h >= TALL) assert.ok(text.kicker && text.kicker < text.title - 12, `${n.id}: no room for the kicker`)
     if (n.h >= TALL) assert.equal(row.inline, false)
   }
 })
@@ -151,12 +154,20 @@ test("maps open into each other through a box, both ways", () => {
     assert.ok(to, `${n.id} opens an unknown map ${n.opens}`)
     assert.ok(MAPS.find(m => m.id === n.opens).ready, `${n.id} opens a map that is not ready`)
   }
-  // Every ready map but the first is reachable from the one before it, and leads back.
   const ready = MAPS.filter(m => m.ready)
   assert.deepEqual(ready.map(m => m.id), MAP_LIST.map(m => m.id), "ready maps and built maps differ")
-  for (const [i, m] of ready.entries()) {
+  // A map inside another one opens from a box of its parent, and leads back to it.
+  for (const m of ready.filter(m => m.parent)) {
+    const parent = mapById(m.parent)
+    assert.ok(parent, `${m.id}: unknown parent ${m.parent}`)
+    assert.ok(parent.NODES.some(n => n.opens === m.id), `nothing on ${m.parent} opens ${m.id}`)
+    assert.ok(mapById(m.id).NODES.some(n => n.opens === m.parent), `nothing on ${m.id} leads back to ${m.parent}`)
+  }
+  // Every other ready map but the first is reachable from the one before it, and leads back.
+  const top = ready.filter(m => !m.parent)
+  for (const [i, m] of top.entries()) {
     if (i === 0) continue
-    const prev = mapById(ready[i - 1].id)
+    const prev = mapById(top[i - 1].id)
     assert.ok(prev.NODES.some(n => n.opens === m.id), `nothing on ${prev.id} opens ${m.id}`)
     assert.ok(mapById(m.id).NODES.some(n => n.opens === prev.id), `nothing on ${m.id} leads back to ${prev.id}`)
   }
@@ -177,6 +188,9 @@ test("the address names a map, a stage or a box, and reads back the same", () =>
     for (const n of map.NODES) assert.deepEqual(parseHash(`#${hashFor(map.id, "overview", n.id)}`), { map: map.id, stop: map.stageOf(n), pinned: n.id })
   }
   assert.equal(findNode("det-dac").map.id, "detection")
+  assert.deepEqual(parseHash("#map-queue"), { map: "queue", stop: "overview", pinned: null })
+  assert.deepEqual(parseHash("#qr-dlq"), { map: "queue", stop: "q-result", pinned: "qr-dlq" })
+  assert.deepEqual(parseHash("#map-stream/stage-s-keep"), { map: "stream", stop: "s-keep", pinned: null })
   assert.equal(findNode("nope"), null)
 })
 
@@ -213,7 +227,8 @@ test("roles only read storage boxes, and the trace walks real edges", () => {
 
 test("the boxes where a choice is not obvious say why", () => {
   // A queue next to a stream, push next to pull, risk next to pattern match: each explains itself.
-  for (const id of ["msg-queue", "msg-stream", "col-s3", "col-agent", "col-api", "etl-filter", "lake-raw", "det-risk", "det-pattern", "det-dac"]) {
+  for (const id of ["msg-queue", "msg-stream", "col-s3", "col-agent", "col-api", "etl-filter", "lake-raw", "det-risk", "det-pattern", "det-dac",
+    "qq-main", "qw-lambda", "qr-dlq", "ss-shards", "sk-retention", "sr-second"]) {
     assert.ok(findNode(id).node.why, `${id} does not say why`)
   }
 })

@@ -222,6 +222,13 @@ test("the log pipeline map renders the map and the whole cheat sheet of every ma
     const boxes = [...src.matchAll(/data-node="([\w-]+)"/g)].map(m => m[1])
     assert.deepEqual(boxes, NODES.map(n => n.id), `${prefix}/log-pipeline/ map does not draw every box`)
     assert.match(src, /data-node="next-detection" data-opens="detection"/, `${prefix}/log-pipeline/ has no way into the detection map`)
+    // The queue and the stream each have a door into the map of their inside.
+    assert.match(src, /data-node="msg-queue" data-opens="queue"/, `${prefix}/log-pipeline/ has no door into the queue`)
+    assert.match(src, /data-node="msg-stream" data-opens="stream"/, `${prefix}/log-pipeline/ has no door into the stream`)
+    // Cards: a kicker with the stage and the lead tool's logo; and the story bar under the map.
+    assert.match(src, /class="pl-node__kicker"/, `${prefix}/log-pipeline/ cards have no kicker`)
+    assert.match(src, /class="pl-node__logo"/, `${prefix}/log-pipeline/ cards have no logo`)
+    assert.match(src, /class="pl-story"/, `${prefix}/log-pipeline/ has no story bar`)
     assert.match(src, /class="pl-mapbar"/, `${prefix}/log-pipeline/ has no map bar`)
     const text = decode(src.replace(/<[^>]+>/g, " "))
     const card = id => {
