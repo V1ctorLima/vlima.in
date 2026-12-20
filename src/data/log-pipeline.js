@@ -410,10 +410,10 @@ export const NODES = [
     posts: ["detection-engineering-in-the-age-of-agents"],
   },
   {
-    id: "next-triage", stage: "use", next: true, x: 1104, y: 370, w: 180, h: 90,
-    title: L("Triage", "Triagem"), tech: L("next map", "próximo mapa"),
-    summary: L("Signals arrive with the context ingestion already added. Triage, and the agent that helps with it, get their own map.",
-      "Os sinais chegam com o contexto que a ingestão já adicionou. A triagem, e o agente que ajuda nela, ganham um mapa próprio."),
+    id: "next-triage", stage: "use", next: true, opens: "triage", x: 1104, y: 370, w: 180, h: 90,
+    title: L("Triage map", "Mapa de triagem"), tech: L("open the map ↘", "abrir o mapa ↘"),
+    summary: L("Signals arrive with the context ingestion already added. Triage, and the agent that helps with it, have their own map: click to zoom into it.",
+      "Os sinais chegam com o contexto que a ingestão já adicionou. A triagem, e o agente que ajuda nela, têm um mapa próprio: clique para entrar nele."),
     practices: L(
       ["Everything an analyst looks up first should already be in the event: owner, asset, identity.",
         "Keep the path from a signal back to its raw event one click away."],
@@ -697,8 +697,8 @@ export const MAPS = [
   { id: "queue", ready: true, parent: "ingestion", title: L("Inside the queue", "Dentro da fila") },
   { id: "stream", ready: true, parent: "ingestion", title: L("Inside the stream", "Dentro do stream") },
   { id: "detection", ready: true, title: L("Detection & hunting", "Detecção e hunting") },
-  { id: "triage", title: L("Triage", "Triagem") },
-  { id: "response", title: L("Response", "Resposta") },
+  { id: "triage", ready: true, title: L("Triage", "Triagem") },
+  { id: "response", ready: true, title: L("Incident response", "Resposta a incidentes") },
 ]
 
 // Further reading: public, vendor-neutral where possible.
