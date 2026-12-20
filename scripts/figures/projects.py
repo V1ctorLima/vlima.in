@@ -300,6 +300,39 @@ def cover_stats(T, n):
                 "O build lê as APIs do HackerOne e do GitHub, ou um snapshot se falharem, e gera dois cards de estatísticas")
 
 
+def cover_pipeline(T, n):
+    c = Canvas(800, 400, T("Where every log goes, and why", "Para onde cada log vai, e por quê"),
+               T("The map at a glance: collect, buffer, process, store with access control, search (reference design)",
+                 "O mapa em resumo: coletar, bufferizar, processar, guardar com controle de acesso, pesquisar (desenho de referência)"))
+    src = c.node(24, 150, 104, 64, T("Sources", "Fontes"), kind="data", sub=T("cloud, SaaS, hosts", "nuvem, SaaS, hosts"), size=12)
+    push = c.node(156, 104, 104, 48, T("Push", "Push"), kind="system", sub=T("agents, webhooks", "agentes, webhooks"), size=11.5)
+    pull = c.node(156, 210, 104, 48, T("Pull", "Pull"), kind="system", sub=T("S3, APIs", "S3, APIs"), size=11.5)
+    msg = c.node(288, 150, 104, 64, T("Stream + queue", "Stream + fila"), kind="system", sub="Kinesis · SQS", size=11.5)
+    etl = c.node(420, 150, 112, 64, "ETL", kind="agent", sub=T("to OCSF", "para OCSF"), size=12.5)
+    idx = c.node(566, 96, 104, 56, T("Indexes", "Índices"), kind="system", sub=T("one per domain", "um por domínio"), size=11.5)
+    lake = c.node(566, 214, 104, 56, "Data lake", kind="data", sub=T("raw + curated", "bruto + curado"), size=11.5)
+    use = c.node(704, 150, 80, 64, T("Search", "Busca"), kind="human", sub=T("+ federated", "+ federada"), size=11.5)
+    c.arrow(src, push, side="h")
+    c.arrow(src, pull, side="h")
+    c.arrow(push, msg, side="h")
+    c.arrow(pull, msg, side="h")
+    c.arrow(msg, etl)
+    c.arrow(etl, idx, side="h")
+    c.arrow(etl, lake, side="h")
+    c.arrow(idx, use, side="h")
+    c.arrow(lake, use, side="h", dash="5 4", color=MUTED)
+    c.rect(556, 84, 124, 198, fill="none", stroke=RED, sw=1.2, rx=8, dash="4 3")
+    c.text(618, 298, T("RBAC on every read", "RBAC em toda leitura"), size=10.5, fill=RED, anchor="middle", weight=600)
+    c.zone(24, 312, 760, 30, T("watchers: log contracts, silent sources, pipeline health",
+                                 "watchers: contratos de log, fontes silenciosas, saúde da pipeline"))
+    c.note(24, 388, T("On the live page, every box opens its best practices and classic mistake.",
+                      "Na página ao vivo, cada caixa abre as boas práticas e o erro clássico."))
+    c.legend([("data", T("data", "dado")), ("system", T("transport", "transporte")), ("agent", T("processing", "processamento")),
+              ("human", T("people and rules", "pessoas e regras"))], x=24, y=364)
+    return c, T("Log pipeline at a glance: sources pushed or pulled into a stream and queue, ETL to OCSF, indexes and a data lake behind RBAC, then search",
+                "Pipeline de logs em resumo: fontes enviadas ou lidas para stream e fila, ETL para OCSF, índices e data lake atrás de RBAC, e então a busca")
+
+
 COVERS = {
     "vlima-in": cover_vlima,
     "supply-chain-atlas": cover_atlas,
@@ -310,6 +343,7 @@ COVERS = {
     "bilingual-gatsby-starter": cover_starter,
     "platform-link-icons": cover_icons,
     "profile-stats-cards": cover_stats,
+    "log-pipeline-map": cover_pipeline,
 }
 
 
