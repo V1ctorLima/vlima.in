@@ -1,12 +1,12 @@
 ---
 title: "Supply-chain attack atlas"
 date: "2026-12-17"
-updated: "2026-12-17"
+updated: "2026-12-20"
 slug: "supply-chain-atlas"
 description: "Hundreds of public software supply-chain attacks, each one written as a chain of steps, in notebooks you can rerun."
 cover: "./cover.svg"
 coverAlt: "Sources are normalised into attack chains of ATT&CK steps, and shared patterns point to detections"
-status: building
+status: planned
 kind: security
 repoPrivate: true
 posts: []
@@ -21,4 +21,4 @@ The project behind the [supply-chain attack atlas idea](/ideas/supply-chain-atta
 
 ## Status
 
-Being built in a private repository. It opens, with a write-up on this blog, once the dataset is clean enough to be useful to someone else.
+Planned, with a first version in a private repository. Work resumes after the security operations maps, and it opens, with a write-up on this blog, once the dataset is clean enough to be useful to someone else.

@@ -6,13 +6,13 @@ slug: "log-pipeline-map"
 description: "Interactive cheat sheets of security operations you zoom between: a log ingestion pipeline on AWS, then detection engineering and threat hunting, with the tools that play each part."
 cover: "./cover.svg"
 coverAlt: "Log pipeline at a glance: sources pushed or pulled into a stream and queue, ETL to OCSF, indexes and a data lake behind RBAC, then search"
-status: released
+status: building
 kind: security
 repo: "https://github.com/V1ctorLima/vlima.in"
 demo: "/log-pipeline/"
 posts: []
 ideas: []
-order: 2
+order: 1
 tags: [logging, data-pipeline, aws, siem, detection-engineering, threat-hunting]
 ---
 
@@ -39,4 +39,4 @@ Every box names the tools that usually play its part, with a badge and a link: A
 
 ## Status
 
-Released as a first version, and meant to grow. Every box is tied to blog tags: when a post about enrichment or normalization comes out, it shows on its box by itself. It grows with new boxes, new sources and better practices as they come up. It is a reference design, not one company's setup; the AWS services are one common way to build each part.
+Being built in the open: the ingestion, queue, stream and detection maps are live, and triage and response come next. Every box is tied to blog tags: when a post about enrichment or normalization comes out, it shows on its box by itself. It grows with new boxes, new sources and better practices as they come up. It is a reference design, not one company's setup; the AWS services are one common way to build each part.
