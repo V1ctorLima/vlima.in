@@ -192,6 +192,30 @@ test("the address names a map, a stage or a box, and reads back the same", () =>
   assert.deepEqual(parseHash("#qr-dlq"), { map: "queue", stop: "q-result", pinned: "qr-dlq" })
   assert.deepEqual(parseHash("#map-stream/stage-s-keep"), { map: "stream", stop: "s-keep", pinned: null })
   assert.equal(findNode("nope"), null)
+  // Triage and response, the maps after detection.
+  assert.deepEqual(parseHash("#map-triage"), { map: "triage", stop: "overview", pinned: null })
+  assert.deepEqual(parseHash("#tri-agent"), { map: "triage", stop: "t-decide", pinned: "tri-agent" })
+  assert.deepEqual(parseHash("#map-response/stage-r-comms"), { map: "response", stop: "r-comms", pinned: null })
+  assert.deepEqual(parseHash("#res-contain"), { map: "response", stop: "r-contain", pinned: "res-contain" })
+})
+
+test("the process runs from detection to triage to response, and back", () => {
+  const order = MAP_LIST.filter(m => !MAPS.find(x => x.id === m.id).parent).map(m => m.id)
+  assert.deepEqual(order, ["ingestion", "detection", "triage", "response"])
+  // The hand-off boxes that used to say "next map" now open it.
+  assert.equal(findNode("det-next-triage").node.opens, "triage")
+  assert.equal(findNode("next-triage").node.opens, "triage")
+  assert.equal(findNode("tri-next-response").node.opens, "response")
+  // Each map's first box leads back to the one before.
+  assert.equal(findNode("tri-findings").node.opens, "detection")
+  assert.equal(findNode("res-incident").node.opens, "triage")
+  // Response loops: what eradication turns up goes back to scoping, and every verdict goes back to detection.
+  const res = mapById("response")
+  assert.ok(res.EDGES.some(e => e.from === "res-eradicate" && e.to === "res-scope" && e.kind === "route"))
+  assert.ok(mapById("triage").EDGES.some(e => e.from === "tri-close" && e.to === "tri-feedback"))
+  // The communication lane is a band under the columns, with a wide, short zoom.
+  const [, y, w, h] = res.zoomBox("r-comms")
+  assert.ok(w > h * 3 && y > 400, "the lane's zoom is not a wide band")
 })
 
 test("each source's path is connected from its source box to every use", () => {
@@ -228,7 +252,8 @@ test("roles only read storage boxes, and the trace walks real edges", () => {
 test("the boxes where a choice is not obvious say why", () => {
   // A queue next to a stream, push next to pull, risk next to pattern match: each explains itself.
   for (const id of ["msg-queue", "msg-stream", "col-s3", "col-agent", "col-api", "etl-filter", "lake-raw", "det-risk", "det-pattern", "det-dac",
-    "qq-main", "qw-lambda", "qr-dlq", "ss-shards", "sk-retention", "sr-second"]) {
+    "qq-main", "qw-lambda", "qr-dlq", "ss-shards", "sk-retention", "sr-second",
+    "tri-group", "tri-ask", "tri-agent", "tri-close", "res-command", "res-evidence", "res-contain", "res-notify"]) {
     assert.ok(findNode(id).node.why, `${id} does not say why`)
   }
 })

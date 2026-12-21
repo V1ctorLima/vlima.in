@@ -40,6 +40,16 @@ export const TOOLS = {
   tiering: aws("S3 Intelligent-Tiering", "IT", "https://aws.amazon.com/s3/storage-classes/intelligent-tiering/"),
   guardduty: aws("Amazon GuardDuty", "GD", "https://aws.amazon.com/guardduty/"),
   opensearchad: aws("OpenSearch anomaly detection", "AD", "https://docs.aws.amazon.com/opensearch-service/latest/developerguide/ad.html"),
+  securityhub: aws("AWS Security Hub", "SH", "https://aws.amazon.com/security-hub/"),
+  bedrock: aws("Amazon Bedrock", "BR", "https://aws.amazon.com/bedrock/"),
+  stepfunctions: aws("AWS Step Functions", "SF", "https://aws.amazon.com/step-functions/"),
+  incidentmanager: aws("AWS Systems Manager Incident Manager", "IM", "https://docs.aws.amazon.com/incident-manager/latest/userguide/what-is-incident-manager.html"),
+  detective: aws("Amazon Detective", "DET", "https://aws.amazon.com/detective/"),
+  ebs: aws("Amazon EBS snapshots", "EBS", "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-snapshots.html"),
+  ssm: aws("AWS Systems Manager", "SSM", "https://aws.amazon.com/systems-manager/"),
+  secretsmanager: aws("AWS Secrets Manager", "SM", "https://aws.amazon.com/secrets-manager/"),
+  backup: aws("AWS Backup", "BAK", "https://aws.amazon.com/backup/"),
+  awssir: aws("AWS Security Incident Response", "SIR", "https://aws.amazon.com/security-incident-response/"),
 
   // Open source
   zeek: oss("Zeek", "ZK", "https://zeek.org/"),
@@ -79,6 +89,13 @@ export const TOOLS = {
   tenzir: oss("Tenzir", "TNZ", "https://github.com/tenzir/tenzir"),
   matano: oss("Matano", "MAT", "https://github.com/matanolabs/matano"),
   actions: oss("GitHub Actions", "GHA", "https://github.com/features/actions", "githubactions"),
+  cortex: oss("Cortex analyzers and responders", "CTX", "https://github.com/TheHive-Project/Cortex"),
+  iris: oss("DFIR-IRIS", "IRIS", "https://github.com/dfir-iris/iris-web"),
+  shuffle: oss("Shuffle SOAR", "SHF", "https://github.com/Shuffle/Shuffle"),
+  velociraptor: oss("Velociraptor", "VR", "https://github.com/Velocidex/velociraptor"),
+  timesketch: oss("Timesketch", "TS", "https://github.com/google/timesketch"),
+  mcp: oss("Model Context Protocol", "MCP", "https://modelcontextprotocol.io/", "modelcontextprotocol"),
+  react: oss("RE&CT framework", "R&CT", "https://github.com/atc-project/atc-react"),
 
   // Commercial
   sysmon: vendor("Sysmon", "SYS", "https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon"),
@@ -92,6 +109,14 @@ export const TOOLS = {
   elasticsearch: vendor("Elasticsearch", "ES", "https://www.elastic.co/elasticsearch", "elasticsearch"),
   splunkrba: vendor("Splunk risk-based alerting", "RBA", "https://help.splunk.com/en/splunk-enterprise-security-8/user-guide/8.9/mission-control/analyze-risk-with-risk-based-alerting-in-splunk-enterprise-security", "splunk"),
   elasticrisk: vendor("Elastic entity risk scoring", "ERS", "https://www.elastic.co/docs/solutions/security/advanced-entity-analytics/entity-risk-scoring", "elastic"),
+  thehive: vendor("TheHive", "HIVE", "https://strangebee.com/thehive/"),
+  tines: vendor("Tines", "TIN", "https://www.tines.com/"),
+  pagerduty: vendor("PagerDuty", "PD", "https://www.pagerduty.com/", "pagerduty"),
+  jira: vendor("Jira", "JIRA", "https://www.atlassian.com/software/jira", "jira"),
+  confluence: vendor("Confluence", "CNF", "https://www.atlassian.com/software/confluence", "confluence"),
+  virustotal: vendor("VirusTotal", "VT", "https://www.virustotal.com/", "virustotal"),
+  hackerone: vendor("HackerOne", "H1", "https://www.hackerone.com/", "hackerone"),
+  slack: vendor("Slack", "SLK", "https://slack.com/"),
   peak: vendor("PEAK threat hunting framework", "PEAK", "https://www.splunk.com/en_us/blog/security/peak-threat-hunting-framework.html", "splunk"),
 }
 

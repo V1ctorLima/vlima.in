@@ -4,15 +4,17 @@ import { INGESTION, MAPS, REFS as INGESTION_REFS } from "./log-pipeline.js"
 import { DETECTION } from "./detection-map.js"
 import { QUEUE } from "./queue-map.js"
 import { STREAM } from "./stream-map.js"
+import { TRIAGE } from "./triage-map.js"
+import { RESPONSE } from "./response-map.js"
 
-// In the order of MAPS: the ingestion map, the two maps inside it, then detection.
-export const MAP_LIST = [INGESTION, QUEUE, STREAM, DETECTION]
+// In the order of MAPS: the ingestion map, the two maps inside it, then detection, triage and response.
+export const MAP_LIST = [INGESTION, QUEUE, STREAM, DETECTION, TRIAGE, RESPONSE]
 export const mapById = id => MAP_LIST.find(m => m.id === id)
 export { MAPS }
 export const DEFAULT_MAP = MAP_LIST[0].id
 
 // Every reference any map cites, by key.
-export const ALL_REFS = { ...INGESTION_REFS, ...QUEUE.REFS, ...STREAM.REFS, ...DETECTION.REFS }
+export const ALL_REFS = { ...INGESTION_REFS, ...QUEUE.REFS, ...STREAM.REFS, ...DETECTION.REFS, ...TRIAGE.REFS, ...RESPONSE.REFS }
 
 // The map a box is on, and the box: ids are unique across maps.
 export function findNode(id) {
@@ -58,7 +60,12 @@ export const TARGET = L(
     "Weak signals add up to risk per user and host; only what needs a person reaches one.",
     "Every alert carries its evidence, its context and its runbook.",
     "Every hunt ends in a rule, a dashboard or a documented gap.",
-    "Every false positive goes back to the rule's owner as tuning work."],
+    "Every false positive goes back to the rule's owner as tuning work.",
+    "Alerts arrive as cases, already enriched; an agent investigates every one and a person reviews what is uncertain or severe.",
+    "Every case closes with a disposition and a reason, and the numbers per rule drive tuning.",
+    "Incidents have a commander, one timeline and preserved evidence from the first hour.",
+    "Every known foothold is contained at once, every exposed credential rotated, and recovery comes from clean backups.",
+    "Every incident ends in a blameless review whose actions are tracked to done, and the plans are exercised every quarter."],
   ["Toda fonte de log é conhecida, tem dono, tem contrato e é vigiada contra silêncio.",
     "Todo evento é normalizado num schema único e pesquisável em minutos.",
     "O dado bruto fica imutável, então tudo depois dele pode ser reprocessado.",
@@ -67,7 +74,12 @@ export const TARGET = L(
     "Sinais fracos somam risco por usuário e host; só o que precisa de uma pessoa chega a uma.",
     "Todo alerta traz suas evidências, seu contexto e seu runbook.",
     "Todo hunt termina numa regra, num dashboard ou numa lacuna documentada.",
-    "Todo falso positivo volta para o dono da regra como trabalho de ajuste."])
+    "Todo falso positivo volta para o dono da regra como trabalho de ajuste.",
+    "Alertas chegam como casos, já enriquecidos; um agente investiga cada um e uma pessoa revisa o que é incerto ou grave.",
+    "Todo caso fecha com uma disposição e um motivo, e os números por regra guiam o ajuste.",
+    "Incidentes têm um comandante, uma timeline e evidências preservadas desde a primeira hora.",
+    "Todo ponto conhecido é contido de uma vez, toda credencial exposta é rotacionada e a recuperação vem de backups limpos.",
+    "Todo incidente termina numa revisão sem culpados com ações acompanhadas até o fim, e os planos são exercitados todo trimestre."])
 
 // Maturity models to measure yourself against the target.
 export const MATURITY = [
@@ -87,6 +99,8 @@ export const AWESOME = [
     note: L("Threat detection and hunting: tools, datasets, frameworks, emulation.", "Detecção e hunting: ferramentas, datasets, frameworks, emulação.") },
   { repo: "0x4D31/detection-and-response-pipeline", url: "https://github.com/0x4D31/detection-and-response-pipeline",
     note: L("Tools for each component of a detection and response pipeline, with real examples.", "Ferramentas para cada componente de uma pipeline de detecção e resposta, com exemplos reais.") },
+  { repo: "meirwah/awesome-incident-response", url: "https://github.com/meirwah/awesome-incident-response",
+    note: L("Incident response tools: triage, forensics, timelines, playbooks.", "Ferramentas de resposta a incidentes: triagem, forense, timelines, playbooks.") },
   { repo: "fabacab/awesome-cybersecurity-blueteam", url: "https://github.com/fabacab/awesome-cybersecurity-blueteam",
     note: L("Blue team resources across the board.", "Recursos de blue team de ponta a ponta.") },
 ]

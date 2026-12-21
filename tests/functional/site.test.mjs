@@ -225,6 +225,8 @@ test("the log pipeline map renders the map and the whole cheat sheet of every ma
     // The queue and the stream each have a door into the map of their inside.
     assert.match(src, /data-node="msg-queue" data-opens="queue"/, `${prefix}/log-pipeline/ has no door into the queue`)
     assert.match(src, /data-node="msg-stream" data-opens="stream"/, `${prefix}/log-pipeline/ has no door into the stream`)
+    // The hand-off to triage opens the triage map, which leads on to response.
+    assert.match(src, /data-node="next-triage" data-opens="triage"/, `${prefix}/log-pipeline/ has no way into the triage map`)
     // Cards: a kicker with the stage and the lead tool's logo; and the story bar under the map.
     assert.match(src, /class="pl-node__kicker"/, `${prefix}/log-pipeline/ cards have no kicker`)
     assert.match(src, /class="pl-node__logo"/, `${prefix}/log-pipeline/ cards have no logo`)
@@ -249,6 +251,8 @@ test("the log pipeline map renders the map and the whole cheat sheet of every ma
     assert.ok(TRACE.length > 0)
     for (const r of DAC_REPOS) assert.ok(src.includes(`href="${r.url}"`), `${prefix}/log-pipeline/ does not link the repository ${r.repo}`)
     for (const m of [...MATURITY, ...AWESOME]) assert.ok(src.includes(`href="${m.url}"`), `${prefix}/log-pipeline/ does not link ${m.url}`)
+    // Every map has its part of the cheat sheet, triage and response included.
+    for (const m of MAP_LIST) assert.ok(src.includes(`id="sheet-map-${m.id}"`), `${prefix}/log-pipeline/ cheat sheet has no part for ${m.id}`)
     for (const id of ["pl-target-title", "pl-dac-title", "pl-refs-title", "pl-awesome-title"]) {
       assert.ok(src.includes(`id="${id}"`), `${prefix}/log-pipeline/ has no section ${id}`)
     }

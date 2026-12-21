@@ -159,10 +159,10 @@ export const NODES = [
       "Alertas que dizem \"Atividade suspeita\" e mais nada, e a triagem começa do zero."),
   },
   {
-    id: "det-next-triage", stage: "d-output", next: true, x: 816, y: 340, w: 230, h: 90,
-    title: L("Triage", "Triagem"), tech: L("next map", "próximo mapa"),
-    summary: L("Where this map ends: a person or an agent decides what each finding means. It gets its own map next.",
-      "Onde este mapa termina: uma pessoa ou um agente decide o que cada finding significa. Ganha um mapa próprio em seguida."),
+    id: "det-next-triage", stage: "d-output", next: true, opens: "triage", x: 816, y: 340, w: 230, h: 90,
+    title: L("Triage map", "Mapa de triagem"), tech: L("open the map ↘", "abrir o mapa ↘"),
+    summary: L("Where this map ends: a person or an agent decides what each finding means. Click to zoom into the triage map.",
+      "Onde este mapa termina: uma pessoa ou um agente decide o que cada finding significa. Clique para entrar no mapa de triagem."),
     practices: L(
       ["Send triage's verdicts back to the rule's owner: false positives are tuning work.",
         "Measure time to triage per rule, not only per analyst."],
