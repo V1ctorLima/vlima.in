@@ -102,6 +102,17 @@ test("every top navigation item is a page that exists in both languages", () => 
   }
 })
 
+test("a project card with a demo on this site opens the demo, not the project page", () => {
+  // Agreed with Victor: the maps' card goes straight to the map, with no page in between.
+  const list = source("src/components/ProjectList.js")
+  assert.match(list, /projectHref = \(fm, lang\) => localePath\(lang, fm\.demo \|\| `\/projects\/\$\{fm\.slug\}\/`\)/)
+  assert.match(list, /<Link to=\{projectHref\(fm, lang\)\} className="idea-card__link">/)
+  assert.match(list, /\n\s+demo\n/, "the card's query does not read demo")
+  const maps = entries().find(e => e.collection === "projects" && e.en.data.slug === "log-pipeline-map")
+  assert.equal(maps.en.data.demo, "/log-pipeline/")
+  assert.equal(maps.pt.data.demo, "/log-pipeline/")
+})
+
 test("every collection is sourced and gets its own pages", () => {
   const config = source("gatsby-config.mjs")
   const node = source("gatsby-node.js")

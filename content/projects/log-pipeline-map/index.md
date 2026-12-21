@@ -1,9 +1,9 @@
 ---
 title: "Security operations maps"
 date: "2026-12-19"
-updated: "2026-12-20"
+updated: "2026-12-21"
 slug: "log-pipeline-map"
-description: "Interactive cheat sheets of security operations you zoom between: a log ingestion pipeline on AWS, then detection engineering and threat hunting, with the tools that play each part."
+description: "Interactive cheat sheets of security operations you zoom between: a log ingestion pipeline on AWS, then detection engineering and threat hunting, alert triage and incident response, with the tools that play each part."
 cover: "./cover.svg"
 coverAlt: "Log pipeline at a glance: sources pushed or pulled into a stream and queue, ETL to OCSF, indexes and a data lake behind RBAC, then search"
 status: building
@@ -13,7 +13,7 @@ demo: "/log-pipeline/"
 posts: []
 ideas: []
 order: 1
-tags: [logging, data-pipeline, aws, siem, detection-engineering, threat-hunting]
+tags: [logging, data-pipeline, aws, siem, detection-engineering, threat-hunting, incident-response]
 ---
 
 ## What it is
@@ -35,8 +35,10 @@ Every box names the tools that usually play its part, with a badge and a link: A
 - **Federated search.** Querying the lake where it lies, with the same schema as the indexes.
 - **Watchers.** Log contracts checked against live traffic, silent-source alerts and pipeline health.
 - **Detection.** Pattern match, correlation, anomaly and threat-intel rules; risk-based alerting; suppression; findings in OCSF; threat hunting; detection as code, emulation tests, ATT&CK coverage and metrics.
+- **Triage.** One queue for findings and reports, alerts grouped into cases and enriched, asking the user, agentic triage with analyst review, severity, and closing with a reason or escalating.
+- **Incident response.** Incident command, evidence, scope and timeline, containment, eradication, recovery and the post-incident review, with stakeholder updates, legal notification and intel sharing along the way.
 - **The target.** What a mature operation looks like across the maps, the maturity models to measure against, detection-as-code repositories to learn from and the awesome lists the page borrowed from.
 
 ## Status
 
-Being built in the open: the ingestion, queue, stream and detection maps are live, and triage and response come next. Every box is tied to blog tags: when a post about enrichment or normalization comes out, it shows on its box by itself. It grows with new boxes, new sources and better practices as they come up. It is a reference design, not one company's setup; the AWS services are one common way to build each part.
+Being built in the open: the ingestion, queue, stream, detection, triage and incident response maps are live. Every box is tied to blog tags: when a post about enrichment or normalization comes out, it shows on its box by itself. It grows with new boxes, new sources and better practices as they come up. It is a reference design, not one company's setup; the AWS services are one common way to build each part.
