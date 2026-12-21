@@ -1,9 +1,9 @@
 ---
 title: "Mapas de operações de segurança"
 date: "2026-12-19"
-updated: "2026-12-20"
+updated: "2026-12-21"
 slug: "log-pipeline-map"
-description: "Cheat sheets interativos de operações de segurança, navegáveis com zoom: uma pipeline de ingestão de logs na AWS, depois engenharia de detecção e threat hunting, com as ferramentas de cada parte."
+description: "Cheat sheets interativos de operações de segurança, navegáveis com zoom: uma pipeline de ingestão de logs na AWS, depois engenharia de detecção e threat hunting, triagem de alertas e resposta a incidentes, com as ferramentas de cada parte."
 cover: "./cover.pt.svg"
 coverAlt: "Pipeline de logs em resumo: fontes enviadas ou lidas para stream e fila, ETL para OCSF, índices e data lake atrás de RBAC, e então a busca"
 status: building
@@ -13,7 +13,7 @@ demo: "/log-pipeline/"
 posts: []
 ideas: []
 order: 1
-tags: [logging, data-pipeline, aws, siem, detection-engineering, threat-hunting]
+tags: [logging, data-pipeline, aws, siem, detection-engineering, threat-hunting, incident-response]
 ---
 
 ## O que é
@@ -35,8 +35,10 @@ Cada caixa mostra as ferramentas que costumam fazer aquele papel, com um selo e 
 - **Busca federada.** Consultar o lake onde ele está, com o mesmo schema dos índices.
 - **Watchers.** Contratos de log conferidos contra o tráfego real, alertas de fonte silenciosa e saúde da pipeline.
 - **Detecção.** Regras de pattern match, correlação, anomalia e threat intel; risk-based alerting; supressão; findings em OCSF; threat hunting; detection as code, testes com emulação, cobertura ATT&CK e métricas.
+- **Triagem.** Uma fila só para findings e reportes, alertas agrupados em casos e enriquecidos, perguntar ao usuário, triagem agêntica com revisão do analista, severidade, e fechar com motivo ou escalar.
+- **Resposta a incidentes.** Comando do incidente, evidências, escopo e timeline, contenção, erradicação, recuperação e a revisão pós-incidente, com atualizações, notificação legal e compartilhamento de inteligência pelo caminho.
 - **O alvo.** Como é uma operação madura ao longo dos mapas, os modelos de maturidade para se medir, repositórios de detection as code para aprender e as listas awesome de onde a página tirou ideias.
 
 ## Status
 
-Em construção, aberto: os mapas de ingestão, fila, stream e detecção já estão no ar, e triagem e resposta vêm a seguir. Cada caixa está ligada a tags do blog: quando sair um post sobre enrichment ou normalização, ele aparece na caixa sozinho. Cresce com caixas novas, fontes novas e práticas melhores conforme aparecerem. É um desenho de referência, não o ambiente de uma empresa; os serviços da AWS são um jeito comum de montar cada parte.
+Em construção, aberto: os mapas de ingestão, fila, stream, detecção, triagem e resposta a incidentes já estão no ar. Cada caixa está ligada a tags do blog: quando sair um post sobre enrichment ou normalização, ele aparece na caixa sozinho. Cresce com caixas novas, fontes novas e práticas melhores conforme aparecerem. É um desenho de referência, não o ambiente de uma empresa; os serviços da AWS são um jeito comum de montar cada parte.
