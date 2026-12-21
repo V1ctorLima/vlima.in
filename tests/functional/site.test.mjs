@@ -162,7 +162,11 @@ test("the projects index lists every project in both languages", () => {
   const projects = entries().filter(e => e.collection === "projects")
   for (const prefix of ["", "/pt"]) {
     const src = html(`${prefix}/projects/index.html`)
-    for (const p of projects) assert.ok(src.includes(`href="${prefix}/projects/${p.en.data.slug}/"`), `${prefix}/projects/ misses ${p.en.data.slug}`)
+    // A project with a demo on this site opens it straight from its card; the others open their page.
+    for (const p of projects) {
+      const target = p.en.data.demo ? `${prefix}${p.en.data.demo}` : `${prefix}/projects/${p.en.data.slug}/`
+      assert.ok(src.includes(`href="${target}"`), `${prefix}/projects/ card for ${p.en.data.slug} does not link ${target}`)
+    }
   }
 })
 
