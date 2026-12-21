@@ -6,13 +6,13 @@ slug: "log-pipeline-map"
 description: "Cheat sheets interativos de operações de segurança, navegáveis com zoom: uma pipeline de ingestão de logs na AWS, depois engenharia de detecção e threat hunting, com as ferramentas de cada parte."
 cover: "./cover.pt.svg"
 coverAlt: "Pipeline de logs em resumo: fontes enviadas ou lidas para stream e fila, ETL para OCSF, índices e data lake atrás de RBAC, e então a busca"
-status: released
+status: building
 kind: security
 repo: "https://github.com/V1ctorLima/vlima.in"
 demo: "/log-pipeline/"
 posts: []
 ideas: []
-order: 2
+order: 1
 tags: [logging, data-pipeline, aws, siem, detection-engineering, threat-hunting]
 ---
 
@@ -39,4 +39,4 @@ Cada caixa mostra as ferramentas que costumam fazer aquele papel, com um selo e 
 
 ## Status
 
-Publicado como primeira versão, e feito para crescer. Cada caixa está ligada a tags do blog: quando sair um post sobre enrichment ou normalização, ele aparece na caixa sozinho. Cresce com caixas novas, fontes novas e práticas melhores conforme aparecerem. É um desenho de referência, não o ambiente de uma empresa; os serviços da AWS são um jeito comum de montar cada parte.
+Em construção, aberto: os mapas de ingestão, fila, stream e detecção já estão no ar, e triagem e resposta vêm a seguir. Cada caixa está ligada a tags do blog: quando sair um post sobre enrichment ou normalização, ele aparece na caixa sozinho. Cresce com caixas novas, fontes novas e práticas melhores conforme aparecerem. É um desenho de referência, não o ambiente de uma empresa; os serviços da AWS são um jeito comum de montar cada parte.
