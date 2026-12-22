@@ -6,10 +6,14 @@ slug: "log-pipeline-map"
 description: "Interactive cheat sheets of security operations you zoom between: a log ingestion pipeline on AWS, then detection engineering and threat hunting, alert triage and incident response, with the tools that play each part."
 cover: "./cover.svg"
 coverAlt: "Log pipeline at a glance: sources pushed or pulled into a stream and queue, ETL to OCSF, indexes and a data lake behind RBAC, then search"
+highlight: large
+screenshot: "./screenshot.webp"
+screenshotAlt: "The log ingestion map: sources, collection, messaging, processing, storage and delivery, joined by arrows"
 status: building
 kind: security
 repo: "https://github.com/V1ctorLima/vlima.in"
 demo: "/log-pipeline/"
+demoLabel: "Open the maps"
 posts: []
 ideas: []
 order: 1

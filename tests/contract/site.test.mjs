@@ -102,11 +102,21 @@ test("every top navigation item is a page that exists in both languages", () => 
   }
 })
 
+test("ideas are listed in lines, not cards", () => {
+  // Agreed with Victor: one idea under the other, by area, with the description on the line.
+  const page = source("src/pages/ideas.js")
+  assert.match(page, /<IdeaRows ideas=\{group\.ideas\}/)
+  assert.doesNotMatch(page, /<IdeaList/)
+})
+
 test("a project card with a demo on this site opens the demo, not the project page", () => {
   // Agreed with Victor: the maps' card goes straight to the map, with no page in between.
   const list = source("src/components/ProjectList.js")
   assert.match(list, /projectHref = \(fm, lang\) => localePath\(lang, fm\.demo \|\| `\/projects\/\$\{fm\.slug\}\/`\)/)
+  assert.match(list, /<Link to=\{projectHref\(fm, lang\)\} className="project-feature__picture">/)
+  assert.match(list, /<Link to=\{projectHref\(fm, lang\)\} className="button button--primary">/)
   assert.match(list, /<Link to=\{projectHref\(fm, lang\)\} className="idea-card__link">/)
+  assert.match(list, /href: projectHref\(fm, lang\),/)
   assert.match(list, /\n\s+demo\n/, "the card's query does not read demo")
   const maps = entries().find(e => e.collection === "projects" && e.en.data.slug === "log-pipeline-map")
   assert.equal(maps.en.data.demo, "/log-pipeline/")

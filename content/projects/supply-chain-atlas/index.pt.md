@@ -6,6 +6,7 @@ slug: "supply-chain-atlas"
 description: "Centenas de ataques públicos à cadeia de suprimentos de software, cada um escrito como uma cadeia de passos, em notebooks que você pode rodar de novo."
 cover: "./cover.pt.svg"
 coverAlt: "Fontes viram cadeias de passos do ATT&CK, e os padrões em comum apontam onde detectar"
+highlight: medium
 status: planned
 kind: security
 repoPrivate: true

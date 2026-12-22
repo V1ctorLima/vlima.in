@@ -46,7 +46,12 @@ Personal blog of Victor Lima, built with Gatsby 5 + MDX and served by Nginx in D
   Every project has an overview figure, `cover: "./cover.svg"` (`./cover.pt.svg` in `index.pt.md`)
   with a `coverAlt`, drawn in `scripts/figures/projects.py`: the result for a project that has one
   (a chart or dashboard from real data), or what it looks like and how it works for one that does
-  not yet (a screen mock-up or a diagram). It shows on the card and at the top of the page.
+  not yet (a screen mock-up or a diagram). It shows on its medium card and at the top of its page.
+  The projects page has three sizes, set by `highlight`: one `large` (the maps), with a real
+  `screenshot: "./screenshot.webp"` (`./screenshot.pt.webp` in `index.pt.md`), a `screenshotAlt` and a
+  `demoLabel` for its button; two `medium` cards with the cover; and, without `highlight`, a line in the
+  list. Take the screenshots again when the maps page changes visibly.
+- The ideas page lists ideas in lines (`EntryRows`), grouped by area, never as side-by-side cards.
 - The maps page (`src/pages/log-pipeline.js`) shows the maps of the process and zooms between them:
   ingestion (`src/data/log-pipeline.js`), the two maps inside it, the queue (`src/data/queue-map.js`) and
   the stream (`src/data/stream-map.js`), and detection (`src/data/detection-map.js`), listed in

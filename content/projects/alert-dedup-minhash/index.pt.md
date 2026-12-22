@@ -6,6 +6,7 @@ slug: "alert-dedup-minhash"
 description: "Um experimento reproduzível que agrupa alertas quase duplicados com MinHash e LSH, numa fila sintética que você mesmo gera."
 cover: "./cover.pt.svg"
 coverAlt: "Painel: 3.000 alertas viram 12 grupos; gráfico de barras de brutos, MinHash e normalizados"
+highlight: medium
 status: released
 kind: security
 repo: "https://github.com/V1ctorLima/vlima.in/blob/main/scripts/figures/minhash_experiment.py"
