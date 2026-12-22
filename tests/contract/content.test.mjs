@@ -11,7 +11,7 @@ const all = entries()
 const SHARED = {
   blog: ["slug", "date", "tags", "illustration", "featuredImage"],
   ideas: ["slug", "date", "updated", "status", "area", "order", "tags"],
-  projects: ["slug", "date", "updated", "status", "kind", "repo", "repoPrivate", "demo", "posts", "ideas", "order", "tags"],
+  projects: ["slug", "date", "updated", "status", "kind", "repo", "repoPrivate", "highlight", "demo", "posts", "ideas", "order", "tags"],
 }
 const TRANSLATED = { blog: ["title", "description"], ideas: ["title", "description"], projects: ["title", "description", "coverAlt"] }
 
@@ -101,6 +101,21 @@ test("every project has an overview figure, in its own language", () => {
   }
 })
 
+test("projects come in three sizes: one large, two medium, the rest in the list", () => {
+  // Agreed with Victor: the projects he prefers stand out, and the maps are the large one.
+  const sized = size => all.filter(e => e.collection === "projects" && e.en.data.highlight === size)
+  assert.deepEqual(sized("large").map(e => e.en.data.slug), ["log-pipeline-map"])
+  assert.equal(sized("medium").length, 2, "two medium cards fill the row")
+  for (const p of sized("large")) {
+    for (const key of ["screenshotAlt", "demoLabel"]) {
+      assert.ok(p.en.data[key] && p.pt.data[key], `${rel(p.dir)}: the large project needs ${key} in both languages`)
+      assert.notEqual(p.en.data[key], p.pt.data[key], `${rel(p.dir)}: ${key} is not translated`)
+    }
+    assert.equal(p.en.data.screenshot, "./screenshot.webp")
+    assert.equal(p.pt.data.screenshot, "./screenshot.pt.webp")
+  }
+})
+
 test("a private repository is never linked", () => {
   for (const p of all.filter(e => e.collection === "projects")) {
     assert.ok(!(p.en.data.repoPrivate === "true" && p.en.data.repo), `${rel(p.dir)} links a private repository`)
@@ -117,7 +132,7 @@ test("slugs are unique in each collection", () => {
 test("each entry folder holds only its own files", () => {
   for (const e of all) {
     for (const f of readdirSync(e.dir)) {
-      assert.match(f, /^(index(\.pt)?\.mdx?|(figure-[\w-]+|cover)(\.pt)?\.svg|[\w-]+\.(png|jpe?g|webp|gif|svg))$/, `unexpected file ${join(rel(e.dir), f)}`)
+      assert.match(f, /^(index(\.pt)?\.mdx?|(figure-[\w-]+|cover)(\.pt)?\.svg|screenshot(\.pt)?\.webp|[\w-]+\.(png|jpe?g|webp|gif|svg))$/, `unexpected file ${join(rel(e.dir), f)}`)
     }
   }
 })

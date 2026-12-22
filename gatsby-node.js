@@ -205,6 +205,9 @@ exports.createSchemaCustomization = ({ actions }) => {
       featuredImage: File @fileByRelativePath
       cover: File @fileByRelativePath
       coverAlt: String
+      highlight: String
+      screenshot: File @fileByRelativePath
+      screenshotAlt: String
       tags: [String]
       illustration: String
       status: String
@@ -213,6 +216,7 @@ exports.createSchemaCustomization = ({ actions }) => {
       repo: String
       repoPrivate: Boolean
       demo: String
+      demoLabel: String
       posts: [String]
       ideas: [String]
       updated: Date @dateformat

@@ -1,5 +1,6 @@
 import React from "react"
 import { Link, graphql } from "gatsby"
+import EntryRows from "./EntryRows"
 import { localePath, t } from "../i18n"
 
 export const STATUSES = ["building", "exploring", "idea", "shipped"]
@@ -9,9 +10,22 @@ export const StatusChip = ({ status, lang }) => (
   <span className={`idea-status idea-status--${status}`}>{t(lang, `ideas.status.${status}`)}</span>
 )
 
-// Ideas as a list of cards: status, title, one-line pitch. `compact` is the home-page version.
-const IdeaList = ({ ideas, lang = "en", compact = false }) => (
-  <ol className={`idea-list${compact ? " idea-list--compact" : ""}`}>
+// Ideas one under the other, a line each: the ideas page.
+export const IdeaRows = ({ ideas, lang = "en" }) => (
+  <EntryRows
+    rows={ideas.map(({ id, frontmatter: fm }) => ({
+      id,
+      href: localePath(lang, `/ideas/${fm.slug}/`),
+      title: fm.title,
+      description: fm.description,
+      status: <StatusChip status={fm.status} lang={lang} />,
+    }))}
+  />
+)
+
+// Ideas as a short column of cards: the home page and the project pages.
+const IdeaList = ({ ideas, lang = "en" }) => (
+  <ol className="idea-list">
     {ideas.map(idea => {
       const fm = idea.frontmatter
       return (
@@ -23,7 +37,6 @@ const IdeaList = ({ ideas, lang = "en", compact = false }) => (
             </span>
             <h3 className="idea-card__title">{fm.title}</h3>
             <p className="idea-card__summary">{fm.description}</p>
-            {!compact && fm.tags && <p className="idea-card__tags">{fm.tags.join(" · ")}</p>}
           </Link>
         </li>
       )

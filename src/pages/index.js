@@ -124,7 +124,7 @@ const IndexPage = ({ data, location, pageContext }) => {
             <h2 className="home-section__title">{t(lang, "home.ideas")}</h2>
             <Link className="text-link" to={localePath(lang, "/ideas/")}>{t(lang, "home.allIdeas")}</Link>
           </div>
-          <IdeaList ideas={ideas} lang={lang} compact />
+          <IdeaList ideas={ideas} lang={lang} />
         </section>
       </div>
     </Layout>
