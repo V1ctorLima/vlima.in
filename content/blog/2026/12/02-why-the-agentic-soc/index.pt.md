@@ -5,6 +5,9 @@ slug: "why-the-agentic-soc"
 description: "Agentes estão chegando às operações de segurança mais rápido do que as práticas em volta deles. Este blog é o meu caderno para construir essa parte direito."
 tags: [agentic-triage, architecture, soc]
 illustration: network
+cover: "./cover.pt.svg"
+coverAlt: "Um caderno aberto numa bancada, cercado por uma máquina de regras, uma lupa sobre cartões soltos, uma luminária azul lendo um cartão e um carimbo amarelo"
+featuredImage: "./card.webp"
 ---
 
 import map from "./figure-1-map.pt.svg"

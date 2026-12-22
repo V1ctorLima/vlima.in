@@ -5,6 +5,9 @@ slug: "why-the-agentic-soc"
 description: "Agents are moving into security operations faster than the practices around them. This blog is my notebook for building that part well."
 tags: [agentic-triage, architecture, soc]
 illustration: network
+cover: "./cover.svg"
+coverAlt: "An open notebook on a workbench, surrounded by a rule machine, a magnifying glass over loose cards, a blue desk lamp reading a card and a yellow stamp"
+featuredImage: "./card.webp"
 ---
 
 import map from "./figure-1-map.svg"

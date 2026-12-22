@@ -5,6 +5,9 @@ slug: "finding-duplicate-alerts-with-minhash"
 description: "A deterministic, explainable way to collapse thousands of near-identical alerts into a handful of stories, with no LLM and no GPU."
 tags: [detection-engineering, machine-learning, soc]
 illustration: signal
+cover: "./cover.svg"
+coverAlt: "3,000 alert cards in a loose heap, then the same cards in 201 groups, 12 tall piles and 189 leftovers, then in 12 neat piles with a yellow card on top"
+featuredImage: "./card.webp"
 ---
 
 import pipeline from "./figure-1-pipeline.svg"

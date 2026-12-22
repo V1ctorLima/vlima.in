@@ -5,7 +5,7 @@ updated: "2026-12-21"
 slug: "log-pipeline-map"
 description: "Cheat sheets interativos de operações de segurança, navegáveis com zoom: uma pipeline de ingestão de logs na AWS, depois engenharia de detecção e threat hunting, triagem de alertas e resposta a incidentes, com as ferramentas de cada parte."
 cover: "./cover.pt.svg"
-coverAlt: "Pipeline de logs em resumo: fontes enviadas ou lidas para stream e fila, ETL para OCSF, índices e data lake atrás de RBAC, e então a busca"
+coverAlt: "Um mapa de papel dobrado em quatro painéis com caixas ligadas, um alfinete amarelo em cada um e uma lupa aproximando um deles"
 highlight: large
 screenshot: "./screenshot.pt.webp"
 screenshotAlt: "O mapa de ingestão de logs: fontes, coleta, mensageria, processamento, armazenamento e entrega, ligados por setas"
@@ -20,9 +20,13 @@ order: 1
 tags: [logging, data-pipeline, aws, siem, detection-engineering, threat-hunting, incident-response]
 ---
 
+import overview from "./figure-1-overview.pt.svg"
+
 ## O que é
 
 Uma referência de como os logs de segurança deveriam viajar, desenhada como [um mapa interativo](/pt/log-pipeline/). Cada caixa é uma parte da pipeline: onde os eventos nascem, como são coletados (enviados por agentes e webhooks, ou lidos do S3 e de APIs de fornecedores), o stream e a fila que fazem o buffer, o ETL que parseia, normaliza em OCSF, limpa, filtra e enriquece, os índices e o data lake onde eles chegam, e o controle de acesso na frente de toda leitura.
+
+<Figure src={overview} n={1} alt="Pipeline de logs em resumo: fontes enviadas ou lidas para stream e fila, ETL para OCSF, índices e data lake atrás de RBAC, e então a busca" caption="O mapa de ingestão em resumo. A página ao vivo abre cada caixa." />
 
 O mapa ocupa a tela inteira. Percorra etapa por etapa e ele dá zoom em cada uma; passe o mouse ou clique numa caixa para ver o que ela faz, as boas práticas, o erro clássico e o que eu já escrevi sobre ela neste blog. Siga uma fonte para acender o caminho dos logs dela, escolha um papel para ver quais índices ele lê, ou siga um login no console do CloudTrail até a entrega para a detecção.
 

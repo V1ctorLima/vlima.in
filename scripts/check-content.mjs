@@ -132,6 +132,16 @@ for (const file of files) {
     error(file, `featuredImage "${data.featuredImage}" not found next to the post`)
   }
 
+  // Every post opens with its 3D cover, and shows a square crop of it in the lists.
+  if (collection(file) === "post") {
+    const want = isPt(file) ? "./cover.pt.svg" : "./cover.svg"
+    if (data.cover !== want || !existsSync(join(dirname(file), want))) {
+      error(file, `cover must be "${want}", drawn by scripts/figures3d (see its README)`)
+    }
+    if (data.featuredImage !== "./card.webp") error(file, 'featuredImage must be "./card.webp", the square crop of the cover')
+    if (!data.coverAlt || data.coverAlt.length < 20) error(file, "coverAlt must describe the cover for people who cannot see it")
+  }
+
   if (isIdea(file) && !STATUSES.includes(data.status)) {
     error(file, `status "${data.status ?? ""}" must be one of: ${STATUSES.join(", ")}`)
   }
@@ -152,15 +162,15 @@ for (const file of files) {
     if (data.repo && data.repoPrivate === "true") {
       error(file, "a private repository must not be linked: drop repo or repoPrivate")
     }
-    // Every project shows its overview figure: cover.svg, and cover.pt.svg in the translation.
+    // Every project opens with a 3D cover: cover.svg, and cover.pt.svg in the translation.
     const want = isPt(file) ? "./cover.pt.svg" : "./cover.svg"
     if (data.cover !== want) {
-      error(file, `cover must be "${want}" (the overview figure built by scripts/figures/projects.py)`)
+      error(file, `cover must be "${want}" (the 3D cover, drawn by scripts/figures3d)`)
     } else if (!existsSync(join(dirname(file), data.cover))) {
-      error(file, `cover "${data.cover}" not found next to it: run python3 scripts/figures/build.py`)
+      error(file, `cover "${data.cover}" not found next to it: see scripts/figures3d/README.md`)
     }
     if (!data.coverAlt || data.coverAlt.length < 20) {
-      error(file, "coverAlt must describe the cover figure for people who cannot see it")
+      error(file, "coverAlt must describe the 3D cover for people who cannot see it")
     }
     // demo: a page of this site where the project runs, e.g. "/log-pipeline/" (src/pages/log-pipeline.js).
     if (data.demo !== undefined) {

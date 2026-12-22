@@ -5,6 +5,9 @@ slug: "new-roles-for-the-agentic-soc"
 description: "When an agent does the first look at every alert, the work does not disappear. It moves. Here is who owns what."
 tags: [agentic-triage, soc, career]
 illustration: orbit
+cover: "./cover.svg"
+coverAlt: "A blue desk lamp reading an alert at the centre of a table, with four yellow stamps around it, each beside its own tools: binders, a tool board, a stack of verdicts and a balance"
+featuredImage: "./card.webp"
 ---
 
 import roles from "./figure-1-roles.svg"

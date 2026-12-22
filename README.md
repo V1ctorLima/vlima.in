@@ -35,7 +35,7 @@ The design is called **Field notes**: dot-grid paper, cobalt ink and a highlight
 
 - IBM Plex Sans for text, IBM Plex Mono for code and labels, self-hosted (no font CDN).
 - Every post gets a numbered table of contents, a reading-progress bar, reading time and a word count.
-- Every post gets a generated illustration, seeded from its slug (or pin one with `illustration:`).
+- Every post opens with a 3D cover modelled in Blender from code (`scripts/figures3d`).
 - Markdown is first-class:
   - Syntax-highlighted code with a file title and a copy button.
   - GFM tables, footnotes and task lists.
@@ -70,7 +70,9 @@ slug: "detection-as-code-pipeline"
 description: "Versioned rules, tests on real telemetry and a review gate."
 tags: [detection-as-code, engineering]
 illustration: layers        # optional: network | layers | signal | orbit | grid
-# featuredImage: ./cover.png  # optional, wins over the illustration
+cover: "./cover.svg"        # the 3D cover (./cover.pt.svg in index.pt.md), see scripts/figures3d
+coverAlt: "What the cover shows"
+featuredImage: "./card.webp" # its square crop, for the lists
 ---
 ```
 

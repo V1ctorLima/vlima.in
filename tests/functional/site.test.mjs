@@ -142,6 +142,23 @@ test("project pages link the posts and ideas they list, and those link back", ()
   }
 })
 
+test("the home page shows its focus in three 8-bit scenes", () => {
+  for (const prefix of ["", "/pt"]) {
+    assert.equal(tags(html(`${prefix}/index.html`), /<svg class="pixel-scene"/g).length, 3)
+  }
+})
+
+test("every post opens with its 3D cover, in the page's language", () => {
+  for (const p of entries().filter(e => e.collection === "blog")) {
+    for (const [prefix, e] of [["", p.en], ["/pt", p.pt]]) {
+      const src = html(`${prefix}/blog/${p.en.data.slug}/index.html`)
+      const img = (src.match(/<figure class="post__cover">\s*<img [^>]*>/) || [])[0]
+      assert.ok(img, `${prefix}/blog/${p.en.data.slug}/ has no cover`)
+      assert.ok(img.includes(`alt="${e.data.coverAlt}"`), `${prefix}/blog/${p.en.data.slug}/ has the wrong cover text`)
+    }
+  }
+})
+
 test("every project shows its overview figure, in the page's language, on its page and on its medium card", () => {
   for (const p of entries().filter(e => e.collection === "projects")) {
     for (const prefix of ["", "/pt"]) {

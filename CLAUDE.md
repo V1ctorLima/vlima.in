@@ -34,7 +34,10 @@ Personal blog of Victor Lima, built with Gatsby 5 + MDX and served by Nginx in D
 - `src/components/Illustration.js` draws the generated per-post figures; colours come from
   `--illo-*` CSS variables.
 - Posts live in `content/blog/YYYY/MM/DD-slug/index.md` with `title`, `date`, `slug`,
-  `description`, `tags` and optional `illustration` / `featuredImage` frontmatter.
+  `description`, `tags`, `cover`, `coverAlt`, `featuredImage` and optional `illustration` frontmatter.
+  Every post opens with a 3D cover (`cover.svg` / `cover.pt.svg`) modelled in Blender by
+  `scripts/figures3d` (read its README: one object, one meaning), with a square crop, `card.webp`,
+  for the lists and the social card. The flat diagrams and charts stay in the text.
 - Ideas live in `content/ideas/<slug>/index.md` with `title`, `date`, `updated`, `slug`,
   `description`, `status` (idea, exploring, building, shipped), `area` (defense, offense, purple,
   research), `order` and `tags`.
@@ -43,14 +46,17 @@ Personal blog of Victor Lima, built with Gatsby 5 + MDX and served by Nginx in D
   `repo` (a public GitHub URL; required when released), `repoPrivate: true` instead of `repo` for a
   repository that is not public yet (never link it), `posts` and `ideas` (slugs it connects to),
   `order` and `tags`. Posts and ideas a project lists show a "Part of the project" link back.
-  Every project has an overview figure, `cover: "./cover.svg"` (`./cover.pt.svg` in `index.pt.md`)
-  with a `coverAlt`, drawn in `scripts/figures/projects.py`: the result for a project that has one
-  (a chart or dashboard from real data), or what it looks like and how it works for one that does
-  not yet (a screen mock-up or a diagram). It shows on its medium card and at the top of its page.
+  Every project opens with a 3D cover, `cover: "./cover.svg"` (`./cover.pt.svg` in `index.pt.md`) with a
+  `coverAlt`, from `scripts/figures3d`; it shows at the top of its page and on its medium card. Its flat
+  overview, `figure-1-overview.svg`, is drawn in `scripts/figures/projects.py` and stays in the text: the
+  result for a project that has one (a chart from real data), or how it works for one that does not yet.
   The projects page has three sizes, set by `highlight`: one `large` (the maps), with a real
   `screenshot: "./screenshot.webp"` (`./screenshot.pt.webp` in `index.pt.md`), a `screenshotAlt` and a
   `demoLabel` for its button; two `medium` cards with the cover; and, without `highlight`, a line in the
   list. Take the screenshots again when the maps page changes visibly.
+- Any cover, of any kind of content, is a Blender scene from `scripts/figures3d`. The three pictures of
+  "What I'm focused on now" on the home page are 8-bit scenes with the same cast of objects
+  (`src/data/pixel-scenes.js`, sprites drawn as text), light and dark, still with reduced motion.
 - The ideas page lists ideas in lines (`EntryRows`), grouped by area, never as side-by-side cards.
 - The maps page (`src/pages/log-pipeline.js`) shows the maps of the process and zooms between them:
   ingestion (`src/data/log-pipeline.js`), the two maps inside it, the queue (`src/data/queue-map.js`) and

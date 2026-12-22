@@ -287,5 +287,5 @@ if __name__ == "__main__":
         for f in sorted(d.glob("figure-*.svg")):
             print(f.relative_to(ROOT))
     for slug in COVERS:
-        for f in sorted((ROOT / "content" / "projects" / slug).glob("cover*.svg")):
+        for f in sorted((ROOT / "content" / "projects" / slug).glob("figure-*.svg")):
             print(f.relative_to(ROOT))

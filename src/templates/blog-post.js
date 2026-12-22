@@ -50,9 +50,15 @@ const BlogPostTemplate = ({ data: { previous, next, mdx: post, projects }, child
           )}
         </header>
 
-        <figure className="post__hero">
-          <PostVisual post={post} />
-        </figure>
+        {fm.cover?.publicURL ? (
+          <figure className="post__cover">
+            <img src={fm.cover.publicURL} alt={fm.coverAlt || ""} width="800" height="480" />
+          </figure>
+        ) : (
+          <figure className="post__hero">
+            <PostVisual post={post} />
+          </figure>
+        )}
 
         <div className="post__layout">
           <aside className="post__aside">
@@ -136,6 +142,10 @@ export const pageQuery = graphql`
         description
         tags
         illustration
+        cover {
+          publicURL
+        }
+        coverAlt
         featuredImage {
           childImageSharp {
             gatsbyImageData(width: 1200, placeholder: BLURRED, formats: [AUTO, WEBP, AVIF])
