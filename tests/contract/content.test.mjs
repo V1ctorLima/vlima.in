@@ -13,7 +13,7 @@ const SHARED = {
   ideas: ["slug", "date", "updated", "status", "area", "order", "tags"],
   projects: ["slug", "date", "updated", "status", "kind", "repo", "repoPrivate", "highlight", "demo", "posts", "ideas", "order", "tags"],
 }
-const TRANSLATED = { blog: ["title", "description"], ideas: ["title", "description"], projects: ["title", "description", "coverAlt"] }
+const TRANSLATED = { blog: ["title", "description", "coverAlt"], ideas: ["title", "description"], projects: ["title", "description", "coverAlt"] }
 
 test("there is content in every collection", () => {
   for (const c of ["blog", "ideas", "projects"]) {
@@ -98,6 +98,20 @@ test("every project has an overview figure, in its own language", () => {
       const svg = readFileSync(join(p.dir, f), "utf8")
       assert.match(svg, /^<svg [^>]*role="img"[^>]*aria-label="[^"]{20,}"/, `${f} is not a figkit figure with a label`)
     }
+  }
+})
+
+test("every post opens with a 3D cover and keeps its flat figures in the text", () => {
+  // Agreed with Victor: the 3D scene is the highlight at the top, the diagrams and charts stay in the body.
+  for (const p of all.filter(e => e.collection === "blog")) {
+    assert.equal(p.en.data.cover, "./cover.svg", `${rel(p.dir)}: index.md needs cover: "./cover.svg"`)
+    assert.equal(p.pt?.data.cover, "./cover.pt.svg", `${rel(p.dir)}: index.pt.md needs cover: "./cover.pt.svg"`)
+    assert.equal(p.en.data.featuredImage, "./card.webp", `${rel(p.dir)}: the lists need the square crop, card.webp`)
+    for (const [f, e] of [["cover.svg", p.en], ["cover.pt.svg", p.pt]]) {
+      const label = readFileSync(join(p.dir, f), "utf8").match(/^<svg [^>]*role="img"[^>]*aria-label="([^"]+)"/)
+      assert.equal(label?.[1], e.data.coverAlt, `${f} is out of date: run python3 scripts/figures3d/compose.py`)
+    }
+    assert.match(p.en.body, /<Figure src=/, `${rel(p.dir)} has no diagram or chart in the text`)
   }
 })
 

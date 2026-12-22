@@ -132,6 +132,16 @@ for (const file of files) {
     error(file, `featuredImage "${data.featuredImage}" not found next to the post`)
   }
 
+  // Every post opens with its 3D cover, and shows a square crop of it in the lists.
+  if (collection(file) === "post") {
+    const want = isPt(file) ? "./cover.pt.svg" : "./cover.svg"
+    if (data.cover !== want || !existsSync(join(dirname(file), want))) {
+      error(file, `cover must be "${want}", drawn by scripts/figures3d (see its README)`)
+    }
+    if (data.featuredImage !== "./card.webp") error(file, 'featuredImage must be "./card.webp", the square crop of the cover')
+    if (!data.coverAlt || data.coverAlt.length < 20) error(file, "coverAlt must describe the cover for people who cannot see it")
+  }
+
   if (isIdea(file) && !STATUSES.includes(data.status)) {
     error(file, `status "${data.status ?? ""}" must be one of: ${STATUSES.join(", ")}`)
   }

@@ -5,6 +5,9 @@ slug: "detection-engineering-in-the-age-of-agents"
 description: "LLMs can now draft rules, write their tests and triage what they fire. Here is what that changes for detection engineers, and the gates that have to stay human."
 tags: [detection-engineering, agentic-triage, detection-as-code]
 illustration: steps
+cover: "./cover.svg"
+coverAlt: "Six steps in a row, from hypothesis to tuning: a blue desk lamp works on five of them, and a yellow stamp stands in front of all six"
+featuredImage: "./card.webp"
 ---
 
 import lifecycle from "./figure-1-lifecycle.svg"

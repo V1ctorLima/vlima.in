@@ -5,6 +5,9 @@ slug: "anatomy-of-an-agentic-triage-pipeline"
 description: "A reference architecture for putting an LLM agent in front of your alert queue: what it reads, what it may touch, who checks it and how it gets better."
 tags: [agentic-triage, architecture, soc]
 illustration: layers
+cover: "./cover.svg"
+coverAlt: "A miniature workbench: alert cards pass through a sorting machine and a conveyor belt, a blue desk lamp reads one, and a yellow stamp decides what happens to the verdict"
+featuredImage: "./card.webp"
 ---
 
 import architecture from "./figure-1-architecture.svg"

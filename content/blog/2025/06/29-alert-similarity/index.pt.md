@@ -5,6 +5,9 @@ slug: "finding-duplicate-alerts-with-minhash"
 description: "Um jeito determinístico e explicável de reduzir milhares de alertas quase idênticos a um punhado de histórias, sem LLM e sem GPU."
 tags: [detection-engineering, machine-learning, soc]
 illustration: signal
+cover: "./cover.pt.svg"
+coverAlt: "3.000 cartões de alerta num monte solto, depois os mesmos cartões em 201 grupos, 12 pilhas altas e 189 sobras, e por fim em 12 pilhas com um cartão amarelo no topo"
+featuredImage: "./card.webp"
 ---
 
 import pipeline from "./figure-1-pipeline.pt.svg"

@@ -5,6 +5,9 @@ slug: "detection-as-code-from-scratch"
 description: "Rules in git, tests in CI, deployment by merge: a minimal detection-as-code setup you can build in a week, and why agents make it urgent."
 tags: [detection-as-code, detection-engineering, architecture]
 illustration: grid
+cover: "./cover.svg"
+coverAlt: "Rule cards on a conveyor belt pass under a yellow stamp and three white gates, reach a server cabinet, and a gauge sends them back to the start"
+featuredImage: "./card.webp"
 ---
 
 import pipeline from "./figure-1-pipeline.svg"

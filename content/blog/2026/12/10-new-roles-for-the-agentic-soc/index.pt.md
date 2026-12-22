@@ -5,6 +5,9 @@ slug: "new-roles-for-the-agentic-soc"
 description: "Quando um agente dá a primeira olhada em cada alerta, o trabalho não desaparece. Ele muda de lugar. Veja quem é dono do quê."
 tags: [agentic-triage, soc, career]
 illustration: orbit
+cover: "./cover.pt.svg"
+coverAlt: "Uma luminária azul lendo um alerta no centro de uma mesa, com quatro carimbos amarelos em volta, cada um com suas ferramentas: pastas, um painel, uma pilha de vereditos e uma balança"
+featuredImage: "./card.webp"
 ---
 
 import roles from "./figure-1-roles.pt.svg"

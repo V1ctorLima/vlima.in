@@ -670,6 +670,11 @@ a.lang-switch__item:hover { color: var(--accent-ink); }
 .project__cover { grid-column: 2; margin: 0 0 40px; }
 .project__cover img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius); }
 @media (max-width: 1080px) { .project__cover { grid-column: 1; } }
+/* A post's 3D cover: the same bench in both themes, dimmed a little at night. */
+.post__cover { grid-column: 2; margin: 0 0 40px; }
+.post__cover img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius); background: #f6f4ee; }
+[data-theme="dark"] .post__cover img { filter: brightness(0.92); }
+@media (max-width: 1080px) { .post__cover { grid-column: 1; } }
 /* Phones: five nav items no longer fit beside the actions, so the nav gets its own row. */
 @media (max-width: 640px) {
   :root { --header-h: 96px; }

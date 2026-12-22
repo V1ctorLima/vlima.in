@@ -5,6 +5,9 @@ slug: "detection-engineering-in-the-age-of-agents"
 description: "LLMs já conseguem rascunhar regras, escrever os testes delas e fazer a triagem do que disparam. O que isso muda para quem faz engenharia de detecção, e quais etapas precisam continuar humanas."
 tags: [detection-engineering, agentic-triage, detection-as-code]
 illustration: steps
+cover: "./cover.pt.svg"
+coverAlt: "Seis etapas em fila, da hipótese ao ajuste: uma luminária azul trabalha em cinco delas, e um carimbo amarelo fica na frente de todas as seis"
+featuredImage: "./card.webp"
 ---
 
 import lifecycle from "./figure-1-lifecycle.pt.svg"

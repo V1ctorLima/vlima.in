@@ -21,7 +21,7 @@ import re
 import sys
 
 from fontTools.ttLib import TTFont
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BLOG = os.path.join(ROOT, "content", "blog")
@@ -96,6 +96,7 @@ def posts():
             if re.match(r"^index\.mdx?$", name):
                 fm = frontmatter(os.path.join(dirpath, name))
                 if fm.get("slug") and fm.get("title"):
+                    fm["picture"] = os.path.join(dirpath, fm["featuredImage"]) if fm.get("featuredImage") else None
                     yield fm
 
 
@@ -154,7 +155,7 @@ def network(draw, rnd, x0, y0, w, h):
         draw.ellipse([s(x - r), s(y - r), s(x + r), s(y + r)], fill=fill, outline=INK if k == hot else COBALT, width=s(2.4))
 
 
-def card(title, kicker, description, tags, seed):
+def card(title, kicker, description, tags, seed, picture=None):
     img = Image.new("RGB", (W * SCALE, H * SCALE), PAPER)
     d = ImageDraw.Draw(img)
     for x in range(24, W, 24):
@@ -167,7 +168,15 @@ def card(title, kicker, description, tags, seed):
     gx, gy, gw, gh = 830, 110, 300, 340
     d.rounded_rectangle([s(gx - 20), s(gy - 20), s(gx + gw + 20), s(gy + gh + 20)], radius=s(14),
                         fill=PAPER, outline=LINE, width=s(1.5))
-    network(d, rnd, gx, gy, gw, gh)
+    if picture:  # the post's 3D cover
+        box = (s(gx - 20), s(gy - 20), s(gx + gw + 20), s(gy + gh + 20))
+        size = (box[2] - box[0], box[3] - box[1])
+        mask = Image.new("L", size, 0)
+        ImageDraw.Draw(mask).rounded_rectangle([0, 0, size[0] - 1, size[1] - 1], radius=s(14), fill=255)
+        img.paste(ImageOps.fit(Image.open(picture).convert("RGB"), size, Image.LANCZOS), box[:2], mask)
+        d.rounded_rectangle(box, radius=s(14), outline=LINE, width=s(1.5))
+    else:
+        network(d, rnd, gx, gy, gw, gh)
 
     # Brand mark: section sign tile + vlima.in with a highlighter on ".in".
     left = 72
@@ -230,7 +239,7 @@ def main():
         tags = fm.get("tags") or []
         if isinstance(tags, str):
             tags = [tags]
-        img = card(fm["title"], "field notes", fm.get("description", ""), tags, fm["slug"])
+        img = card(fm["title"], "field notes", fm.get("description", ""), tags, fm["slug"], fm["picture"])
         save(img, os.path.join(OUT, f"{fm['slug']}.png"))
         made.append(fm["slug"])
     save(card("Notes from building the agentic SOC", "",

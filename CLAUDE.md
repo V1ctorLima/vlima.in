@@ -34,7 +34,10 @@ Personal blog of Victor Lima, built with Gatsby 5 + MDX and served by Nginx in D
 - `src/components/Illustration.js` draws the generated per-post figures; colours come from
   `--illo-*` CSS variables.
 - Posts live in `content/blog/YYYY/MM/DD-slug/index.md` with `title`, `date`, `slug`,
-  `description`, `tags` and optional `illustration` / `featuredImage` frontmatter.
+  `description`, `tags`, `cover`, `coverAlt`, `featuredImage` and optional `illustration` frontmatter.
+  Every post opens with a 3D cover (`cover.svg` / `cover.pt.svg`) modelled in Blender by
+  `scripts/figures3d` (read its README: one object, one meaning), with a square crop, `card.webp`,
+  for the lists and the social card. The flat diagrams and charts stay in the text.
 - Ideas live in `content/ideas/<slug>/index.md` with `title`, `date`, `updated`, `slug`,
   `description`, `status` (idea, exploring, building, shipped), `area` (defense, offense, purple,
   research), `order` and `tags`.

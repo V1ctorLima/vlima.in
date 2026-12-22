@@ -5,6 +5,9 @@ slug: "detection-as-code-from-scratch"
 description: "Regras no git, testes no CI, deploy por merge: um setup mínimo de detecção como código que dá para montar em uma semana, e por que os agentes tornam isso urgente."
 tags: [detection-as-code, detection-engineering, architecture]
 illustration: grid
+cover: "./cover.pt.svg"
+coverAlt: "Cartões de regra numa esteira passam por um carimbo amarelo e três portais brancos, chegam a um servidor, e um medidor os manda de volta ao começo"
+featuredImage: "./card.webp"
 ---
 
 import pipeline from "./figure-1-pipeline.pt.svg"

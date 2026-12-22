@@ -267,6 +267,112 @@ def tape(points, width=.09, color=INK, dash=None, z=.004, arrow=True):
     return add(me, "tape", material=mat(color, .8))
 
 
+def desk_lamp(x, y, look, s=1.25, power=170):
+    """A lamp standing behind `look`, bent over it."""
+    k = s / 1.25
+    head = (x + 1.2 * k, y - .83 * k, 2.75 * k)
+    lamp((x, y, 0), (head[0], head[1] + .03, head[2]), (x - .8 * k, y - .2 * k, 2.35 * k), s)
+    lamp_head(head, look, s, power)
+
+
+def sorter(x, y=0.0):
+    """Deterministic code: a white machine with a hopper and three indicator lights."""
+    for sy in (-1, 1):
+        box((1.60, .30, 1.0), (x, y + sy * .84, 0), WHITE, bevel=.03)
+    box((1.7, 2.1, .85), (x, y, .95), WHITE, bevel=.08)
+    lathe([(0, 0), (.30, 0), (.34, .25), (.62, .62), (.66, .62), (.60, .55), (.28, .2), (0, .2)], (x, y + .25, 1.78), INK, rough=.45)
+    box((1.15, .04, .42), (x, y - 1.05, 1.18), INK, bevel=.02)
+    for i in range(3):
+        rod((x - .36 + i * .36, y - 1.05, 1.39), (x - .36 + i * .36, y - 1.12, 1.39), .10, WHITE if i else STEEL, rough=.4)
+        box((.30, .05, .06), (x - .42 + i * .42, y - 1.0, .45), INK, bevel=.01)
+
+
+def magnifier(m, s=1.0):
+    """A magnifying glass; m places it, with the handle along -Y."""
+    rot, at = m.to_euler(), lambda *p: m @ Vector([v * s for v in p])
+    ring(at(0, 0, 0), .36 * s, .055 * s, INK, rot, rough=.35)
+    lathe([(0, -.01), (.33 * s, -.01), (.33 * s, .01), (0, .01)], at(0, 0, 0), "#cfdcff", rot, rough=.08)
+    rod(at(0, -.38, 0), at(0, -1.05, 0), .07 * s, INK)
+
+
+def pegboard(px, py, s=1.0):
+    """Tools: read-only instruments on a peg board."""
+    box((2.9 * s, .12 * s, 2.1 * s), (px, py, .1 * s), WHITE, bevel=.04 * s)
+    box((3.1 * s, .7 * s, .12 * s), (px, py, 0), WHITE, bevel=.03 * s)
+    for i in range(11):
+        for j in range(7):
+            x, z = px + (-1.25 + i * .25) * s, (.45 + j * .25) * s
+            rod((x, py - .055 * s, z), (x, py - .068 * s, z), .025 * s, STEEL)
+    f = py - .16 * s
+    magnifier(Matrix.Translation((px - .75 * s, f, 1.55 * s)) @ Matrix.Rotation(math.pi / 2, 4, "X"), s)
+    rod((px + .1 * s, f, 1.9 * s), (px + .1 * s, f, 1.25 * s), .035 * s, STEEL, metal=.9, rough=.3)
+    rod((px + .1 * s, f, 1.25 * s), (px + .1 * s, f, .55 * s), .10 * s, INK)
+    box((.10 * s, .06 * s, 1.35 * s), (px + .75 * s, f, .55 * s), STEEL, metal=.8, rough=.35, bevel=.01)
+    for z in (1.80, 1.35):
+        box((.48 * s, .06 * s, .10 * s), (px + .92 * s, f, z * s), STEEL, metal=.8, rough=.35, bevel=.01)
+
+
+def binder(x, y, h=1.75, color=WHITE, lean=0.0, s=1.0):
+    m = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(lean, 4, "Y")
+    rot, at = m.to_euler(), lambda *p: m @ Vector([v * s for v in p])
+    box((.42 * s, 1.25 * s, h * s), at(0, 0, 0), color, rot, .03 * s)
+    box((.25 * s, .02 * s, .5 * s), at(0, -.635, .95 * h / 1.75), WHITE if color == INK else SOFT, rot, 0)
+    rod(at(0, -.62, .3), at(0, -.645, .3), .08 * s, STEEL, metal=.8, rough=.3)
+
+
+def mat_paper(x, y, w=3.2, d=2.4):
+    box((w, d, .06), (x, y, 0), WHITE, bevel=.03, rough=.7)
+
+
+def tray(x, y, n, rnd, s=1.0):
+    box((2.0 * s, 1.72 * s, .10 * s), (x, y, 0), WHITE)
+    for sx, sy, w, d in ((-.97, 0, .08, 1.52), (0, .81, 2.04, .08), (0, -.81, 2.04, .08)):
+        box((w * s, d * s, .42 * s), (x + sx * s, y + sy * s, 0), WHITE, bevel=.02)
+    for i in range(n):
+        card((x + rnd.gauss(0, .24) * s, y + rnd.gauss(0, .2) * s, (.11 + i * .0165) * s), rnd.gauss(0, .45), (rnd.gauss(0, .03), rnd.gauss(0, .03)), scale=1.1 * s, seed=i % 5)
+
+
+def rack(x, y, s=1.0, units=5):
+    """Production: a small server cabinet."""
+    box((1.7 * s, 1.5 * s, (.3 + units * .42) * s), (x, y, 0), INK, bevel=.05 * s)
+    for i in range(units):
+        z = (.2 + i * .42) * s
+        box((1.46 * s, .05 * s, .32 * s), (x, y - .75 * s, z), "#dfe3ea", bevel=.015)
+        for j in range(4):
+            box((.13 * s, .03 * s, .06 * s), (x + (-.05 + j * .19) * s, y - .775 * s, z + .13 * s), STEEL, bevel=0)
+        rod((x - .55 * s, y - .77 * s, z + .16 * s), (x - .55 * s, y - .80 * s, z + .16 * s), .06 * s, COBALT, rough=.3)
+
+
+def dial(x, y, s=1.0, turn=.6):
+    """A measurement: a round gauge on a stand, tilted to the reader."""
+    m = Matrix.Translation((x, y, 1.0 * s)) @ Matrix.Rotation(math.radians(68), 4, "X")
+    rot, at = m.to_euler(), lambda *p: m @ Vector([v * s for v in p])
+    box((1.1 * s, .7 * s, .12 * s), (x, y + .1 * s, 0), WHITE, bevel=.03 * s)
+    box((.24 * s, .2 * s, .7 * s), (x, y + .12 * s, .1 * s), WHITE, bevel=.03 * s)
+    lathe([(r * s, z * s) for r, z in [(0, -.12), (.86, -.12), (.9, -.06), (.9, .08), (.80, .08), (.80, .02), (0, .02)]], at(0, 0, 0), WHITE, rot)
+    for i in range(9):
+        a = math.radians(210 - i * 30)
+        rod(at(.58 * math.cos(a), .58 * math.sin(a), .035), at(.72 * math.cos(a), .72 * math.sin(a), .035), .02 * s, INK)
+    a = math.radians(90) - turn
+    rod(at(-.15 * math.cos(a), -.15 * math.sin(a), .06), at(.60 * math.cos(a), .60 * math.sin(a), .06), .03 * s, COBALT)
+    lathe([(0, .10 * s), (.09 * s, .10 * s), (.09 * s, 0)], at(0, 0, 0), INK, rot)
+
+
+def balance(x, y, s=1.0, tilt=.10):
+    """Evaluation: the same cases weighed again and again."""
+    lathe([(r * s, z * s) for r, z in [(0, 0), (.5, 0), (.5, .08), (.12, .16), (.07, .3), (.06, 1.7), (.12, 1.76), (0, 1.86)]], (x, y, 0), INK, rough=.4)
+    ends = [Vector((x + k * 1.0 * s, y, (1.66 - k * tilt) * s)) for k in (-1, 1)]
+    rod(ends[0], ends[1], .045 * s, STEEL, metal=.8, rough=.3)
+    for e in ends:
+        p = e - Vector((0, 0, 1.0 * s))
+        for k in range(3):
+            a = 2 * math.pi * k / 3 + .5
+            rod(e, p + Vector((.42 * math.cos(a), .42 * math.sin(a), .06)) * s, .012 * s, INK)
+        lathe([(r * s, z * s) for r, z in [(0, 0), (.38, 0), (.48, .08), (.45, .08), (.36, .03), (0, .03)]], p, WHITE)
+        for i in range(5 if e is ends[1] else 3):
+            card(p + Vector((0, 0, (.04 + i * .02) * s)), .3 * i, scale=.75 * s, thick=.018, seed=i)
+
+
 # --- stage, light, camera ------------------------------------------------------
 def table(pitch=.55, dot=.028):
     me = bpy.data.meshes.new("table")
@@ -319,39 +425,27 @@ def stage(target, width, size, yaw=-20, elev=38, key=2.35, sky=.47):
     r.resolution_x, r.resolution_y, r.resolution_percentage = *size, 100
 
 
-def group(objects, n):
-    """Objects drawn as one: the riso line goes around the group, not around every sheet in it."""
-    for o in objects:
-        o.pass_index = 20000 + n
-
-
-def render(out, anchors, samples=96, scale=100):
-    """Writes <out>.exr (colour, normals, depth, for the finishes) and <out>.json (label anchors)."""
+def render(out, anchors, focus, samples=96, scale=100):
+    """Writes <out>.png, and <out>.json with the label anchors and the square crop used on cards."""
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
     c = sc.cycles
     c.device, c.samples, c.use_denoising, c.denoiser = "CPU", samples, True, "OPENIMAGEDENOISE"
     c.use_adaptive_sampling, c.adaptive_threshold, c.max_bounces, c.seed = True, .03, 5, 7
     sc.view_settings.view_transform = "Standard"
-    vl = sc.view_layers[0]
-    vl.use_pass_normal = vl.use_pass_z = vl.use_pass_object_index = True
     sc.render.resolution_percentage = scale
-    s = sc.render.image_settings
-    s.media_type = "MULTI_LAYER_IMAGE"
-    s.file_format, s.color_depth = "OPEN_EXR_MULTILAYER", "16"
-    for i, o in enumerate(bpy.context.scene.objects):
-        if o.name.startswith(("table", "tape")):
-            o.pass_index = 0
-        elif not o.pass_index:
-            o.pass_index = i + 1
+    sc.render.image_settings.file_format = "PNG"
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    sc.render.filepath = str(out.with_suffix(".exr"))
+    sc.render.filepath = str(out.with_suffix(".png").resolve())
     bpy.context.view_layer.update()
     W, H = sc.render.resolution_x, sc.render.resolution_y
-    pts = {}
-    for k, p in anchors.items():
+
+    def at(p):
         v = world_to_camera_view(sc, sc.camera, Vector(p))
-        pts[k] = [round(v.x * W, 1), round((1 - v.y) * H, 1)]
-    out.with_suffix(".json").write_text(json.dumps({"size": [W, H], "anchors": pts}, indent=1))
+        return [round(v.x * W, 1), round((1 - v.y) * H, 1)]
+    centre, side = focus
+    meta = {"size": [W, H], "anchors": {k: at(p) for k, p in anchors.items()},
+            "focus": [*at(centre), round(side * W / sc.camera.data.ortho_scale)]}
+    out.with_suffix(".json").write_text(json.dumps(meta, indent=1) + "\n")
     bpy.ops.render.render(write_still=True)
