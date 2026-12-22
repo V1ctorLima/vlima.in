@@ -6,10 +6,14 @@ slug: "log-pipeline-map"
 description: "Cheat sheets interativos de operações de segurança, navegáveis com zoom: uma pipeline de ingestão de logs na AWS, depois engenharia de detecção e threat hunting, triagem de alertas e resposta a incidentes, com as ferramentas de cada parte."
 cover: "./cover.pt.svg"
 coverAlt: "Pipeline de logs em resumo: fontes enviadas ou lidas para stream e fila, ETL para OCSF, índices e data lake atrás de RBAC, e então a busca"
+highlight: large
+screenshot: "./screenshot.pt.webp"
+screenshotAlt: "O mapa de ingestão de logs: fontes, coleta, mensageria, processamento, armazenamento e entrega, ligados por setas"
 status: building
 kind: security
 repo: "https://github.com/V1ctorLima/vlima.in"
 demo: "/log-pipeline/"
+demoLabel: "Abrir os mapas"
 posts: []
 ideas: []
 order: 1

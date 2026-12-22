@@ -63,7 +63,7 @@ const ProjectTemplate = ({ data: { mdx: project, posts, ideas }, children, locat
             {ideas.nodes.length > 0 && (
               <section className="project-links">
                 <h2>{t(lang, "projects.ideas")}</h2>
-                <IdeaList ideas={ideas.nodes} lang={lang} compact />
+                <IdeaList ideas={ideas.nodes} lang={lang} />
               </section>
             )}
           </div>

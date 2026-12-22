@@ -26,6 +26,7 @@ const PROJECTS = resolve(process.argv[4] || join(dirname(ROOT), "projects"))
 const STATUSES = ["idea", "exploring", "building", "shipped"]
 const PROJECT_STATUSES = ["planned", "building", "released", "archived"]
 const PROJECT_KINDS = ["security", "tooling", "web"]
+const PROJECT_HIGHLIGHTS = ["large", "medium"]
 const AREAS = ["defense", "offense", "purple", "research"]
 const ILLUSTRATIONS = ["network", "layers", "signal", "orbit", "grid", "funnel", "radar", "pipeline", "shield", "steps", "terminal"]
 const REQUIRED = ["title", "date", "slug", "description", "tags"]
@@ -167,6 +168,18 @@ for (const file of files) {
       if (!page) error(file, `demo "${data.demo}" must be a site path like /some-page/ (the /pt/ version is added for the translation)`)
       else if (!existsSync(join(dirname(PROJECTS), "..", "src", "pages", `${page[1]}.js`))) {
         error(file, `demo "${data.demo}" has no page: add src/pages/${page[1]}.js`)
+      }
+    }
+    // highlight: the size on the projects page; without it the project is one line of the list.
+    if (data.highlight !== undefined && !PROJECT_HIGHLIGHTS.includes(data.highlight)) {
+      error(file, `highlight "${data.highlight}" must be one of: ${PROJECT_HIGHLIGHTS.join(", ")} (or leave it out)`)
+    }
+    if (data.screenshot !== undefined) {
+      const shot = isPt(file) ? "./screenshot.pt.webp" : "./screenshot.webp"
+      if (data.screenshot !== shot) error(file, `screenshot must be "${shot}"`)
+      else if (!existsSync(join(dirname(file), shot))) error(file, `screenshot "${shot}" not found next to it`)
+      if (!data.screenshotAlt || data.screenshotAlt.length < 20) {
+        error(file, "screenshotAlt must describe the screenshot for people who cannot see it")
       }
     }
     if (data.status === "released" && !data.repo) {

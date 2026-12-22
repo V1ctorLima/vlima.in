@@ -3,10 +3,10 @@ import { graphql } from "gatsby"
 
 import Layout from "../components/Layout"
 import Seo from "../components/Seo"
-import IdeaList, { AREAS } from "../components/IdeaList"
+import { AREAS, IdeaRows } from "../components/IdeaList"
 import { localePath, swapLang, t } from "../i18n"
 
-// Ideas: projects and research I want to do, grouped by area; each card shows how far along it is.
+// Ideas: projects and research I want to do, a line each, grouped by area; the chip shows how far along it is.
 const IdeasPage = ({ data, location, pageContext }) => {
   const lang = pageContext.lang || "en"
   const ideas = data.allMdx.nodes
@@ -18,16 +18,15 @@ const IdeasPage = ({ data, location, pageContext }) => {
         <p className="eyebrow">{t(lang, "ideas.eyebrow")}</p>
         <h1 className="page-hero__title">{t(lang, "ideas.title")}</h1>
         <p className="page-hero__lede">{t(lang, "ideas.lede")}</p>
-        <p className="ideas-legend">{t(lang, "ideas.statusHelp")}</p>
       </header>
 
       {groups.map(group => (
         <section key={group.area} className="ideas-group">
           <h2 className="ideas-group__title">{t(lang, `ideas.area.${group.area}`)} <span className="ideas-group__count">{group.ideas.length}</span></h2>
-          <p className="ideas-group__lede">{t(lang, `ideas.areaLede.${group.area}`)}</p>
-          <IdeaList ideas={group.ideas} lang={lang} />
+          <IdeaRows ideas={group.ideas} lang={lang} />
         </section>
       ))}
+      <p className="ideas-legend">{t(lang, "ideas.statusHelp")}</p>
     </Layout>
   )
 }

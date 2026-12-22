@@ -3,14 +3,17 @@ import { graphql } from "gatsby"
 
 import Layout from "../components/Layout"
 import Seo from "../components/Seo"
-import ProjectList, { PROJECT_STATUSES } from "../components/ProjectList"
+import { PROJECT_STATUSES, ProjectCards, ProjectFeature, ProjectRows } from "../components/ProjectList"
 import { localePath, swapLang, t } from "../i18n"
 
-// Projects: what exists or is being built, grouped by status, each linked to posts and ideas.
+// Projects in three sizes, set by `highlight` in the frontmatter: one large with its picture,
+// a few medium cards, and the rest a line each, what is being built or released first.
 const ProjectsPage = ({ data, location, pageContext }) => {
   const lang = pageContext.lang || "en"
   const projects = data.allMdx.nodes
-  const groups = PROJECT_STATUSES.map(status => ({ status, projects: projects.filter(p => p.frontmatter.status === status) })).filter(g => g.projects.length)
+  const sized = size => projects.filter(p => p.frontmatter.highlight === size)
+  const rank = p => PROJECT_STATUSES.indexOf(p.frontmatter.status)
+  const rest = projects.filter(p => !p.frontmatter.highlight).sort((a, b) => rank(a) - rank(b))
 
   return (
     <Layout location={location} wide lang={lang} alternatePath={swapLang("/projects/", lang === "en" ? "pt" : "en")}>
@@ -20,14 +23,13 @@ const ProjectsPage = ({ data, location, pageContext }) => {
         <p className="page-hero__lede">{t(lang, "projects.lede")}</p>
       </header>
 
-      {groups.map(group => (
-        <section key={group.status} className="ideas-group">
-          <h2 className="ideas-group__title">
-            {t(lang, `projects.status.${group.status}`)} <span className="ideas-group__count">{group.projects.length}</span>
-          </h2>
-          <ProjectList projects={group.projects} lang={lang} />
-        </section>
-      ))}
+      {sized("large").map(p => <ProjectFeature key={p.id} project={p} lang={lang} />)}
+      <ProjectCards projects={sized("medium")} lang={lang} />
+
+      <section className="ideas-group">
+        <h2 className="ideas-group__title">{t(lang, "projects.more")} <span className="ideas-group__count">{rest.length}</span></h2>
+        <ProjectRows projects={rest} lang={lang} />
+      </section>
     </Layout>
   )
 }

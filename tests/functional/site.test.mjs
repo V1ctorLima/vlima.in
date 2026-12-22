@@ -142,7 +142,7 @@ test("project pages link the posts and ideas they list, and those link back", ()
   }
 })
 
-test("every project shows its overview figure, in the page's language, on its page and its card", () => {
+test("every project shows its overview figure, in the page's language, on its page and on its medium card", () => {
   for (const p of entries().filter(e => e.collection === "projects")) {
     for (const prefix of ["", "/pt"]) {
       const src = html(`${prefix}/projects/${p.en.data.slug}/index.html`)
@@ -152,8 +152,41 @@ test("every project shows its overview figure, in the page's language, on its pa
       assert.ok(existsSync(join(PUBLIC, img)), `cover ${img} was not built`)
       assert.equal(/\/cover\.pt(-[^/]*)?\.svg$/.test(img), prefix === "/pt", `${prefix || "/"} page shows the other language's cover (${img})`)
       assert.ok((attr(fig.slice(fig.indexOf("<img")), "alt") || "").length >= 20, "the cover needs alt text")
+      if (p.en.data.highlight !== "medium") continue
       const index = html(`${prefix}/projects/index.html`)
       assert.ok(index.includes(`src="${img}"`), `${prefix}/projects/ card for ${p.en.data.slug} has no cover`)
+    }
+  }
+})
+
+test("the projects index has one large project with its screenshot, medium cards and lines", () => {
+  const projects = entries().filter(e => e.collection === "projects")
+  const count = size => projects.filter(p => p.en.data.highlight === size).length
+  for (const [lang, prefix] of [["en", ""], ["pt", "/pt"]]) {
+    const src = html(`${prefix}/projects/index.html`)
+    assert.equal(tags(src, /<article class="project-feature">/g).length, 1)
+    assert.equal(tags(src, /<li class="idea-card">/g).length, count("medium"))
+    assert.equal(tags(src, /class="entry-row entry-row--slim"/g).length, count(undefined))
+    const large = projects.find(p => p.en.data.highlight === "large")
+    const img = (src.match(/class="project-feature__picture"[^>]*>\s*(<img [^>]*>)/) || [])[1]
+    assert.ok(img, `${prefix}/projects/ has no large picture`)
+    assert.ok(existsSync(join(PUBLIC, attr(img, "src"))), "the screenshot was not built")
+    assert.equal(/\/screenshot\.pt(-[^/]*)?\.webp$/.test(attr(img, "src")), lang === "pt", "the screenshot is in the other language")
+    assert.equal(decode(attr(img, "alt")), large[lang].data.screenshotAlt)
+    assert.ok(src.includes(`href="${prefix}/projects/${large.en.data.slug}/"`), "the large project does not link its page")
+  }
+})
+
+test("the ideas index lists every idea on a line, with its description", () => {
+  const ideas = entries().filter(e => e.collection === "ideas")
+  for (const [lang, prefix] of [["en", ""], ["pt", "/pt"]]) {
+    const src = html(`${prefix}/ideas/index.html`)
+    const rows = tags(src, /<a class="entry-row" [\s\S]*?<\/a>/g)
+    assert.equal(rows.length, ideas.length)
+    for (const i of ideas) {
+      const row = rows.find(r => r.includes(`href="${prefix}/ideas/${i.en.data.slug}/"`))
+      assert.ok(row, `${prefix}/ideas/ does not list ${i.en.data.slug}`)
+      assert.ok(decode(row).includes(i[lang].data.description), `${i.en.data.slug} has no description on its line`)
     }
   }
 })
