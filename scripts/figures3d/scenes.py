@@ -1,8 +1,9 @@
 """
-The cover scenes, one per post. Usage: python scripts/figures3d/scenes.py <scene> [scale%] [samples]
+The cover scenes, one per post and per project. Usage: python scripts/figures3d/scenes.py <scene> [scale%] [samples]
 
 Writes renders/<scene>.webp and .json, without text; compose.py adds the labels.
-Each scene returns its label anchors, and the centre and side of the square crop used on cards.
+Each scene returns its label anchors; a post's scene also returns the centre and side of the square
+crop used in the lists.
 """
 import json
 import math
@@ -319,14 +320,294 @@ def queue():
     return A, ((13.0, .6, 1.0), 9.5)
 
 
-SCENES = {"why": why, "anatomy": anatomy, "roles": roles, "pipeline": pipeline, "lifecycle": lifecycle, "queue": queue}
+# --- projects ---------------------------------------------------------------
+def maps():
+    """Security operations maps: a folded map with a route, pins, and a glass that zooms in."""
+    table()
+    A = {}
+    w, h, z = 2.3, 4.4, .42
+    names = ("ingest", "detect", "triage", "respond")
+    for i in range(4):                          # four panels of a folded sheet
+        a, b = (0, z) if i % 2 == 0 else (z, 0)
+        x = -4.6 + i * w
+        tilt = math.atan2(a - b, w)
+        m = Matrix.Translation((x + w / 2, 0, (a + b) / 2 + .02)) @ Matrix.Rotation(tilt, 4, "Y")
+        box((math.hypot(w, z), h, .04), m.to_translation(), "#fbfbf8" if i % 2 else SOFT, m.to_euler(), 0, rough=.8)
+        at = lambda p: m @ Vector((*p, .045))
+        for u, v, bw, bh, c in ((-.45, 1.3, .8, .42, WHITE), (.45, .55, .8, .42, INK if i == 1 else WHITE), (-.4, -.35, .8, .42, COBALT if i == 2 else WHITE), (.4, -1.25, .8, .42, WHITE)):
+            box((bw, bh, .10), at((u, v)), c, m.to_euler(), .02)
+        for p, q in (((-.45, 1.05), (.35, .8)), ((.45, .3), (-.35, -.1)), ((-.4, -.6), (.35, -1.0))):
+            rod(at(p), at(q), .025, COBALT)
+        A[names[i]] = (x + w / 2, -h / 2, 0)
+        px, py = at((.75, 1.6)).x, at((.75, 1.6)).y
+        zz = at((.75, 1.6)).z
+        rod((px, py, zz), (px, py, zz + .75), .025, STEEL, metal=.8, rough=.3)
+        lathe([(.17 * math.sin(t), .17 * math.cos(t)) for t in [math.pi * k / 14 for k in range(15)]], (px, py, zz + .85), MARKER, rough=.3)
+    magnifier(Matrix.Translation((1.4, -.35, 1.25)) @ Matrix.Rotation(.75, 4, "Z") @ Matrix.Rotation(-.22, 4, "X"), 2.4)
+    stage((0, -.35, .4), 13.6, (1600, 940))
+    return A
+
+
+def dedup():
+    """Duplicate alerts with MinHash: a pile goes through the machine and comes out as twelve."""
+    data = json.loads(Path(__file__).with_name("minhash_groups.json").read_text())
+    rnd = random.Random(3)
+    table()
+    A = {}
+    for i in range(520):
+        r, a = abs(rnd.gauss(0, .85)), rnd.uniform(0, 2 * math.pi)
+        top = max(0, 1.35 * math.exp(-r * r / 1.3))
+        card((-6.2 + r * math.cos(a), r * math.sin(a), .006 + rnd.random() * top), rnd.uniform(0, 3), (rnd.gauss(0, .16), rnd.gauss(0, .16)), seed=i % 5)
+    A["before"] = (-6.2, -2.0, 0)
+    z = belt(-3.9, 2.2, 0, 1.15)
+    sorter(-1.2)
+    for x, k in ((-3.3, 1), (.4, 2), (1.5, 3)):
+        card((x, 0, z), rnd.uniform(-.1, .1), scale=1.1, seed=k)
+    A["machine"] = (-1.2, -1.05, 0)
+    for k, n in enumerate(data["normalised"]["sizes"]):
+        x, y = 4.2 + (k % 4) * 1.15, 1.35 - (k // 4) * 1.25
+        for i in range(n // 8):
+            last = i == n // 8 - 1
+            card((x + rnd.gauss(0, .02), y + rnd.gauss(0, .02), i * .03), rnd.gauss(0, .04), thick=.027, seed=i % 5, **(dict(base=MARKER, head=INK) if last else {}))
+    A["after"] = (5.9, -1.75, 0)
+    tape([(2.6, 0), (3.4, 0)])
+    stage((.1, -.3, .5), 18.2, (1600, 860))
+    return A
+
+
+def atlas():
+    """Supply-chain attack atlas: every attack is a chain of steps, and chains share steps."""
+    table()
+    A = {}
+    shared = 2
+    for r in range(3):
+        y = 2.6 - r * 2.2
+        n = 5
+        for i in range(n):
+            x = -5.2 + i * 2.4 + r * .35
+            hot = i == shared
+            crate(x, y, 0, 1.15, COBALT if hot else WHITE, "#c2410c" if i == n - 1 else None)
+            if i < n - 1:                       # two links of chain
+                for k in range(3):
+                    m = Matrix.Translation((x + .82 + k * .38, y, .42)) @ Matrix.Rotation(math.pi / 2 * (k % 2) + .3, 4, "X")
+                    ring(m.to_translation(), .20, .045, STEEL, m.to_euler(), metal=.9, rough=.3)
+    A["first"] = (-5.2 + .7, 2.6 - 4.4 - .6, 0)
+    A["shared"] = (-5.2 + 4.8 + .7, 2.6 - 4.4 - .6, 0)
+    A["victim"] = (-5.2 + 9.6 + .7, 2.6 - 4.4 - .6, 0)
+    stage((.1, .1, .4), 15.0, (1600, 980))
+    return A
+
+
+def lab():
+    """Agentic SOC lab: the whole loop on one board, started by one button."""
+    rnd = random.Random(12)
+    table()
+    A = {}
+    box((13.6, 5.6, .16), (.9, .2, 0), WHITE, bevel=.06, rough=.7)
+    button(-7.6, -1.2, 1.15)
+    A["button"] = (-7.6, -2.1, 0)
+    curve([(-6.8, -1.1, .08), (-6.5, -1.3, .06), (-6.2, -1.0, .06), (-5.85, -1.1, .07)], .06, COBALT, rough=.4)
+    up = Matrix.Translation((0, 0, .16))
+    before = set(bpy.context.scene.objects)
+    tray(-4.3, .3, 40, rnd)
+    sorter(-1.4, .3)
+    card((1.75, -.3, .006), .05, scale=1.5, seed=4)
+    desk_lamp(.45, 1.15, (1.75, -.3, 0), 1.25, 150)
+    box((2.0, 1.6, .05), (5.4, -.1, 0), "#fbfbf8", bevel=.02)
+    card((5.3, -.25, .055), .06, scale=1.6, seed=1, base="#fbfbf8", head=INK)
+    stamp((5.5, .05, .08), 1.1, .18)
+    for o in set(bpy.context.scene.objects) - before:
+        o.matrix_world = up @ o.matrix_basis
+    for a, b in ((-3.0, -2.45), (-.3, .1), (3.1, 4.1)):
+        tape([(a, .2 if a < 0 else -.3), (b, .2 if a < 0 else -.3)], z=.165)
+    tape([(5.4, -1.35), (5.4, -2.0), (-4.3, -2.0), (-4.3, -1.0)], dash=(.14, .14), width=.07, z=.165)
+    for k, x in (("logs", -4.3), ("detections", -1.4), ("agent", 1.75), ("analyst", 5.4)):
+        A[k] = (x, -2.6, .16)
+    stage((-.35, -.4, .5), 18.0, (1600, 900))
+    return A
+
+
+def bilingual():
+    """Bilingual starter: one text, two pages, and the switch between them."""
+    table()
+    A = {}
+    for sgn, word, k in ((-1, "EN", 1), (1, "PT", 2)):
+        x = sgn * 3.3
+        m = standing(x, .6, 1.75, 0) @ Matrix.Rotation(math.radians(-12), 4, "X")
+        sheet(m, 3.0, 3.3, 6, COBALT if sgn < 0 else "#e0a800", seed=k)
+        box((3.2, .8, .16), (x, .35, 0), WHITE, bevel=.04)
+        letters(word, Matrix.Translation((x, -1.55, .10)) @ Matrix.Rotation(math.radians(20), 4, "X"), 1.15, COBALT if sgn < 0 else MARKER, .10)
+        A["en" if sgn < 0 else "pt"] = (x, -2.2, 0)
+    box((1.9, .95, .30), (0, -.7, 0), WHITE, bevel=.14)     # the switch
+    box((1.6, .62, .06), (0, -.7, .28), INK, bevel=.02)
+    lathe([(0, .52), (.24, .52), (.28, .48), (.28, .30), (0, .30)], (-.42, -.7, .02), COBALT, rough=.3)
+    A["switch"] = (0, -1.2, 0)
+    stage((0, -.1, .9), 13.4, (1600, 960), yaw=-14)
+    return A
+
+
+def starter():
+    """Detection-as-code starter: an open kit with rules, tests and a gate."""
+    rnd = random.Random(2)
+    table()
+    A = {}
+    # The open box
+    for x, y, w, d in ((-3.6, 1.5, 4.6, .14), (-3.6, -1.5, 4.6, .14), (-5.85, 0, .14, 3.0), (-1.35, 0, .14, 3.0)):
+        box((w, d, 1.2), (x, y, 0), WHITE, bevel=.03)
+    box((4.6, 3.1, .10), (-3.6, 0, 0), WHITE)
+    box((4.6, 1.5, .10), (-3.6, 2.15, 1.05), WHITE, (.55, 0, 0), .03)
+    for x in (-4.35, -2.85):
+        box((.06, 2.9, 1.0), (x, 0, .1), LINE, bevel=0)
+    for i in range(15):                         # rules, tests, a spare gauge
+        box((1.1, .03, 1.15 + (.18 if i in (4, 10) else 0)), (-5.1, 1.2 - i * .16, .12), SOFT if i not in (4, 10) else COBALT, (rnd.uniform(.05, .16), 0, 0), 0, rough=.8)
+        box((1.1, .03, 1.15), (-3.6, 1.2 - i * .16, .12), "#fbfbf8" if i % 3 else INK, (rnd.uniform(.05, .16), 0, 0), 0, rough=.8)
+    for i in range(4):
+        rod((-2.35, .9 - i * .6, .1), (-1.85, .9 - i * .6, 1.75), .11, INK if i % 2 else STEEL, rough=.4)
+    A["tests"] = (-3.6, -1.6, 0)
+    # What it builds: a rule through a gate
+    z = belt(1.4, 6.6, -.2, 1.15)
+    x = 3.9
+    for sy in (-1, 1):
+        box((.7, .26, 1.6), (x, -.2 + sy * .86, 0), WHITE, bevel=.03)
+    box((.8, 2.06, .55), (x, -.2, 1.5), WHITE, bevel=.06)
+    for k in range(3):
+        rod((x + (k - 1) * .22, -1.23, 1.77), (x + (k - 1) * .22, -1.27, 1.77), .075, COBALT, rough=.35)
+    for x, k in ((2.1, 1), (5.4, 2)):
+        card((x, -.2, z), rnd.uniform(-.08, .08), scale=1.25, seed=k)
+    A["ci"] = (3.9, -1.25, 0)
+    tape([(-.95, -.2), (.9, -.2)])
+    stage((.2, .1, .6), 15.4, (1600, 900))
+    return A
+
+
+def figures():
+    """Figures as code: one page of code in, the same chart out twice."""
+    table()
+    A = {}
+    m = Matrix.Translation((-5.4, -.2, .02))
+    sheet(m, 2.7, 3.4, 9, COBALT, "#1b2436", seed=5)
+    A["code"] = (-5.4, -1.95, 0)
+    tape([(-3.8, -.1), (-2.7, -.1)])
+    sorter(-1.4, -.1)
+    A["kit"] = (-1.4, -1.15, 0)
+    for k, (x, y) in enumerate(((2.9, 2.7), (4.9, -2.3))):
+        tape([(-.2, .35 if k == 0 else -.7), (x - 2.0, y - (.7 if k == 0 else -.5))])
+        box((3.6, 2.5, .08), (x, y, 0), "#fbfbf8", bevel=.03)
+        for i, h in enumerate((1.7, 1.15, .75, .35)):
+            box((.5, .5, h), (x - 1.15 + i * .76, y + .25, .08), COBALT if i == 3 else SOFT, bevel=.02)
+        box((3.0, .04, .02), (x, y - .1, .08), INK, bevel=0)
+        A["en" if k == 0 else "pt"] = (x, y - 1.25, 0)
+    stage((.1, .1, .5), 16.8, (1600, 1040))
+    return A
+
+
+def links():
+    """Platform icons for links: a plain link gets the token of the place it goes to."""
+    table()
+    A = {}
+    for i, c in enumerate((INK, "#c2410c", COBALT)):
+        y = 1.7 - i * 1.75
+        box((5.4, 1.15, .16), (2.4, y, 0), WHITE, bevel=.05)
+        for k, w in enumerate((2.6, 1.7)):
+            box((w, .13, .02), (1.35 + w / 2, y + .2 - k * .4, .16), COBALT if k == 0 else "#a4adbd", bevel=0)
+        up = .55 if i == 1 else 0
+        lathe([(0, .16), (.40, .16), (.42, .14), (.42, .02), (.40, 0), (0, 0)], (.55, y, .16 + up), c, rough=.35)
+        ring((.55, y, .32 + up), .26, .035, "#f3f3f0", rough=.4)
+        for a, b in (((4.35, y - .17), (4.68, y + .17)), ((4.42, y + .17), (4.70, y + .17)), ((4.68, y - .10), (4.68, y + .17))):
+            rod((*a, .20), (*b, .20), .035, INK)
+    for k in range(3):                          # the link itself
+        m = Matrix.Translation((-4.3 + k * 1.15, .1 + k * .12, .75)) @ Matrix.Rotation(math.pi / 2 * (k % 2) + .25, 4, "X")
+        o = ring(m.to_translation(), .62, .17, STEEL if k != 1 else COBALT, m.to_euler(), metal=.7 if k != 1 else 0, rough=.3)
+        o.scale = (1.3, .8, 1)
+    A["link"] = (-3.1, -1.2, 0)
+    A["token"] = (2.4, -2.45, 0)
+    tape([(-1.6, 0), (-.6, 0)])
+    stage((-.2, -.2, .4), 12.8, (1600, 920))
+    return A
+
+
+def stats():
+    """Profile stats cards: two gauges on the desk, fed at build time, with a snapshot in the drawer."""
+    table()
+    A = {}
+    for k, x in enumerate((.6, 4.6)):
+        m = standing(x, .7, 1.45) @ Matrix.Rotation(math.radians(-12), 4, "X")
+        rot = m.to_euler()
+        box((3.2, 2.5, .12), m.to_translation(), "#fbfbf8", rot, .05)
+        box((3.3, .8, .16), (x, .5, 0), WHITE, bevel=.04)
+        box((1.2, .16, .02), m @ Vector((-.75, .92, .12)), INK, rot, 0)
+        if k == 0:
+            for i, h in enumerate((.4, .7, .55, .95, 1.2)):
+                box((.32, h, .10), m @ Vector((-1.05 + i * .52, -.95 + h / 2, .12)), COBALT if i == 4 else SOFT, rot, .02)
+        else:
+            for i in range(5):
+                for j in range(4):
+                    box((.34, .30, .07), m @ Vector((-1.0 + i * .5, -.85 + j * .42, .12)), (SOFT, "#9db4f5", COBALT, "#e6e8ec")[(i * 3 + j * 2 + i * j) % 4], rot, .015)
+        A[("h1", "gh")[k]] = (x, -.1, 0)
+    sorter(-5.3, .3)
+    A["build"] = (-5.3, -.75, 0)
+    tape([(-4.1, .1), (-1.5, .1)])
+    box((1.7, 1.4, .75), (-2.7, -3.2, 0), WHITE, bevel=.04)          # the snapshot, kept in a drawer
+    box((1.4, .9, .06), (-2.7, -3.9, .42), WHITE, bevel=.01)
+    box((1.5, .08, .5), (-2.7, -4.35, .12), "#e6e8ec", bevel=.02)
+    rod((-2.7, -4.38, .36), (-2.7, -4.48, .36), .06, INK)
+    for i in range(3):
+        card((-2.7, -3.92, .50 + i * .03), .05 * i, scale=1.2, seed=i, thick=.02)
+    A["snapshot"] = (-2.7, -4.45, 0)
+    tape([(-2.7, -1.75), (-2.7, -.15)], dash=(.2, .14))
+    stage((-.2, -.6, .7), 15.6, (1600, 980))
+    return A
+
+
+def site():
+    """This site: a page passes its checks and goes live on a screen."""
+    rnd = random.Random(1)
+    table()
+    A = {}
+    sheet(Matrix.Translation((-7.0, .15, .02)), 1.7, 2.2, 5, COBALT, seed=1)
+    sheet(Matrix.Translation((-6.6, -.25, .08)) @ Matrix.Rotation(-.12, 4, "Z"), 1.7, 2.2, 5, "#e0a800", seed=2)
+    A["page"] = (-6.8, -1.4, 0)
+    z = belt(-5.2, 2.0, 0, 1.15)
+    for i in range(4):
+        x = -4.0 + i * 1.55
+        for sy in (-1, 1):
+            box((.5, .26, 1.5), (x, sy * .86, 0), WHITE, bevel=.03)
+        box((.6, 2.06, .5), (x, 0, 1.4), WHITE, bevel=.06)
+        rod((x, -1.03, 1.65), (x, -1.08, 1.65), .11, COBALT, rough=.3)
+        if i < 3:
+            card((x + .78, 0, z), rnd.uniform(-.05, .05), scale=.85, seed=i)
+    A["checks"] = (-1.7, -1.05, 0)
+    tape([(2.35, 0), (3.25, 0)])
+    m = standing(5.6, .7, 1.95) @ Matrix.Rotation(math.radians(-6), 4, "X")   # the live site
+    rot = m.to_euler()
+    box((4.3, 2.9, .16), m.to_translation(), INK, rot, .08)
+    box((4.0, 2.6, .02), m @ Vector((0, 0, .15)), "#fbfbf8", rot, 0)
+    box((4.0, .3, .02), m @ Vector((0, 1.15, .165)), "#e6e8ec", rot, 0)
+    box((1.5, .22, .02), m @ Vector((-1.0, .68, .165)), MARKER, rot, 0)
+    for k, w in enumerate((1.9, 1.7, 1.85, 1.4)):
+        box((w, .07, .02), m @ Vector((-1.75 + w / 2, .3 - k * .24, .165)), "#7b8699", rot, 0)
+    box((1.2, 1.25, .02), m @ Vector((1.15, .15, .165)), SOFT, rot, 0)
+    box((1.0, .09, .02), m @ Vector((-1.25, -.85, .165)), COBALT, rot, 0)
+    box((.5, .3, .8), (5.6, .95, .1), STEEL, bevel=.03)
+    box((1.9, 1.1, .10), (5.6, .8, 0), STEEL, bevel=.04)
+    A["live"] = (5.6, .1, 0)
+    stage((-.05, .1, .8), 18.2, (1600, 920))
+    return A
+
+
+SCENES = {
+    "why": why, "anatomy": anatomy, "roles": roles, "pipeline": pipeline, "lifecycle": lifecycle, "queue": queue,
+    "maps": maps, "dedup": dedup, "atlas": atlas, "lab": lab, "bilingual": bilingual, "starter": starter,
+    "figures": figures, "links": links, "stats": stats, "site": site,
+}
 
 if __name__ == "__main__":
     name = sys.argv[1]
     scale = int(sys.argv[2]) if len(sys.argv) > 2 else 100
     samples = int(sys.argv[3]) if len(sys.argv) > 3 else 96
     reset()
-    anchors, focus = SCENES[name]()
+    made = SCENES[name]()
+    anchors, focus = made if isinstance(made, tuple) else (made, None)
     render(OUT / name, anchors, focus, samples, scale)
     png = OUT / f"{name}.png"
     Image.open(png).convert("RGB").save(OUT / f"{name}.webp", quality=84, method=6)

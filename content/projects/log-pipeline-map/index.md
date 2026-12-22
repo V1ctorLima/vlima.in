@@ -5,7 +5,7 @@ updated: "2026-12-21"
 slug: "log-pipeline-map"
 description: "Interactive cheat sheets of security operations you zoom between: a log ingestion pipeline on AWS, then detection engineering and threat hunting, alert triage and incident response, with the tools that play each part."
 cover: "./cover.svg"
-coverAlt: "Log pipeline at a glance: sources pushed or pulled into a stream and queue, ETL to OCSF, indexes and a data lake behind RBAC, then search"
+coverAlt: "A folded paper map with four panels of connected boxes, a yellow pin on each and a magnifying glass zooming into one"
 highlight: large
 screenshot: "./screenshot.webp"
 screenshotAlt: "The log ingestion map: sources, collection, messaging, processing, storage and delivery, joined by arrows"
@@ -20,9 +20,13 @@ order: 1
 tags: [logging, data-pipeline, aws, siem, detection-engineering, threat-hunting, incident-response]
 ---
 
+import overview from "./figure-1-overview.svg"
+
 ## What it is
 
 A reference for how security logs should travel, drawn as [an interactive map](/log-pipeline/). Every box is one part of the pipeline: where events are born, how they are collected (pushed by agents and webhooks, or pulled from S3 and vendor APIs), the stream and the queue that buffer them, the ETL that parses, normalizes to OCSF, cleans, filters and enriches them, the indexes and the data lake they land in, and the access control in front of every read.
+
+<Figure src={overview} n={1} alt="Log pipeline at a glance: sources pushed or pulled into a stream and queue, ETL to OCSF, indexes and a data lake behind RBAC, then search" caption="The ingestion map in short. The live page opens every box." />
 
 The map fills the screen. Walk through it stage by stage and it zooms into each one; hover over or click a box to see what it does, the best practices, the classic mistake and what I have written about it on this blog. Follow a source to light up the path its logs take, choose a role to see which indexes it can read, or follow one console login from CloudTrail to the hand-off to detection.
 

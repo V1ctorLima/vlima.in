@@ -142,6 +142,12 @@ test("project pages link the posts and ideas they list, and those link back", ()
   }
 })
 
+test("the home page shows its focus in three 8-bit scenes", () => {
+  for (const prefix of ["", "/pt"]) {
+    assert.equal(tags(html(`${prefix}/index.html`), /<svg class="pixel-scene"/g).length, 3)
+  }
+})
+
 test("every post opens with its 3D cover, in the page's language", () => {
   for (const p of entries().filter(e => e.collection === "blog")) {
     for (const [prefix, e] of [["", p.en], ["/pt", p.pt]]) {

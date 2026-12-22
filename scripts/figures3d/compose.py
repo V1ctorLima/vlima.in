@@ -1,8 +1,8 @@
 """
-Writes every post's cover from the renders: python scripts/figures3d/compose.py
+Writes the cover of every post and project from the renders: python scripts/figures3d/compose.py
 
-  cover.svg, cover.pt.svg   the picture with its labels, for the top of the post
-  card.webp                 a square crop without text, for the lists and the social card
+  cover.svg, cover.pt.svg   the picture with its labels, for the top of the page
+  card.webp                 a square crop without text, for the post lists and social cards
 
 The labels are text over one shared render, so a wording change does not need Blender. On a phone the
 secondary lines go away and the names grow: an SVG used as an image answers to its own width.
@@ -20,15 +20,25 @@ from fontTools.ttLib import TTFont
 from PIL import Image
 
 HERE = Path(__file__).parent
-BLOG = HERE.parents[1] / "content" / "blog"
+CONTENT = HERE.parents[1] / "content"
 INK, COBALT, SOFT = "#0e1525", "#1a44bd", "#2b3445"
-POSTS = {
-    "queue": "2025/06/29-alert-similarity",
-    "why": "2026/12/02-why-the-agentic-soc",
-    "anatomy": "2026/12/06-anatomy-of-an-agentic-triage-pipeline",
-    "roles": "2026/12/10-new-roles-for-the-agentic-soc",
-    "pipeline": "2026/12/14-detection-as-code-from-scratch",
-    "lifecycle": "2026/12/16-detection-engineering-in-the-age-of-agents",
+COVERS = {
+    "queue": "blog/2025/06/29-alert-similarity",
+    "why": "blog/2026/12/02-why-the-agentic-soc",
+    "anatomy": "blog/2026/12/06-anatomy-of-an-agentic-triage-pipeline",
+    "roles": "blog/2026/12/10-new-roles-for-the-agentic-soc",
+    "pipeline": "blog/2026/12/14-detection-as-code-from-scratch",
+    "lifecycle": "blog/2026/12/16-detection-engineering-in-the-age-of-agents",
+    "maps": "projects/log-pipeline-map",
+    "dedup": "projects/alert-dedup-minhash",
+    "atlas": "projects/supply-chain-atlas",
+    "lab": "projects/agentic-soc-lab",
+    "bilingual": "projects/bilingual-gatsby-starter",
+    "starter": "projects/detection-as-code-starter",
+    "figures": "projects/figures-as-code",
+    "links": "projects/platform-link-icons",
+    "stats": "projects/profile-stats-cards",
+    "site": "projects/vlima-in",
 }
 
 
@@ -151,21 +161,97 @@ def queue(c):
     number("stories", str(len(norm)), T("normalised", "após normalizar"), T("one per attack story", "um por história de ataque"), dx=-8, dy=4)
 
 
+def maps(c):
+    T = c.T
+    c.label("ingest", T("Ingestion", "Ingestão"), T("logs in", "logs entrando"), dy=26, dx=10)
+    c.label("detect", T("Detection", "Detecção"), T("rules and hunts", "regras e caçadas"), dy=26, dx=10)
+    c.label("triage", T("Triage", "Triagem"), T("what is it?", "o que é isso?"), dy=26, dx=10)
+    c.label("respond", T("Response", "Resposta"), T("contain and learn", "conter e aprender"), dy=26, dx=10)
+
+
+def dedup(c):
+    T = c.T
+    d = json.loads((HERE / "minhash_groups.json").read_text())
+    total = f"{d['n_alerts']:,}" if c.lang == "en" else f"{d['n_alerts']:,}".replace(",", ".")
+    c.label("before", T(f"{total} alerts", f"{total} alertas"), T("synthetic queue", "fila sintética"), dy=46, size=17)
+    c.label("machine", "MinHash + LSH", T("no model, no GPU", "sem modelo, sem GPU"), dy=24, dx=12)
+    c.label("after", T(f"{len(d['normalised']['sizes'])} groups", f"{len(d['normalised']['sizes'])} grupos"), T("one per attack story", "um por história de ataque"), dy=26, size=17, fill=COBALT)
+
+
+def atlas(c):
+    T = c.T
+    c.label("first", T("First step", "Primeiro passo"), T("a package, a token", "um pacote, um token"), dy=36, dx=6)
+    c.label("shared", T("Shared step", "Passo em comum"), T("where a detection pays off", "onde uma detecção rende mais"), dy=38, dx=10, fill=COBALT, size=17)
+    c.label("victim", T("Victim", "Vítima"), T("what the chain reaches", "aonde a cadeia chega"), dy=26, dx=-6)
+
+
+def lab(c):
+    T = c.T
+    c.label("button", T("One command", "Um comando"), T("brings it all up", "sobe tudo"), dy=26, dx=8, fill=COBALT)
+    c.label("logs", "Logs", T("replayed attacks", "ataques reproduzidos"), dy=30, dx=8)
+    c.label("detections", T("Detections", "Detecções"), T("a few good rules", "poucas e boas regras"), dy=30, dx=8)
+    c.label("agent", T("Agent", "Agente"), T("read-only tools", "ferramentas só leitura"), dy=30, dx=8)
+    c.label("analyst", T("Analyst", "Analista"), T("accepts or rejects", "aceita ou rejeita"), dy=30, dx=8)
+
+
+def bilingual(c):
+    T = c.T
+    c.label("en", T("English", "Inglês"), "index.md", dy=22)
+    c.label("switch", T("Same page", "Mesma página"), T("one switch", "um botão"), dy=26, dx=6)
+    c.label("pt", T("Portuguese", "Português"), "index.pt.md", dy=22)
+
+
+def starter(c):
+    T = c.T
+    c.label("tests", T("Rules, tests and tools", "Regras, testes e ferramentas"), T("in one repository", "num repositório só"), dy=42, dx=14)
+    c.label("ci", "CI", T("ready on the first afternoon", "pronto na primeira tarde"), dy=26, dx=8, fill=COBALT, size=17)
+
+
+def figures(c):
+    T = c.T
+    c.label("code", T("One description", "Uma descrição"), "build.py", dy=26, dx=8)
+    c.label("kit", "figkit", T("standard library only", "só biblioteca padrão"), dy=26, dx=14)
+    c.label("en", T("English", "Inglês"), "figure.svg", dy=24, dx=-10)
+    c.label("pt", T("Portuguese", "Português"), "figure.pt.svg", dy=26, dx=6)
+
+
+def links(c):
+    T = c.T
+    c.label("link", T("A plain link", "Um link comum"), T("in Markdown", "no Markdown"), dy=30, dx=0)
+    c.label("token", T("An icon that says where it goes", "Um ícone que diz aonde ele vai"), T("GitHub, arXiv, MITRE...", "GitHub, arXiv, MITRE..."), dy=30, dx=0, fill=COBALT)
+
+
+def stats(c):
+    T = c.T
+    c.label("build", T("Build", "Build"), T("reads the public APIs", "lê as APIs públicas"), dy=26, dx=10)
+    c.label("h1", "HackerOne", dy=26, dx=6)
+    c.label("gh", "GitHub", dy=26, dx=6)
+    c.label("snapshot", "Snapshot", T("used when an API fails", "usado quando uma API falha"), dy=26, dx=6)
+
+
+def site(c):
+    T = c.T
+    c.label("page", T("A page", "Uma página"), T("in two languages", "em dois idiomas"), dy=26, dx=6)
+    c.label("checks", T("Four checks", "Quatro checagens"), T("on every pull request", "em todo pull request"), dy=30, dx=10)
+    c.label("live", "vlima.in", T("the merge is the deploy", "o merge é o deploy"), dy=30, dx=6, fill=COBALT, size=17)
+
+
 def cover_alt(file):
     return re.search(r'^coverAlt: "(.+)"$', file.read_text(encoding="utf-8"), re.M).group(1)
 
 
 if __name__ == "__main__":
-    for scene, folder in POSTS.items():
-        d = BLOG / folder
+    for scene, folder in COVERS.items():
+        d = CONTENT / folder
         for lang, name in (("en", ""), ("pt", ".pt")):
             c = Cover(scene, lang)
             globals()[scene](c)
             c.save(d / f"cover{name}.svg", cover_alt(d / f"index{name}.md"))
         meta = json.loads((HERE / "renders" / f"{scene}.json").read_text())
-        x, y, side = meta["focus"]
-        img = Image.open(HERE / "renders" / f"{scene}.webp").convert("RGB")
-        side = min(side, *img.size)
-        x0, y0 = (int(min(max(v - side / 2, 0), m - side)) for v, m in zip((x, y), img.size))
-        img.crop((x0, y0, x0 + side, y0 + side)).resize((600, 600), Image.LANCZOS).save(d / "card.webp", quality=84, method=6)
+        if "focus" in meta:
+            x, y, side = meta["focus"]
+            img = Image.open(HERE / "renders" / f"{scene}.webp").convert("RGB")
+            side = min(side, *img.size)
+            x0, y0 = (int(min(max(v - side / 2, 0), m - side)) for v, m in zip((x, y), img.size))
+            img.crop((x0, y0, x0 + side, y0 + side)).resize((600, 600), Image.LANCZOS).save(d / "card.webp", quality=84, method=6)
         print(folder, (d / "cover.svg").stat().st_size // 1024, "KB")

@@ -1,11 +1,11 @@
 """
-Cover figures for the project pages: one per project, in English and
+Overview figures for the project pages: one per project, in English and
 Portuguese. Each one is the project at a glance: the result for a project that
 has one (a chart), or what it looks like and how it works for one that is still
 planned (a screen or a diagram). Built by build.py; see docs/FIGURES.md.
 
-Every cover is cover.svg (cover.pt.svg) next to the project's index.md, and the
-project's frontmatter points to it with `cover:`.
+Every figure is figure-1-overview.svg (.pt.svg) next to the project's index.md,
+which shows it in the text. The cover at the top is a 3D scene (scripts/figures3d).
 """
 import json
 from pathlib import Path
@@ -18,7 +18,7 @@ HERE = Path(__file__).resolve().parent
 
 
 def out(slug, lang):
-    return PROJECTS / slug / ("cover.pt.svg" if lang == "pt" else "cover.svg")
+    return PROJECTS / slug / ("figure-1-overview.pt.svg" if lang == "pt" else "figure-1-overview.svg")
 
 
 def window(c, x, y, w, h, title):

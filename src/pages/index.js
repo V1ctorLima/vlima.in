@@ -7,7 +7,7 @@ import GitHubCard from "../components/GitHubCard"
 import Layout from "../components/Layout"
 import Seo from "../components/Seo"
 import PostCard from "../components/PostCard"
-import Illustration from "../components/Illustration"
+import PixelScene from "../components/PixelScene"
 import IdeaList from "../components/IdeaList"
 import { GitHubIcon, LinkedInIcon, RssIcon, HackerOneIcon } from "../components/Icons"
 import { localePath, swapLang, t } from "../i18n"
@@ -44,14 +44,14 @@ const INTRO = {
 
 const FOCUS = {
   en: [
-    { title: "Agentic triage", body: "Agents that investigate every alert, people who own every decision, and the roles that appear between them.", motif: "network" },
-    { title: "Detection as code", body: "Detections as software: in git, tested in CI, shipped by merge and measured in production.", motif: "layers" },
-    { title: "Threat hunting & research", body: "From a hypothesis to a hunt to a rule that fires next time, with data and notebooks for the noisy parts.", motif: "signal" },
+    { title: "Agentic triage", body: "Agents that investigate every alert, people who own every decision, and the roles that appear between them.", scene: "triage" },
+    { title: "Detection as code", body: "Detections as software: in git, tested in CI, shipped by merge and measured in production.", scene: "code" },
+    { title: "Threat hunting & research", body: "From a hypothesis to a hunt to a rule that fires next time, with data and notebooks for the noisy parts.", scene: "hunting" },
   ],
   pt: [
-    { title: "Triagem com agentes", body: "Agentes que investigam cada alerta, pessoas donas de cada decisão, e os papéis que surgem entre eles.", motif: "network" },
-    { title: "Detecção como código", body: "Detecções tratadas como software: no git, testadas no CI, publicadas por merge e medidas em produção.", motif: "layers" },
-    { title: "Threat hunting e pesquisa", body: "De uma hipótese a uma caçada a uma regra que dispara da próxima vez, com dados e notebooks para as partes ruidosas.", motif: "signal" },
+    { title: "Triagem com agentes", body: "Agentes que investigam cada alerta, pessoas donas de cada decisão, e os papéis que surgem entre eles.", scene: "triage" },
+    { title: "Detecção como código", body: "Detecções tratadas como software: no git, testadas no CI, publicadas por merge e medidas em produção.", scene: "code" },
+    { title: "Threat hunting e pesquisa", body: "De uma hipótese a uma caçada a uma regra que dispara da próxima vez, com dados e notebooks para as partes ruidosas.", scene: "hunting" },
   ],
 }
 
@@ -101,7 +101,7 @@ const IndexPage = ({ data, location, pageContext }) => {
           {FOCUS[lang].map(item => (
             <div className="focus-card" key={item.title}>
               <div className="focus-card__art">
-                <Illustration seed={item.title} motif={item.motif} />
+                <PixelScene name={item.scene} />
               </div>
               <h3>{item.title}</h3>
               <p>{item.body}</p>

@@ -88,10 +88,16 @@ Portuguese too. Write the figure function with `T = tr(lang)` and
 and call it with `"pt"` in `build.py`: the file is saved as
 `figure-N-name.pt.svg` next to the English one, and `index.pt.md` imports it.
 
-## Project covers
+## Covers
 
-Every project in `content/projects/` has one cover, `cover.svg` and `cover.pt.svg`, drawn in
-`scripts/figures/projects.py` (800 px wide, same card and colours). A cover is the project at a
+The cover at the top of a post or a project is a 3D scene, not a figure from this kit: see
+`scripts/figures3d/README.md`.
+
+## Project overviews
+
+Every project shows one overview figure in its text, `figure-1-overview.svg` and
+`figure-1-overview.pt.svg`, drawn in
+`scripts/figures/projects.py` (800 px wide, same card and colours). It is the project at a
 glance, not decoration:
 
 - A project with a result shows the result: a small dashboard of the key numbers and the chart
@@ -100,4 +106,4 @@ glance, not decoration:
   fields or files, marked "illustrative" or "sample" in the note when they are not real data.
 - A project that is a system shows how it works: the flow, left to right.
 
-Never invent numbers about a person or a profile on a cover; show the fields without values.
+Never invent numbers about a person or a profile; show the fields without values.

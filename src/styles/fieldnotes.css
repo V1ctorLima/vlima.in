@@ -667,13 +667,13 @@ a.lang-switch__item:hover { color: var(--accent-ink); }
   .entry-row--slim .entry-row__label { display: none; }
   .project-feature__body { grid-template-columns: minmax(0, 1fr); padding: 20px; }
 }
-.project__cover { grid-column: 2; margin: 0 0 40px; }
+.project__cover { grid-column: 2; margin: 20px 0 40px; }
 .project__cover img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius); }
 @media (max-width: 1080px) { .project__cover { grid-column: 1; } }
 /* A post's 3D cover: the same bench in both themes, dimmed a little at night. */
 .post__cover { grid-column: 2; margin: 20px 0 40px; }
 .post__cover img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius); background: #f6f4ee; }
-[data-theme="dark"] .post__cover img { filter: brightness(0.92); }
+[data-theme="dark"] :is(.post__cover img, .project__cover img, .project-card__cover, .post-card__visual img) { filter: brightness(0.92); }
 @media (max-width: 1080px) { .post__cover { grid-column: 1; } }
 /* Phones: five nav items no longer fit beside the actions, so the nav gets its own row. */
 @media (max-width: 640px) {
@@ -684,3 +684,30 @@ a.lang-switch__item:hover { color: var(--accent-ink); }
   .site-nav a { white-space: nowrap; }
   .wordmark__text { display: inline; }
 }
+
+/* ---------- 8-bit scenes (home, "What I'm focused on now") ---------- */
+:root {
+  --px-sky: #eef2fb; --px-dot: #c3cee4; --px-ink: #0e1525; --px-cobalt: #1f4fd8; --px-cobalt-dark: #1539a3;
+  --px-marker: #ffd43b; --px-marker-dark: #d9a514; --px-white: #ffffff; --px-grey: #aab4c6; --px-paper: #ffffff;
+  --px-print: #7d97e8; --px-bug: #d9480f; --px-glow: #fff0a8; --px-rubber: #3a465e;
+}
+[data-theme="dark"] {
+  --px-sky: #101a33; --px-dot: #35466f; --px-ink: #050810; --px-cobalt: #4f78f5; --px-cobalt-dark: #3156c4;
+  --px-marker: #ffd43b; --px-marker-dark: #c9930c; --px-white: #e8ecf3; --px-grey: #8390aa; --px-paper: #dfe7fd;
+  --px-print: #6f8be0; --px-bug: #ff6b35; --px-glow: #5c5a3a; --px-rubber: #2b3650;
+}
+.pixel-scene { display: block; width: 100%; height: 100%; background: var(--px-sky); }
+@media (prefers-reduced-motion: no-preference) {
+  .px-blink { animation: px-blink 2.4s steps(1) infinite; }
+  .px-stamp { animation: px-stamp 2.4s steps(1) infinite; }
+  .px-tread { animation: px-tread 1.2s steps(8) infinite; }
+  .px-belt { animation: px-belt 3.6s steps(24) infinite; }
+  .px-pop { animation: px-pop 3.6s steps(1) infinite; }
+  .px-hop { animation: px-hop 1s steps(1) infinite; }
+}
+@keyframes px-blink { 0%, 100% { opacity: 1; } 88% { opacity: 0.35; } 92% { opacity: 1; } 95% { opacity: 0.35; } 97% { opacity: 1; } }
+@keyframes px-stamp { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-2px); } 55% { transform: translateY(1px); } 60% { transform: translateY(4px); } 75% { transform: translateY(1px); } }
+@keyframes px-tread { to { transform: translateX(8px); } }
+@keyframes px-belt { to { transform: translateX(24px); } }
+@keyframes px-pop { 0% { opacity: 0; } 35%, 90% { opacity: 1; } }
+@keyframes px-hop { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(1px, -1px); } }

@@ -5,7 +5,7 @@ updated: "2026-12-17"
 slug: "detection-as-code-starter"
 description: "A template repository with Sigma rules, sample logs, unit tests and a CI pipeline, so a team can start detection as code in an afternoon."
 cover: "./cover.svg"
-coverAlt: "Mock-up of the starter repository tree and the pull request checks a rule passes"
+coverAlt: "An open kit box with rule cards, test cards and tools, and an arrow to a conveyor belt with a checking gate"
 status: planned
 kind: security
 posts: [detection-as-code-from-scratch, detection-engineering-in-the-age-of-agents]
@@ -14,9 +14,13 @@ order: 5
 tags: [detection-as-code, detection-engineering, ci]
 ---
 
+import overview from "./figure-1-overview.svg"
+
 ## What it would be
 
 The pipeline from the detection-as-code series as a repository you can fork: rules in Sigma, a folder of true-positive and false-positive samples for each rule, tests that run them in CI, and a deploy step that only runs on merge.
+
+<Figure src={overview} n={1} alt="Mock-up of the starter repository tree and the pull request checks a rule passes" caption="What you would get on day one: the folders and the checks." />
 
 ## What it needs first
 

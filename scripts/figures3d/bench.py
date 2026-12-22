@@ -13,6 +13,7 @@ anchor points saved here, so the same render serves English and Portuguese.
 import json
 import math
 import random
+import tempfile
 from pathlib import Path
 
 import bpy  # first: it makes bmesh and mathutils importable
@@ -373,6 +374,54 @@ def balance(x, y, s=1.0, tilt=.10):
             card(p + Vector((0, 0, (.04 + i * .02) * s)), .3 * i, scale=.75 * s, thick=.018, seed=i)
 
 
+def letters(text, m, size=.6, color=COBALT, depth=.05):
+    """Solid letters, for the few scenes where a word is the object. Names stay out: they are not translated."""
+    cu = bpy.data.curves.new("t", "FONT")
+    if "plex" not in bpy.data.fonts:
+        from fontTools.ttLib import TTFont
+        from fontTools.varLib.instancer import instantiateVariableFont
+        f = TTFont(Path(__file__).parent / "fonts" / "ibm-plex-sans-latin-wght-normal.woff2")
+        f = instantiateVariableFont(f, {"wght": 700})
+        f.flavor = None
+        path = Path(tempfile.mkdtemp()) / "plex.ttf"
+        f.save(path)
+        bpy.data.fonts.load(str(path)).name = "plex"
+    cu.font = bpy.data.fonts["plex"]
+    cu.body, cu.size, cu.extrude, cu.align_x, cu.align_y = text, size, depth, "CENTER", "CENTER"
+    return add(cu, "letters", m.to_translation(), m.to_euler(), mat(color, .4))
+
+
+def standing(x, y, z=0.0, turn=0.0):
+    """Places a flat thing upright, facing the reader."""
+    return Matrix.Translation((x, y, z)) @ Matrix.Rotation(turn, 4, "Z") @ Matrix.Rotation(math.radians(90), 4, "X")
+
+
+def crate(x, y, z=0.0, s=1.0, color=WHITE, mark=None):
+    """A software package: a taped box, with a coloured seal when something is wrong or shared."""
+    box((1.0 * s, 1.0 * s, .8 * s), (x, y, z), color, bevel=.04 * s)
+    box((.2 * s, 1.012 * s, .812 * s), (x, y, z - .001), LINE if color == WHITE else "#4d74e6", bevel=0)
+    if mark:
+        rod((x, y - .5 * s, z + .4 * s), (x, y - .56 * s, z + .4 * s), .22 * s, mark, rough=.35)
+
+
+def button(x, y, s=1.0):
+    """One command: a big round button."""
+    box((1.5 * s, 1.5 * s, .28 * s), (x, y, 0), WHITE, bevel=.06 * s)
+    lathe([(r * s, z * s) for r, z in [(0, .28), (.58, .28), (.58, .34), (0, .34)]], (x, y, 0), INK)
+    lathe([(r * s, z * s) for r, z in [(.48, .30), (.48, .52), (.44, .58), (0, .60)]], (x, y, 0), COBALT, rough=.3)
+
+
+def sheet(m, w, h, lines=5, head=COBALT, base="#fbfbf8", seed=0):
+    """A larger page with a heading and lines, placed by a matrix."""
+    rnd = random.Random(seed)
+    rot = m.to_euler()
+    box((w, h, .05), m @ Vector((0, 0, 0)), base, rot, .02, rough=.7)
+    step = h * .74 / (lines + 1)
+    for k in range(lines + 1):
+        lw = w * (.45 if k == 0 else rnd.uniform(.5, .8))
+        box((lw, step * (.38 if k == 0 else .2), .008), m @ Vector((-w * .4 + lw / 2, h * .36 - k * step, .05)), head if k == 0 else "#7b8699", rot, 0)
+
+
 # --- stage, light, camera ------------------------------------------------------
 def table(pitch=.55, dot=.028):
     me = bpy.data.meshes.new("table")
@@ -444,8 +493,8 @@ def render(out, anchors, focus, samples=96, scale=100):
     def at(p):
         v = world_to_camera_view(sc, sc.camera, Vector(p))
         return [round(v.x * W, 1), round((1 - v.y) * H, 1)]
-    centre, side = focus
-    meta = {"size": [W, H], "anchors": {k: at(p) for k, p in anchors.items()},
-            "focus": [*at(centre), round(side * W / sc.camera.data.ortho_scale)]}
+    meta = {"size": [W, H], "anchors": {k: at(p) for k, p in anchors.items()}}
+    if focus:
+        meta["focus"] = [*at(focus[0]), round(focus[1] * W / sc.camera.data.ortho_scale)]
     out.with_suffix(".json").write_text(json.dumps(meta, indent=1) + "\n")
     bpy.ops.render.render(write_still=True)
