@@ -136,3 +136,11 @@ test("the RSS feed carries English posts only", () => {
   const config = source("gatsby-config.mjs")
   assert.match(config, /collection: \{ eq: "blog" \}, lang: \{ eq: "en" \}/)
 })
+
+test("the atlas says which part is the sources' and which is a reading of ours", () => {
+  // Which log would show a step is an opinion: the page must never present it as a fact from a source.
+  assert.match(source("src/pages/supply-chain-atlas.js"), /atlas\.how\.signals/)
+  for (const f of ["index.md", "index.pt.md"]) {
+    assert.match(source(`content/projects/supply-chain-atlas/${f}`), /my own reading|leitura minha/)
+  }
+})

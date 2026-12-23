@@ -320,3 +320,25 @@ test("sitemap.xml lists every page, and robots.txt points to it", () => {
   assert.deepEqual([...listed].sort(), [...expected].sort())
   assert.match(readFileSync(join(PUBLIC, "robots.txt"), "utf8"), /^Sitemap: https:\/\/vlima\.in\/sitemap\.xml$/m)
 })
+
+test("the supply chain atlas renders the walk, the log picker and every attack in text, in both languages", async () => {
+  const { SOURCES } = await import("../../src/data/atlas.js")
+  const { incidents } = JSON.parse(readFileSync(join(ROOT, "src/data/atlas.json"), "utf8"))
+  for (const [prefix, lang] of [["", "en"], ["/pt", "pt"]]) {
+    const page = `${prefix}/supply-chain-atlas/`
+    const src = html(`${page}index.html`)
+    assert.equal(tags(src, /<input [^>]*type="checkbox"/g).length, SOURCES.length, `${page} does not offer every log`)
+    assert.deepEqual([...src.matchAll(/data-attack="([^"]+)"/g)].map(m => m[1]), incidents.map(i => i.id), `${page} does not list every attack`)
+    assert.match(src, /class="at-step is-current/, `${page} opens with no step`)
+    for (const i of incidents) {
+      const block = src.split(`id="text-${i.id}"`)[1]?.split("</details>")[0]
+      assert.ok(block, `${page} has no text for ${i.id}`)
+      assert.equal(tags(block, /<li>/g).length, i.steps.length, `${page} text of ${i.id} misses steps`)
+      for (const url of i.sources) assert.ok(block.includes(`href="${url}"`), `${page} ${i.id} does not link ${url}`)
+    }
+    assert.ok(src.includes(`href="${prefix}/projects/supply-chain-atlas/"`), `${page} does not link its project`)
+    assert.ok(!/github\.com\/v1ctorlima\/supply-chain-atlas/i.test(src), `${page} links a private repository`)
+    const card = `/og/supply-chain-atlas${lang === "pt" ? ".pt" : ""}.png`
+    assert.ok(src.includes(`${SITE}${card}`) && existsSync(join(PUBLIC, card)), `${page} has no social card of its own`)
+  }
+})

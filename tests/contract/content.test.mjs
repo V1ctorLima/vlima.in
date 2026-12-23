@@ -51,7 +51,7 @@ for (const e of all) {
 
   test(`${name}: links stay in their own language`, () => {
     const internal = b => [...b.replace(/```[\s\S]*?```/g, "").matchAll(/\]\((\/[^)\s]*)\)|href="(\/[^"]*)"/g)].map(m => m[1] || m[2])
-    const sections = /^\/(blog|ideas|projects|tags|about|privacy|log-pipeline)(\/|$)|^\/$/
+    const sections = /^\/(blog|ideas|projects|tags|about|privacy|log-pipeline|supply-chain-atlas)(\/|$)|^\/$/
     for (const href of internal(e.pt.body)) {
       assert.ok(!sections.test(href), `index.pt.md links to the English page ${href}; use /pt${href}`)
     }

@@ -1,9 +1,9 @@
 ---
 title: "Um atlas de ataques à cadeia de suprimentos, em notebooks"
 date: "2026-12-17"
-updated: "2026-12-17"
+updated: "2026-12-23"
 slug: "supply-chain-attack-atlas"
-description: "Reunir centenas de ataques públicos à cadeia de suprimentos de software, descrever cada um como uma sequência de passos e procurar os padrões que uma detecção conseguiria pegar."
+description: "Reunir ataques públicos à cadeia de suprimentos de software, descrever cada um como uma sequência de passos e procurar os padrões que uma detecção conseguiria pegar."
 status: building
 area: research
 order: 2

@@ -161,7 +161,7 @@ exports.createPages = async ({ graphql, actions, reporter }) => {
   }
 
   // Portuguese versions of the section pages. The English ones come from src/pages.
-  for (const [p, file] of [["/", "index"], ["/blog/", "blog"], ["/about/", "about"], ["/ideas/", "ideas"], ["/projects/", "projects"], ["/tags/", "tags"], ["/privacy/", "privacy"], ["/log-pipeline/", "log-pipeline"]]) {
+  for (const [p, file] of [["/", "index"], ["/blog/", "blog"], ["/about/", "about"], ["/ideas/", "ideas"], ["/projects/", "projects"], ["/tags/", "tags"], ["/privacy/", "privacy"], ["/log-pipeline/", "log-pipeline"], ["/supply-chain-atlas/", "supply-chain-atlas"]]) {
     createPage({
       path: localePath("pt", p),
       component: require.resolve(`./src/pages/${file}.js`),

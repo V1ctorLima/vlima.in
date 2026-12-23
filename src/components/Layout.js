@@ -16,7 +16,7 @@ const NAV = [
   { path: "/", key: "nav.home", match: p => p === "/" },
   { path: "/blog/", key: "nav.blog", match: p => p.startsWith("/blog") || p.startsWith("/tags") },
   { path: "/ideas/", key: "nav.ideas", match: p => p.startsWith("/ideas") },
-  { path: "/projects/", key: "nav.projects", match: p => p.startsWith("/projects") || p.startsWith("/log-pipeline") },
+  { path: "/projects/", key: "nav.projects", match: p => p.startsWith("/projects") || p.startsWith("/log-pipeline") || p.startsWith("/supply-chain-atlas") },
   { path: "/about/", key: "nav.about", match: p => p.startsWith("/about") },
 ]
 
