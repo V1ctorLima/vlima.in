@@ -117,7 +117,7 @@ const config = {
                 return Object.assign({}, node.frontmatter, {
                   description: node.frontmatter.description || node.excerpt,
                   date: node.frontmatter.date,
-                  url: site.siteMetadata.siteUrl + '/blog/' + node.frontmatter.slug,
+                  url: site.siteMetadata.siteUrl + '/blog/' + node.frontmatter.slug + '/',
                   guid: site.siteMetadata.siteUrl + '/blog/' + node.frontmatter.slug,
                   custom_elements: [{ "content:encoded": node.body }],
                 })

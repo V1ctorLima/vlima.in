@@ -1,5 +1,6 @@
 const fs = require("fs")
 const path = require("path")
+const { buildSitemap } = require("./scripts/lib/sitemap.cjs")
 
 // Language of a Markdown file: index.pt.md is Portuguese, anything else English.
 // English pages live at the root and Portuguese ones under /pt/ (see src/i18n.js).
@@ -386,4 +387,12 @@ exports.onPostBuild = ({ reporter }) => {
     }
   }
   if (fixed) reporter.info(`removed stray NUL bytes from ${fixed} page(s)`)
+
+  // sitemap.xml, which static/robots.txt points search engines to.
+  const publicDir = path.join(__dirname, "public")
+  const paths = walk(publicDir)
+    .filter(f => path.basename(f) === "index.html")
+    .map(f => `/${path.relative(publicDir, f).split(path.sep).join("/").replace(/index\.html$/, "")}`)
+  fs.writeFileSync(path.join(publicDir, "sitemap.xml"), buildSitemap(paths, "https://vlima.in"))
+  reporter.info(`sitemap.xml: ${paths.length} page(s) found`)
 }

@@ -313,3 +313,10 @@ test("the log pipeline map renders the map and the whole cheat sheet of every ma
     assert.ok(src.includes(`href="${prefix}/projects/log-pipeline-map/"`), `${prefix}/log-pipeline/ does not link its project`)
   }
 })
+
+test("sitemap.xml lists every page, and robots.txt points to it", () => {
+  const listed = [...readFileSync(join(PUBLIC, "sitemap.xml"), "utf8").matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1])
+  const expected = pages.filter(p => !p.endsWith("404.html")).map(p => SITE + urlOf(p))
+  assert.deepEqual([...listed].sort(), [...expected].sort())
+  assert.match(readFileSync(join(PUBLIC, "robots.txt"), "utf8"), /^Sitemap: https:\/\/vlima\.in\/sitemap\.xml$/m)
+})
