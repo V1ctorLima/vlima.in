@@ -53,7 +53,7 @@ check() { # check <expected> <path> [host]
 
 if docker exec "$NAME" nginx -t >/dev/null 2>&1; then echo "ok    nginx -t"; else echo "FAIL  nginx -t"; docker exec "$NAME" nginx -t || true; FAILED=1; fi
 
-for path in / /blog/ /tags/ /about/ /ideas/ /projects/ /privacy/ /pt/ /pt/blog/ /pt/about/ /pt/ideas/ /pt/projects/ /pt/tags/ /pt/privacy/ /rss.xml /version.txt /favicon.ico /favicon.svg; do check 200 "$path"; done
+for path in / /blog/ /tags/ /about/ /ideas/ /projects/ /privacy/ /pt/ /pt/blog/ /pt/about/ /pt/ideas/ /pt/projects/ /pt/tags/ /pt/privacy/ /rss.xml /sitemap.xml /robots.txt /version.txt /favicon.ico /favicon.svg; do check 200 "$path"; done
 slugs() { # slugs <dir> <file name>
   find "$1" -name "$2" -exec grep -hoE '^slug:[[:space:]]*"?[a-z0-9-]+"?' {} + | sed -E 's/^slug:[[:space:]]*"?([a-z0-9-]+)"?/\1/'
 }
@@ -67,6 +67,12 @@ if [ -d "$ROOT/content/projects" ]; then
   for slug in $(slugs "$ROOT/content/projects" index.md); do check 200 "/projects/$slug/"; done
   for slug in $(slugs "$ROOT/content/projects" index.pt.md); do check 200 "/pt/projects/$slug/"; done
 fi
+
+# A missing page must be a real 404 (with the 404 page), and moved posts must redirect.
+check 404 /no-such-page/
+check 404 /pt/no-such-page/
+if curl -s "http://127.0.0.1:$PORT/no-such-page/" | grep -q "This page is not in the notebook"; then echo "ok    404 page"; else echo "FAIL  /no-such-page/ does not show the 404 page"; FAILED=1; fi
+check 301 /blog/how-to-deploy-an-efficienty-signal-similarity-model/
 
 css=$(docker exec "$NAME" sh -c 'ls /app/public/*.css 2>/dev/null | head -1' | xargs -r basename)
 if [ -n "$css" ]; then

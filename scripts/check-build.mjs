@@ -17,7 +17,7 @@ const PROJECTS = resolve(process.argv[5] || join(CONTENT, "..", "projects"))
 const REQUIRED = [
   "index.html", "404.html", "blog/index.html", "tags/index.html", "about/index.html", "ideas/index.html", "projects/index.html", "privacy/index.html",
   "pt/index.html", "pt/blog/index.html", "pt/about/index.html", "pt/ideas/index.html", "pt/projects/index.html", "pt/tags/index.html", "pt/privacy/index.html",
-  "rss.xml", "version.txt", "favicon.ico", "favicon.svg", "apple-touch-icon.png",
+  "rss.xml", "sitemap.xml", "robots.txt", "version.txt", "favicon.ico", "favicon.svg", "apple-touch-icon.png",
 ]
 
 const errors = []
