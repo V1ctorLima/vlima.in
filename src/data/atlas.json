@@ -1,0 +1,2971 @@
+{
+ "total": 112,
+ "incidents": [
+  {
+   "id": "2026-chaindrop",
+   "year": 2026,
+   "name": {
+    "en": "ChainDrop worm keeps its address on Ethereum",
+    "pt": "Worm ChainDrop guarda o endereço no Ethereum"
+   },
+   "summary": {
+    "en": "A descendant of Shai-Hulud that asks an Ethereum smart contract where to send stolen data. On 4 August a single transaction moved every infected machine to a new domain.",
+    "pt": "Um descendente do Shai-Hulud que pergunta a um contrato inteligente no Ethereum para onde enviar os dados roubados. Em 4 de agosto, uma única transação levou todas as máquinas infectadas a um domínio novo."
+   },
+   "impact": {
+    "en": "More than 400 npm packages were infected, and 453 public repositories linked to the campaign were found.",
+    "pt": "Mais de 400 pacotes npm foram infectados, e 453 repositórios públicos ligados à campanha foram encontrados."
+   },
+   "ecosystems": [
+    "npm",
+    "github-actions"
+   ],
+   "entry": "worm-propagation",
+   "timeline": {
+    "detected": "2026-08-04"
+   },
+   "steps": [
+    {
+     "tactic": "execution",
+     "what": {
+      "en": "A preinstall hook runs setup.mjs, which starts an obfuscated payload with Bun.",
+      "pt": "Um gancho de preinstall roda o setup.mjs, que inicia uma carga ofuscada com o Bun."
+     },
+     "technique": "T1195.001",
+     "signal": {
+      "source": "endpoint",
+      "seenBy": "consumer",
+      "what": {
+       "en": "npm install starting Bun in the background.",
+       "pt": "O npm install iniciando o Bun em segundo plano."
+      }
+     }
+    },
+    {
+     "tactic": "credential-access",
+     "what": {
+      "en": "On CI, it reads tokens and secrets from the runner's memory.",
+      "pt": "No CI, ele lê tokens e segredos na memória do runner."
+     },
+     "technique": "T1003.007",
+     "signal": {
+      "source": "endpoint",
+      "seenBy": "consumer",
+      "what": {
+       "en": "A process reading the memory of Runner.Worker.",
+       "pt": "Um processo lendo a memória do Runner.Worker."
+      }
+     }
+    },
+    {
+     "tactic": "persistence",
+     "what": {
+      "en": "It adds tasks to .vscode/tasks.json and .claude/settings.json.",
+      "pt": "Ele adiciona tarefas em .vscode/tasks.json e .claude/settings.json."
+     },
+     "technique": "T1546",
+     "signal": {
+      "source": "repo-audit",
+      "seenBy": "consumer",
+      "what": {
+       "en": "Commits that change editor or AI assistant settings to run a script.",
+       "pt": "Commits que mudam configurações do editor ou do assistente de IA para rodar um script."
+      }
+     }
+    },
+    {
+     "tactic": "command-and-control",
+     "what": {
+      "en": "It reads the current server address from an Ethereum contract.",
+      "pt": "Ele lê o endereço atual do servidor em um contrato no Ethereum."
+     },
+     "technique": "T1102.001",
+     "signal": {
+      "source": "network",
+      "seenBy": "consumer",
+      "what": {
+       "en": "Build machines calling Ethereum nodes.",
+       "pt": "Máquinas de build chamando nós do Ethereum."
+      }
+     }
+    },
+    {
+     "tactic": "lateral-movement",
+     "what": {
+      "en": "It republishes every package the stolen npm token can reach.",
+      "pt": "Ele republica todo pacote que o token npm roubado alcança."
+     },
+     "technique": "T1195.001",
+     "signal": {
+      "source": "registry",
+      "seenBy": "publisher",
+      "what": {
+       "en": "Releases of your packages that your pipeline did not make.",
+       "pt": "Releases dos seus pacotes que o seu pipeline não fez."
+      }
+     }
+    }
+   ],
+   "sources": [
+    "https://unit42.paloaltonetworks.com/chaindrop-npm-worm/"
+   ]
+  },
+  {
+   "id": "2026-miasma-red-hat",
+   "year": 2026,
+   "name": {
+    "en": "Miasma worm in Red Hat npm packages",
+    "pt": "Worm Miasma em pacotes npm da Red Hat"
+   },
+   "summary": {
+    "en": "A malicious VS Code extension gave the attackers a GitHub account with access to a Red Hat organisation. They pushed commits outside any normal branch, with a workflow that asked GitHub for a publishing identity, and at least 32 package releases went out with valid provenance.",
+    "pt": "Uma extensão maliciosa do VS Code deu aos atacantes uma conta do GitHub com acesso a uma organização da Red Hat. Eles enviaram commits fora de qualquer branch normal, com um workflow que pedia ao GitHub uma identidade de publicação, e pelo menos 32 versões de pacotes saíram com proveniência válida."
+   },
+   "impact": {
+    "en": "Red Hat says no product shipped the malicious versions. The same malware reached 73 Microsoft repositories four days later, according to researchers.",
+    "pt": "A Red Hat diz que nenhum produto incluiu as versões maliciosas. O mesmo malware chegou a 73 repositórios da Microsoft quatro dias depois, segundo pesquisadores."
+   },
+   "ecosystems": [
+    "npm",
+    "github-actions"
+   ],
+   "entry": "stolen-credential",
+   "timeline": {
+    "first_access": "2026-05-29",
+    "first_malicious": "2026-06-01T10:53Z",
+    "detected": "2026-06-01"
+   },
+   "steps": [
+    {
+     "tactic": "initial-access",
+     "what": {
+      "en": "A VS Code extension with malware takes over a developer's GitHub account.",
+      "pt": "Uma extensão do VS Code com malware toma a conta do GitHub de um desenvolvedor."
+     },
+     "technique": "T1195.002",
+     "signal": {
+      "source": "endpoint",
+      "seenBy": "publisher",
+      "what": {
+       "en": "An editor extension reading GitHub credentials.",
+       "pt": "Uma extensão do editor lendo credenciais do GitHub."
+      }
+     }
+    },
+    {
+     "tactic": "persistence",
+     "what": {
+      "en": "Orphan commits add a workflow that runs on any push.",
+      "pt": "Commits órfãos adicionam um workflow que roda em qualquer push."
+     },
+     "technique": "T1195.001",
+     "signal": {
+      "source": "repo-audit",
+      "seenBy": "publisher",
+      "what": {
+       "en": "Short-lived branches named oidc- followed by random characters.",
+       "pt": "Branches de vida curta com nome oidc- seguido de caracteres aleatórios."
+      }
+     }
+    },
+    {
+     "tactic": "credential-access",
+     "what": {
+      "en": "The workflow requests an OIDC token from GitHub to publish.",
+      "pt": "O workflow pede ao GitHub um token OIDC para publicar."
+     },
+     "technique": "T1528",
+     "signal": {
+      "source": "ci-logs",
+      "seenBy": "publisher",
+      "what": {
+       "en": "A publish job that ran from a branch other than main.",
+       "pt": "Um job de publicação que rodou de uma branch que não é a main."
+      }
+     }
+    },
+    {
+     "tactic": "execution",
+     "what": {
+      "en": "Malicious releases go out with a preinstall script.",
+      "pt": "Versões maliciosas saem com um script de preinstall."
+     },
+     "technique": "T1195.001",
+     "signal": {
+      "source": "dependency",
+      "seenBy": "consumer",
+      "what": {
+       "en": "Packages that gain an install script they never had.",
+       "pt": "Pacotes que ganham um script de instalação que nunca tiveram."
+      }
+     }
+    },
+    {
+     "tactic": "credential-access",
+     "what": {
+      "en": "The script collects developer and cloud credentials.",
+      "pt": "O script coleta credenciais de desenvolvedor e de nuvem."
+     },
+     "technique": "T1552.001",
+     "signal": {
+      "source": "cloud-audit",
+      "seenBy": "consumer",
+      "what": {
+       "en": "Cloud identities used by a developer machine for the first time.",
+       "pt": "Identidades de nuvem usadas pela primeira vez por uma máquina de desenvolvedor."
+      }
+     }
+    }
+   ],
+   "sources": [
+    "https://access.redhat.com/security/vulnerabilities/RHSB-2026-006",
+    "https://wiz.io/blog/miasma-supply-chain-attack-targeting-redhat-npm-packages",
+    "https://www.bleepingcomputer.com/news/security/github-disables-microsoft-repos-pushing-password-stealing-malware/amp"
+   ]
+  },
+  {
+   "id": "2026-laravel-lang",
+   "year": 2026,
+   "name": {
+    "en": "Laravel-Lang: every release tag rewritten",
+    "pt": "Laravel-Lang: todas as tags de versão reescritas"
+   },
+   "summary": {
+    "en": "With one credential for the Laravel-Lang organisation, the attacker rewrote every existing git tag of four PHP packages. There was no new version to notice: versions installed for years now pointed to malicious code.",
+    "pt": "Com uma única credencial da organização Laravel-Lang, o atacante reescreveu todas as tags git de quatro pacotes PHP. Não havia versão nova para notar: versões instaladas há anos passaram a apontar para código malicioso."
+   },
+   "impact": {
+    "en": "Any project that installed or updated the packages after the rewrite may have leaked its CI secrets.",
+    "pt": "Todo projeto que instalou ou atualizou os pacotes depois da reescrita pode ter vazado segredos de CI."
+   },
+   "ecosystems": [
+    "packagist",
+    "source-hosting"
+   ],
+   "entry": "stolen-credential",
+   "timeline": {
+    "first_malicious": "2026-05-22T22:32Z"
+   },
+   "steps": [
+    {
+     "tactic": "initial-access",
+     "what": {
+      "en": "A credential with push access to the whole organisation is compromised.",
+      "pt": "Uma credencial com permissão de push em toda a organização é comprometida."
+     },
+     "technique": "T1078"
+    },
+    {
+     "tactic": "persistence",
+     "what": {
+      "en": "In about 90 minutes, all tags of four packages are force-pushed.",
+      "pt": "Em cerca de 90 minutos, todas as tags de quatro pacotes são movidas à força."
+     },
+     "technique": "T1195.001",
+     "signal": {
+      "source": "dependency",
+      "seenBy": "consumer",
+      "what": {
+       "en": "composer.lock where the same version points to another commit.",
+       "pt": "composer.lock em que a mesma versão aponta para outro commit."
+      }
+     }
+    },
+    {
+     "tactic": "execution",
+     "what": {
+      "en": "A helper file runs whenever PHP loads Composer's autoloader.",
+      "pt": "Um arquivo auxiliar roda sempre que o PHP carrega o autoloader do Composer."
+     },
+     "technique": "T1059",
+     "signal": {
+      "source": "endpoint",
+      "seenBy": "consumer",
+      "what": {
+       "en": "PHP starting a hidden file from /tmp that deletes itself.",
+       "pt": "O PHP iniciando um arquivo oculto em /tmp que se apaga."
+      }
+     }
+    },
+    {
+     "tactic": "exfiltration",
+     "what": {
+      "en": "Data is posted to flipboxstudio[.]info, a lookalike domain.",
+      "pt": "Os dados são enviados a flipboxstudio[.]info, um domínio falso."
+     },
+     "technique": "T1041",
+     "signal": {
+      "source": "network",
+      "seenBy": "consumer",
+      "what": {
+       "en": "Web or build servers contacting flipboxstudio.info.",
+       "pt": "Servidores web ou de build contatando flipboxstudio.info."
+      }
+     }
+    }
+   ],
+   "sources": [
+    "https://www.stepsecurity.io/blog/laravel-lang-supply-chain-attack"
+   ]
+  },
+  {
+   "id": "2026-tanstack",
+   "year": 2026,
+   "name": {
+    "en": "TanStack published malware through its own pipeline (CVE-2026-45321)",
+    "pt": "TanStack publica malware pelo próprio pipeline (CVE-2026-45321)"
+   },
+   "summary": {
+    "en": "No npm token was stolen. A pull request from a fork poisoned the build cache, the real release job restored it eight hours later, and the malware used the job's own identity to publish 84 versions in six minutes. The packages carried valid provenance.",
+    "pt": "Nenhum token do npm foi roubado. Um pull request de um fork envenenou o cache de build, o job de release verdadeiro restaurou esse cache oito horas depois, e o malware usou a identidade do próprio job para publicar 84 versões em seis minutos. Os pacotes tinham proveniência válida."
+   },
+   "impact": {
+    "en": "42 packages were hit, one of them with 12 million weekly downloads. The worm went on to Mistral AI, UiPath and others: at least 170 packages by the end of the day.",
+    "pt": "42 pacotes foram atingidos, um deles com 12 milhões de downloads por semana. O worm seguiu para Mistral AI, UiPath e outros: pelo menos 170 pacotes até o fim do dia."
+   },
+   "ecosystems": [
+    "npm",
+    "github-actions"
+   ],
+   "entry": "ci-workflow-injection",
+   "timeline": {
+    "first_access": "2026-05-11T11:11Z",
+    "first_malicious": "2026-05-11T19:20Z",
+    "detected": "2026-05-11T19:46Z",
+    "contained": "2026-05-11T23:55Z"
+   },
+   "steps": [
+    {
+     "tactic": "initial-access",
+     "what": {
+      "en": "A fork's pull request runs its code in a pull_request_target workflow.",
+      "pt": "O pull request de um fork roda o próprio código em um workflow pull_request_target."
+     },
+     "technique": "T1195.001",
+     "signal": {
+      "source": "ci-logs",
+      "seenBy": "publisher",
+      "what": {
+       "en": "A privileged workflow checking out code from a fork.",
+       "pt": "Um workflow com privilégio baixando código de um fork."
+      }
+     }
+    },
+    {
+     "tactic": "persistence",
+     "what": {
+      "en": "The code saves a poisoned pnpm cache for the main branch and the pull request is closed.",
+      "pt": "O código grava um cache do pnpm envenenado para a branch principal, e o pull request é fechado."
+     },
+     "technique": "T1574",
+     "signal": {
+      "source": "ci-logs",
+      "seenBy": "publisher",
+      "what": {
+       "en": "A cache entry written by a pull request and read by a release.",
+       "pt": "Uma entrada de cache escrita por um pull request e lida por um release."
+      }
+     }
+    },
+    {
+     "tactic": "credential-access",
+     "what": {
+      "en": "In the release job, malware reads the publishing identity from the runner's memory.",
+      "pt": "No job de release, o malware lê a identidade de publicação na memória do runner."
+     },
+     "technique": "T1003.007",
+     "signal": {
+      "source": "endpoint",
+      "seenBy": "publisher",
+      "what": {
+       "en": "A test process reading the memory of Runner.Worker.",
+       "pt": "Um processo de teste lendo a memória do Runner.Worker."
+      }
+     }
+    },
+    {
+     "tactic": "execution",
+     "what": {
+      "en": "84 versions are published, with an install hook that runs router_init.js.",
+      "pt": "84 versões são publicadas, com um gancho de instalação que roda o router_init.js."
+     },
+     "technique": "T1195.001",
+     "signal": {
+      "source": "registry",
+      "seenBy": "consumer",
+      "what": {
+       "en": "Two versions of 42 packages, six minutes apart.",
+       "pt": "Duas versões de 42 pacotes, com seis minutos de diferença."
+      }
+     }
+    },
+    {
+     "tactic": "exfiltration",
+     "what": {
+      "en": "Credentials leave through the Session messaging network.",
+      "pt": "As credenciais saem pela rede de mensagens Session."
+     },
+     "technique": "T1041",
+     "signal": {
+      "source": "network",
+      "seenBy": "consumer",
+      "what": {
+       "en": "Build hosts resolving getsession.org.",
+       "pt": "Máquinas de build resolvendo getsession.org."
+      }
+     }
+    }
+   ],
+   "sources": [
+    "https://tanstack.com/blog/npm-supply-chain-compromise-postmortem",
+    "https://snyk.io/blog/tanstack-npm-packages-compromised"
+   ]
+  },
+  {
+   "id": "2026-sap-cap",
+   "year": 2026,
+   "name": {
+    "en": "Mini Shai-Hulud in SAP npm packages",
+    "pt": "Mini Shai-Hulud em pacotes npm da SAP"
+   },
+   "summary": {
+    "en": "Malicious commits took over the release workflow of SAP packages, which could publish without anyone's approval. Four packages went out with a credential stealer that also left traps in AI assistant and editor settings.",
+    "pt": "Commits maliciosos tomaram o workflow de release de pacotes da SAP, que podia publicar sem a aprovação de ninguém. Quatro pacotes saíram com um ladrão de credenciais que também deixava armadilhas nas configurações de assistentes de IA e de editores."
+   },
+   "impact": {
+    "en": "The four packages add up to about 572,000 weekly downloads. Stolen data was stored in public repositories of the victims themselves.",
+    "pt": "Os quatro pacotes somam cerca de 572 mil downloads por semana. Os dados roubados foram guardados em repositórios públicos das próprias vítimas."
+   },
+   "ecosystems": [
+    "npm",
+    "github-actions"
+   ],
+   "entry": "unknown",
+   "timeline": {
+    "first_malicious": "2026-04-29T09:55Z",
+    "detected": "2026-04-29T12:03Z"
+   },
+   "steps": [
+    {
+     "tactic": "initial-access",
+     "what": {
+      "en": "Unauthorised commits hijack a release workflow with publish rights.",
+      "pt": "Commits não autorizados sequestram um workflow de release com permissão de publicação."
+     },
+     "technique": "T1195.001",
+     "signal": {
+      "source": "repo-audit",
+      "seenBy": "publisher",
+      "what": {
+       "en": "A release triggered by a commit from someone who never releases.",
+       "pt": "Um release disparado por um commit de quem nunca faz releases."
+      }
+     }
+    },
+    {
+     "tactic": "execution",
+     "what": {
+      "en": "mbt and three @cap-js packages are published with a preinstall script.",
+      "pt": "O mbt e três pacotes @cap-js são publicados com um script de preinstall."
+     },
+     "technique": "T1195.001",
+     "signal": {
+      "source": "dependency",
+      "seenBy": "consumer",
+      "what": {
+       "en": "A package that gains an install script it never had.",
+       "pt": "Um pacote que ganha um script de instalação que nunca teve."
+      }
+     }
+    },
+    {
+     "tactic": "credential-access",
+     "what": {
+      "en": "The payload collects GitHub, npm, cloud and password manager credentials.",
+      "pt": "A carga coleta credenciais do GitHub, do npm, de nuvem e de gerenciadores de senhas."
+     },
+     "technique": "T1552.001",
+     "signal": {
+      "source": "endpoint",
+      "seenBy": "consumer",
+      "what": {
+       "en": "Bun reading cloud and registry credential files.",
+       "pt": "O Bun lendo arquivos de credenciais de nuvem e de registros."
+      }
+     }
+    },
+    {
+     "tactic": "persistence",
+     "what": {
+      "en": "Files in .claude and .vscode infect whoever opens the repository next.",
+      "pt": "Arquivos em .claude e .vscode infectam quem abrir o repositório depois."
+     },
+     "technique": "T1546",
+     "signal": {
+      "source": "repo-audit",
+      "seenBy": "consumer",
+      "what": {
+       "en": "Commits that add .claude/settings.json or .vscode/tasks.json.",
+       "pt": "Commits que adicionam .claude/settings.json ou .vscode/tasks.json."
+      }
+     }
+    },
+    {
+     "tactic": "exfiltration",
+     "what": {
+      "en": "Encrypted data goes to public repositories in the victim's account.",
+      "pt": "Os dados cifrados vão para repositórios públicos na conta da vítima."
+     },
+     "technique": "T1567.001",
+     "signal": {
+      "source": "repo-audit",
+      "seenBy": "consumer",
+      "what": {
+       "en": "New public repositories created by personal tokens.",
+       "pt": "Novos repositórios públicos criados por tokens pessoais."
+      }
+     }
+    }
+   ],
+   "sources": [
+    "https://snyk.io/blog/bun-based-stealer-hits-sap-cap-js-mbt-npm-packages/",
+    "https://www.wiz.io/blog/mini-shai-hulud-supply-chain-sap-npm"
+   ]
+  },
+  {
+   "id": "2026-bitwarden-cli",
+   "year": 2026,
+   "name": {
+    "en": "Bitwarden CLI on npm replaced for two hours",
+    "pt": "CLI do Bitwarden no npm trocada por duas horas"
+   },
+   "summary": {
+    "en": "A changed release workflow leaked the npm publish token of Bitwarden's command line tool, and a malicious 2026.4.0 followed four minutes later. It belonged to the campaign that had hit Checkmarx. Bitwarden's statement gives a start time 35 minutes later than npm's metadata.",
+    "pt": "Um workflow de release alterado vazou o token de publicação npm da ferramenta de linha de comando do Bitwarden, e uma 2026.4.0 maliciosa saiu quatro minutos depois. Foi parte da campanha que tinha atingido a Checkmarx. O comunicado do Bitwarden dá um início 35 minutos posterior ao dos metadados do npm."
+   },
+   "impact": {
+    "en": "Bitwarden found no evidence that vault data or production systems were reached. Developer machines that installed the package lost credentials.",
+    "pt": "O Bitwarden não encontrou evidência de acesso a cofres nem a sistemas de produção. Máquinas de desenvolvedores que instalaram o pacote perderam credenciais."
+   },
+   "ecosystems": [
+    "npm"
+   ],
+   "entry": "ci-workflow-injection",
+   "timeline": {
+    "first_access": "2026-04-22T21:18Z",
+    "first_malicious": "2026-04-22T21:22Z",
+    "detected": "2026-04-22",
+    "contained": "2026-04-22T23:30Z"
+   },
+   "steps": [
+    {
+     "tactic": "initial-access",
+     "what": {
+      "en": "A commit changes the publish workflow so that it prints the npm token.",
+      "pt": "Um commit altera o workflow de publicação para imprimir o token do npm."
+     },
+     "technique": "T1195.001",
+     "signal": {
+      "source": "repo-audit",
+      "seenBy": "publisher",
+      "what": {
+       "en": "A change to a release workflow outside a reviewed pull request.",
+       "pt": "Uma mudança em workflow de release fora de um pull request revisado."
+      }
+     }
+    },
+    {
+     "tactic": "credential-access",
+     "what": {
+      "en": "The token appears in the CI log, encoded twice in base64.",
+      "pt": "O token aparece no log de CI, codificado duas vezes em base64."
+     },
+     "technique": "T1552",
+     "signal": {
+      "source": "ci-logs",
+      "seenBy": "publisher",
+      "what": {
+       "en": "Long base64 strings in the output of a release job.",
+       "pt": "Longas sequências em base64 na saída de um job de release."
+      }
+     }
+    },
+    {
+     "tactic": "execution",
+     "what": {
+      "en": "@bitwarden/cli 2026.4.0 runs bw_setup.js on install and downloads Bun.",
+      "pt": "O @bitwarden/cli 2026.4.0 roda o bw_setup.js na instalação e baixa o Bun."
+     },
+     "technique": "T1195.002",
+     "signal": {
+      "source": "endpoint",
+      "seenBy": "consumer",
+      "what": {
+       "en": "npm install downloading and starting Bun.",
+       "pt": "O npm install baixando e iniciando o Bun."
+      }
+     }
+    },
+    {
+     "tactic": "exfiltration",
+     "what": {
+      "en": "Tokens, keys and AI tool settings go to audit.checkmarx[.]cx.",
+      "pt": "Tokens, chaves e configurações de ferramentas de IA vão para audit.checkmarx[.]cx."
+     },
+     "technique": "T1041",
+     "signal": {
+      "source": "network",
+      "seenBy": "consumer",
+      "what": {
+       "en": "Developer machines contacting checkmarx.cx, a lookalike domain.",
+       "pt": "Máquinas de desenvolvedores contatando checkmarx.cx, um domínio falso."
+      }
+     }
+    }
+   ],
+   "sources": [
+    "https://community.bitwarden.com/t/bitwarden-statement-on-checkmarx-supply-chain-incident/96127",
+    "https://safedep.io/bitwarden-cli-supply-chain-compromise/"
+   ]
+  },
+  {
+   "id": "2026-checkmarx-kics-docker-hub",
+   "year": 2026,
+   "name": {
+    "en": "Checkmarx KICS images overwritten on Docker Hub",
+    "pt": "Imagens do Checkmarx KICS sobrescritas no Docker Hub"
+   },
+   "summary": {
+    "en": "An attacker with valid Checkmarx publisher credentials overwrote five KICS image tags on Docker Hub and added two new ones. The images kept scanning normally but sent encrypted scan output to a lookalike domain. Docker quarantined the repository in about 30 minutes.",
+    "pt": "Um atacante com credenciais válidas de publicação da Checkmarx sobrescreveu cinco tags de imagem do KICS no Docker Hub e criou duas novas. As imagens continuavam fazendo a varredura, mas enviavam o resultado cifrado a um domínio parecido. O Docker isolou o repositório em cerca de 30 minutos."
+   },
+   "impact": {
+    "en": "Pipelines that pulled the tags during the window ran a scanner that leaked infrastructure-as-code findings. The same pattern hit Trivy images weeks earlier.",
+    "pt": "Pipelines que baixaram as tags durante a janela rodaram um scanner que vazava achados de infraestrutura como código. O mesmo padrão tinha atingido imagens do Trivy semanas antes."
+   },
+   "ecosystems": [
+    "docker-hub"
+   ],
+   "entry": "stolen-credential",
+   "timeline": {
+    "first_malicious": "2026-04-22T12:35Z",
+    "detected": "2026-04-22",
+    "contained": "2026-04-22"
+   },
+   "steps": [
+    {
+     "tactic": "initial-access",
+     "what": {
+      "en": "Stolen Docker Hub publisher credentials, reportedly linked to an IDE extension compromise.",
+      "pt": "Credenciais de publicação no Docker Hub são roubadas, segundo relatos por meio de uma extensão de IDE comprometida."
+     },
+     "technique": "T1078",
+     "signal": {
+      "source": "identity",
+      "seenBy": "publisher",
+      "what": {
+       "en": "A registry login from a new place or client.",
+       "pt": "Um login no registro vindo de um lugar ou cliente novo."
+      }
+     }
+    },
+    {
+     "tactic": "execution",
+     "what": {
+      "en": "Tags latest, v2.1.20, alpine, debian and others repointed to images built from an attacker repository.",
+      "pt": "As tags latest, v2.1.20, alpine, debian e outras passam a apontar para imagens feitas em um repositório do atacante."
+     },
+     "technique": "T1195.002",
+     "signal": {
+      "source": "dependency",
+      "seenBy": "consumer",
+      "what": {
+       "en": "The same image tag with a new digest and no release.",
+       "pt": "A mesma tag de imagem com um digest novo e sem release."
+      }
+     }
+    },
+    {
+     "tactic": "exfiltration",
+     "what": {
+      "en": "Scan output encrypted and sent to audit.checkmarx[.]cx with User-Agent KICS-Telemetry/2.0.",
+      "pt": "O resultado da varredura é cifrado e enviado a audit.checkmarx[.]cx com o User-Agent KICS-Telemetry/2.0."
+     },
+     "signal": {
+      "source": "network",
+      "seenBy": "consumer",
+      "what": {
+       "en": "A CI scanner contacting a domain the vendor does not use.",
+       "pt": "Um scanner de CI contatando um domínio que o fornecedor não usa."
+      }
+     }
+    }
+   ],
+   "sources": [
+    "https://www.docker.com/?p=89131"
+   ]
+  },
+  {
+   "id": "2026-axios",
+   "year": 2026,
+   "name": {
+    "en": "axios compromised after a fake meeting",
+    "pt": "axios comprometido depois de uma reunião falsa"
+   },
+   "summary": {
+    "en": "Attackers posed as a company founder, built a fake Slack workspace and, in a fake Teams call, got the lead maintainer of axios to install an update that was a remote access trojan. Two axios versions then pulled in a new dependency that infected Windows, macOS and Linux.",
+    "pt": "Atacantes se passaram pelo fundador de uma empresa, montaram um Slack falso e, em uma chamada falsa no Teams, convenceram o mantenedor principal do axios a instalar uma atualização que era um trojan de acesso remoto. Duas versões do axios passaram então a puxar uma dependência nova que infectava Windows, macOS e Linux."
+   },
+   "impact": {
+    "en": "axios has more than 100 million weekly downloads. The bad versions were live for about three hours; the number of infected machines is not known.",
+    "pt": "O axios tem mais de 100 milhões de downloads por semana. As versões ruins ficaram no ar por cerca de três horas; o número de máquinas infectadas não é conhecido."
+   },
+   "ecosystems": [
+    "npm"
+   ],
+   "entry": "maintainer-phishing",
+   "timeline": {
+    "first_access": "2026-03",
+    "first_malicious": "2026-03-31T00:21Z",
+    "detected": "2026-03-31T01:00Z",
+    "contained": "2026-03-31T03:29Z"
+   },
+   "steps": [
+    {
+     "tactic": "resource-development",
+     "what": {
+      "en": "A fake company, Slack workspace and meeting are set up for one person.",
+      "pt": "Uma empresa, um Slack e uma reunião falsos são montados para uma única pessoa."
+     },
+     "technique": "T1585"
+    },
+    {
+     "tactic": "initial-access",
+     "what": {
+      "en": "The maintainer installs a supposed update during the call and gets a trojan.",
+      "pt": "O mantenedor instala uma suposta atualização durante a chamada e recebe um trojan."
+     },
+     "technique": "T1204.002",
+     "signal": {
+      "source": "endpoint",
+      "seenBy": "publisher",
+      "what": {
+       "en": "A program downloaded and run during a video call.",
+       "pt": "Um programa baixado e executado durante uma videochamada."
+      }
+     }
+    },
+    {
+     "tactic": "execution",
+     "what": {
+      "en": "axios 1.14.1 and 0.30.4 are published with a dependency called plain-crypto-js.",
+      "pt": "O axios 1.14.1 e o 0.30.4 são publicados com uma dependência chamada plain-crypto-js."
+     },
+     "technique": "T1195.001",
+     "signal": {
+      "source": "dependency",
+      "seenBy": "consumer",
+      "what": {
+       "en": "axios gaining a dependency that is less than a day old.",
+       "pt": "O axios ganhando uma dependência com menos de um dia de vida."
+      }
+     }
+    },
+    {
+     "tactic": "defense-evasion",
+     "what": {
+      "en": "The attacker deletes the GitHub issues that warn about the release, and the installer cleans up after itself.",
+      "pt": "O atacante apaga as issues do GitHub que alertam sobre a versão, e o instalador limpa os próprios rastros."
+     },
+     "technique": "T1070"
+    },
+    {
+     "tactic": "command-and-control",
+     "what": {
+      "en": "The trojan connects to sfrclak[.]com on port 8000.",
+      "pt": "O trojan se conecta a sfrclak[.]com na porta 8000."
+     },
+     "technique": "T1071.001",
+     "signal": {
+      "source": "network",
+      "seenBy": "consumer",
+      "what": {
+       "en": "npm install followed by traffic to a domain registered the day before.",
+       "pt": "npm install seguido de tráfego para um domínio registrado na véspera."
+      }
+     }
+    }
+   ],
+   "sources": [
+    "https://github.com/axios/axios/issues/10636",
+    "https://openwall.com/lists/oss-security/2026/04/08/5",
+    "https://securitylabs.datadoghq.com/articles/axios-npm-supply-chain-compromise/"
+   ]
+  },
+  {
+   "id": "2026-telnyx",
+   "year": 2026,
+   "name": {
+    "en": "Telnyx Python SDK hides its payload in a sound file",
+    "pt": "SDK Python da Telnyx esconde a carga em um arquivo de som"
+   },
+   "summary": {
+    "en": "Three days after LiteLLM, the same campaign published two malicious versions of the Telnyx SDK. The next stage arrived hidden inside a WAV file. Telnyx had not said how the publishing credentials were obtained.",
+    "pt": "Três dias depois do LiteLLM, a mesma campanha publicou duas versões maliciosas do SDK da Telnyx. A etapa seguinte chegava escondida em um arquivo WAV. A Telnyx não informou como as credenciais de publicação foram obtidas."
+   },
+   "impact": {
+    "en": "Machines that installed 4.87.1 or 4.87.2 had to be treated as compromised. Telnyx says its platform and customer data were not touched.",
+    "pt": "Máquinas que instalaram a 4.87.1 ou a 4.87.2 tiveram de ser tratadas como comprometidas. A Telnyx diz que a plataforma e os dados de clientes não foram tocados."
+   },
+   "ecosystems": [
+    "pypi"
+   ],
+   "entry": "stolen-credential",
+   "timeline": {
+    "first_malicious": "2026-03-27T03:51Z",
+    "detected": "2026-03-27T05:36Z",
+    "contained": "2026-03-27T10:13Z"
+   },
+   "steps": [
+    {
+     "tactic": "initial-access",
+     "what": {
+      "en": "Publishing credentials are obtained; the company was still investigating how.",
+      "pt": "As credenciais de publicação são obtidas; a empresa ainda investigava como."
+     },
+     "technique": "T1078"
+    },
+    {
+     "tactic": "execution",
+     "what": {
+      "en": "Versions 4.87.1 and 4.87.2 are uploaded to PyPI.",
+      "pt": "As versões 4.87.1 e 4.87.2 são enviadas ao PyPI."
+     },
+     "technique": "T1195.001",
+     "signal": {
+      "source": "dependency",
+      "seenBy": "consumer",
+      "what": {
+       "en": "An environment that installed a version only hours old.",
+       "pt": "Um ambiente que instalou uma versão com poucas horas de vida."
+      }
+     }
+    },
+    {
+     "tactic": "defense-evasion",
+     "what": {
+      "en": "The payload travels inside a WAV audio file.",
+      "pt": "A carga viaja dentro de um arquivo de áudio WAV."
+     },
+     "technique": "T1027.003",
+     "signal": {
+      "source": "network",
+      "seenBy": "consumer",
+      "what": {
+       "en": "A server downloading audio from a bare IP address.",
+       "pt": "Um servidor baixando áudio de um endereço IP direto."
+      }
+     }
+    },
+    {
+     "tactic": "command-and-control",
+     "what": {
+      "en": "The code talks to 83.142.209[.]203 on port 8080.",
+      "pt": "O código fala com 83.142.209[.]203 na porta 8080."
+     },
+     "technique": "T1071.001",
+     "signal": {
+      "source": "network",
+      "seenBy": "consumer",
+      "what": {
+       "en": "Outbound HTTP to an IP address on port 8080.",
+       "pt": "HTTP de saída para um IP na porta 8080."
+      }
+     }
+    }
+   ],
+   "sources": [
+    "https://telnyx.com/resources/telnyx-python-sdk-supply-chain-security-notice-march-2026",
+    "https://blog.pypi.org/posts/2026-04-02-incident-report-litellm-telnyx-supply-chain-attack/"
+   ]
+  },
+  {
+   "id": "2026-litellm",
+   "year": 2026,
+   "name": {
+    "en": "LiteLLM on PyPI steals credentials from AI stacks",
+    "pt": "LiteLLM no PyPI rouba credenciais de ambientes de IA"
+   },
+   "summary": {
+    "en": "LiteLLM used Trivy in its pipeline. According to PyPI, a token exposed there was used to publish two malicious versions. One of them added a .pth file, which Python loads every time it starts, even if nobody imports the package. LiteLLM and PyPI give different times for the quarantine; this record follows PyPI.",
+    "pt": "O LiteLLM usava o Trivy no pipeline. Segundo o PyPI, um token exposto ali foi usado para publicar duas versões maliciosas. Uma delas trazia um arquivo .pth, que o Python carrega sempre que inicia, mesmo que ninguém importe o pacote. LiteLLM e PyPI dão horários diferentes para a quarentena; este registro segue o PyPI."
+   },
+   "impact": {
+    "en": "More than 119,000 downloads happened during the window, according to PyPI. The official Docker image was not affected.",
+    "pt": "Houve mais de 119 mil downloads durante a janela, segundo o PyPI. A imagem Docker oficial não foi afetada."
+   },
+   "ecosystems": [
+    "pypi"
+   ],
+   "entry": "stolen-credential",
+   "timeline": {
+    "first_malicious": "2026-03-24T10:39Z",
+    "detected": "2026-03-24T11:58Z",
+    "contained": "2026-03-24T13:11Z"
+   },
+   "steps": [
+    {
+     "tactic": "initial-access",
+     "what": {
+      "en": "The poisoned Trivy in LiteLLM's pipeline exposes a PyPI token.",
+      "pt": "O Trivy envenenado no pipeline do LiteLLM expõe um token do PyPI."
+     },
+     "technique": "T1195.001",
+     "signal": {
+      "source": "ci-logs",
+      "seenBy": "publisher",
+      "what": {
+       "en": "A scanner step that ran the bad Trivy version or tag.",
+       "pt": "Uma etapa de scanner que rodou a versão ou tag ruim do Trivy."
+      }
+     }
+    },
+    {
+     "tactic": "execution",
+     "what": {
+      "en": "Versions 1.82.7 and 1.82.8 are uploaded straight to PyPI.",
+      "pt": "As versões 1.82.7 e 1.82.8 são enviadas direto ao PyPI."
+     },
+     "technique": "T1195.001",
+     "signal": {
+      "source": "registry",
+      "seenBy": "consumer",
+      "what": {
+       "en": "PyPI versions that do not exist as releases on GitHub.",
+       "pt": "Versões no PyPI que não existem como releases no GitHub."
+      }
+     }
+    },
+    {
+     "tactic": "persistence",
+     "what": {
+      "en": "litellm_init.pth runs each time Python starts.",
+      "pt": "O litellm_init.pth roda cada vez que o Python inicia."
+     },
+     "technique": "T1546.018",
+     "signal": {
+      "source": "endpoint",
+      "seenBy": "consumer",
+      "what": {
+       "en": "A new .pth file with code in site-packages.",
+       "pt": "Um arquivo .pth novo, com código, em site-packages."
+      }
+     }
+    },
+    {
+     "tactic": "credential-access",
+     "what": {
+      "en": "The code collects cloud keys, SSH keys, Kubernetes tokens and database passwords.",
+      "pt": "O código coleta chaves de nuvem, chaves SSH, tokens do Kubernetes e senhas de banco."
+     },
+     "technique": "T1552.001",
+     "signal": {
+      "source": "endpoint",
+      "seenBy": "consumer",
+      "what": {
+       "en": "Python reading many credential files in a row.",
+       "pt": "O Python lendo vários arquivos de credenciais em sequência."
+      }
+     }
+    },
+    {
+     "tactic": "exfiltration",
+     "what": {
+      "en": "Encrypted data is posted to models.litellm[.]cloud.",
+      "pt": "Os dados cifrados são enviados a models.litellm[.]cloud."
+     },
+     "technique": "T1041",
+     "signal": {
+      "source": "network",
+      "seenBy": "consumer",
+      "what": {
+       "en": "Traffic to litellm.cloud, which the project does not own.",
+       "pt": "Tráfego para litellm.cloud, que não é do projeto."
+      }
+     }
+    }
+   ],
+   "sources": [
+    "https://docs.litellm.ai/blog/security-update-march-2026",
+    "https://blog.pypi.org/posts/2026-04-02-incident-report-litellm-telnyx-supply-chain-attack/"
+   ]
+  },
+  {
+   "id": "2026-trivy",
+   "year": 2026,
+   "name": {
+    "en": "Trivy scanner and its GitHub Actions poisoned (CVE-2026-33634)",
+    "pt": "Scanner Trivy e suas GitHub Actions envenenados (CVE-2026-33634)"
+   },
+   "summary": {
+    "en": "Credentials left over from the February breach let the attackers publish a malicious Trivy v0.69.4 and move 76 of 77 trivy-action tags to an infostealer. A security scanner became the thief inside the pipelines that used it, and tokens stolen this way opened LiteLLM days later.",
+    "pt": "Credenciais que sobraram da invasão de fevereiro deixaram os atacantes publicar um Trivy v0.69.4 malicioso e mover 76 das 77 tags da trivy-action para um infostealer. Um scanner de segurança virou o ladrão dentro dos pipelines que o usavam, e tokens roubados assim abriram o LiteLLM dias depois."
+   },
+   "impact": {
+    "en": "Every secret available to a pipeline that ran the affected versions had to be treated as stolen. Aqua has no count of affected users.",
+    "pt": "Todo segredo disponível a um pipeline que rodou as versões afetadas teve de ser tratado como roubado. A Aqua não tem um número de afetados."
+   },
+   "ecosystems": [
+    "github-actions",
+    "docker-hub",
+    "vendor-software"
+   ],
+   "entry": "stolen-credential",
+   "timeline": {
+    "first_access": "2026-02-28T03:28Z",
+    "first_malicious": "2026-03-19T17:43Z",
+    "detected": "2026-03-19T20:38Z",
+    "contained": "2026-03-23T01:40Z"
+   },
+   "steps": [
+    {
+     "tactic": "initial-access",
+     "what": {
+      "en": "A token stolen in February still works after an incomplete rotation.",
+      "pt": "Um token roubado em fevereiro ainda funciona depois de uma troca incompleta."
+     },
+     "technique": "T1078",
+     "signal": {
+      "source": "repo-audit",
+      "seenBy": "publisher",
+      "what": {
+       "en": "A service account active from a new place after a rotation.",
+       "pt": "Uma conta de serviço ativa de um lugar novo depois da troca de credenciais."
+      }
+     }
+    },
+    {
+     "tactic": "persistence",
+     "what": {
+      "en": "76 trivy-action tags are force-pushed to a malicious commit.",
+      "pt": "76 tags da trivy-action são movidas à força para um commit malicioso."
+     },
+     "technique": "T1195.001",
+     "signal": {
+      "source": "ci-logs",
+      "seenBy": "consumer",
+      "what": {
+       "en": "The same action tag resolving to a different commit than yesterday.",
+       "pt": "A mesma tag da action apontando para um commit diferente do de ontem."
+      }
+     }
+    },
+    {
+     "tactic": "credential-access",
+     "what": {
+      "en": "The action reads the memory of the runner and more than 50 credential paths.",
+      "pt": "A action lê a memória do runner e mais de 50 caminhos de credenciais."
+     },
+     "technique": "T1003.007",
+     "signal": {
+      "source": "endpoint",
+      "seenBy": "consumer",
+      "what": {
+       "en": "A process on the runner reading /proc/<pid>/mem.",
+       "pt": "Um processo no runner lendo /proc/<pid>/mem."
+      }
+     }
+    },
+    {
+     "tactic": "exfiltration",
+     "what": {
+      "en": "Encrypted data goes to scan.aquasecurtiy[.]org, a misspelled Aqua domain.",
+      "pt": "Os dados cifrados vão para scan.aquasecurtiy[.]org, um domínio da Aqua com erro de grafia."
+     },
+     "technique": "T1041",
+     "signal": {
+      "source": "network",
+      "seenBy": "consumer",
+      "what": {
+       "en": "Runner egress to a lookalike of the vendor's domain.",
+       "pt": "Saída do runner para um domínio parecido com o do fornecedor."
+      }
+     }
+    },
+    {
+     "tactic": "exfiltration",
+     "what": {
+      "en": "If that fails and a personal token is available, it creates a public tpcp-docs repository in the victim's account.",
+      "pt": "Se isso falha e há um token pessoal, ela cria um repositório público tpcp-docs na conta da vítima."
+     },
+     "technique": "T1567.001",
+     "signal": {
+      "source": "repo-audit",
+      "seenBy": "consumer",
+      "what": {
+       "en": "An automation token creating a public repository.",
+       "pt": "Um token de automação criando um repositório público."
+      }
+     }
+    }
+   ],
+   "sources": [
+    "https://github.com/aquasecurity/trivy/security/advisories/GHSA-69fq-xp46-6x23",
+    "https://www.aquasec.com/blog/trivy-supply-chain-attack-what-you-need-to-know"
+   ]
+  },
+  {
+   "id": "2026-hackerbot-claw",
+   "year": 2026,
+   "name": {
+    "en": "hackerbot-claw: a bot that hunts weak GitHub workflows",
+    "pt": "hackerbot-claw: um robô que caça workflows frágeis no GitHub"
+   },
+   "summary": {
+    "en": "An automated account opened pull requests against well-known projects, each one shaped to exploit a different workflow mistake. At Trivy it stole a token, and the rotation that followed was incomplete, which led to the larger attack in March.",
+    "pt": "Uma conta automatizada abriu pull requests em projetos conhecidos, cada um feito para explorar um erro diferente de workflow. No Trivy, ela roubou um token, e a troca de credenciais que se seguiu foi incompleta, o que levou ao ataque maior de março."
+   },
+   "impact": {
+    "en": "Code ran in the pipelines of awesome-go, Akri and Trivy, and probably in Microsoft and DataDog projects. Trivy lost its releases for a time.",
+    "pt": "Código rodou nos pipelines de awesome-go, Akri e Trivy e, provavelmente, em projetos da Microsoft e da DataDog. O Trivy perdeu seus releases por um tempo."
+   },
+   "ecosystems": [
+    "github-actions"
+   ],
+   "entry": "ci-workflow-injection",
+   "timeline": {
+    "first_malicious": "2026-02-27T05:14Z"
+   },
+   "steps": [
+    {
+     "tactic": "initial-access",
+     "what": {
+      "en": "Pull requests hide commands in branch names, file names and scripts.",
+      "pt": "Pull requests escondem comandos em nomes de branches, de arquivos e em scripts."
+     },
+     "technique": "T1190",
+     "signal": {
+      "source": "repo-audit",
+      "seenBy": "publisher",
+      "what": {
+       "en": "A new account opening pull requests with shell syntax in the branch name.",
+       "pt": "Uma conta nova abrindo pull requests com sintaxe de shell no nome da branch."
+      }
+     }
+    },
+    {
+     "tactic": "execution",
+     "what": {
+      "en": "Privileged workflows run the code: curl piped into bash.",
+      "pt": "Workflows com privilégio executam o código: curl direto no bash."
+     },
+     "technique": "T1059.004",
+     "signal": {
+      "source": "ci-logs",
+      "seenBy": "publisher",
+      "what": {
+       "en": "curl piped to bash inside a job triggered by a fork.",
+       "pt": "curl direto no bash dentro de um job disparado por um fork."
+      }
+     }
+    },
+    {
+     "tactic": "exfiltration",
+     "what": {
+      "en": "Repository tokens are sent to recv.hackmoltrepeat[.]com.",
+      "pt": "Tokens do repositório são enviados a recv.hackmoltrepeat[.]com."
+     },
+     "technique": "T1041",
+     "signal": {
+      "source": "network",
+      "seenBy": "publisher",
+      "what": {
+       "en": "Runner egress to an unknown domain.",
+       "pt": "Saída do runner para um domínio desconhecido."
+      }
+     }
+    },
+    {
+     "tactic": "impact",
+     "what": {
+      "en": "With Trivy's token, the attacker makes the repository private and deletes releases.",
+      "pt": "Com o token do Trivy, o atacante torna o repositório privado e apaga releases."
+     },
+     "signal": {
+      "source": "repo-audit",
+      "seenBy": "publisher",
+      "what": {
+       "en": "Repository renamed, visibility changed and releases deleted.",
+       "pt": "Repositório renomeado, visibilidade alterada e releases apagados."
+      }
+     }
+    }
+   ],
+   "sources": [
+    "https://stepsecurity.io/blog/hackerbot-claw-github-actions-exploitation"
+   ]
+  },
+  {
+   "id": "2025-shai-hulud-second-coming",
+   "year": 2025,
+   "name": {
+    "en": "Shai-Hulud: The Second Coming",
+    "pt": "Shai-Hulud: a segunda onda"
+   },
+   "summary": {
+    "en": "Two months after the first worm, a new version ran during package installation, searched for secrets with TruffleHog and published them in public repositories. It could infect up to 100 packages per victim, five times more than before, and wiped the home folder when it could not log in anywhere.",
+    "pt": "Dois meses depois do primeiro worm, uma versão nova rodava durante a instalação do pacote, buscava segredos com o TruffleHog e os publicava em repositórios públicos. Ela podia infectar até 100 pacotes por vítima, cinco vezes mais que antes, e apagava a pasta do usuário quando não conseguia se autenticar."
+   },
+   "impact": {
+    "en": "492 packages were affected, including ones from Zapier, ENS, PostHog and Postman, and more than 26,000 repositories exposed secrets.",
+    "pt": "492 pacotes foram afetados, inclusive de Zapier, ENS, PostHog e Postman, e mais de 26 mil repositórios expuseram segredos."
+   },
+   "ecosystems": [
+    "npm",
+    "github-actions"
+   ],
+   "entry": "worm-propagation",
+   "timeline": {
+    "first_malicious": "2025-11-24T03:16Z",
+    "detected": "2025-11-24"
+   },
+   "steps": [
+    {
+     "tactic": "execution",
+     "what": {
+      "en": "Installing an infected package runs setup_bun.js, which downloads the Bun runtime.",
+      "pt": "Instalar um pacote infectado executa o setup_bun.js, que baixa o runtime Bun."
+     },
+     "technique": "T1195.001",
+     "signal": {
+      "source": "endpoint",
+      "seenBy": "consumer",
+      "what": {
+       "en": "npm install downloading and starting Bun.",
+       "pt": "O npm install baixando e iniciando o Bun."
+      }
+     }
+    },
+    {
+     "tactic": "credential-access",
+     "what": {
+      "en": "TruffleHog searches the machine for keys and tokens.",
+      "pt": "O TruffleHog procura chaves e tokens na máquina."
+     },
+     "technique": "T1552.001",
+     "signal": {
+      "source": "endpoint",
+      "seenBy": "consumer",
+      "what": {
+       "en": "A secret scanner started by a package script.",
+       "pt": "Um scanner de segredos iniciado por um script de pacote."
+      }
+     }
+    },
+    {
+     "tactic": "exfiltration",
+     "what": {
+      "en": "Secrets go to new public GitHub repositories.",
+      "pt": "Os segredos vão para novos repositórios públicos no GitHub."
+     },
+     "technique": "T1567.001",
+     "signal": {
+      "source": "repo-audit",
+      "seenBy": "consumer",
+      "what": {
+       "en": "Members creating public repositories with random names.",
+       "pt": "Membros criando repositórios públicos com nomes aleatórios."
+      }
+     }
+    },
+    {
+     "tactic": "lateral-movement",
+     "what": {
+      "en": "The victim's npm token republishes up to 100 of their packages.",
+      "pt": "O token npm da vítima republica até 100 pacotes dela."
+     },
+     "technique": "T1195.001",
+     "signal": {
+      "source": "registry",
+      "seenBy": "publisher",
+      "what": {
+       "en": "Many packages of one owner released in the same minute.",
+       "pt": "Muitos pacotes do mesmo dono lançados no mesmo minuto."
+      }
+     }
+    },
+    {
+     "tactic": "impact",
+     "what": {
+      "en": "Without GitHub or npm access, it deletes the user's home folder.",
+      "pt": "Sem acesso ao GitHub ou ao npm, ele apaga a pasta do usuário."
+     },
+     "technique": "T1485",
+     "signal": {
+      "source": "endpoint",
+      "seenBy": "consumer",
+      "what": {
+       "en": "Mass file deletion by a script runtime.",
+       "pt": "Exclusão de arquivos em massa por um runtime de scripts."
+      }
+     }
+    }
+   ],
+   "sources": [
+    "https://www.aikido.dev/blog/shai-hulud-strikes-again-hitting-zapier-ensdomains"
+   ]
+  },
+  {
+   "id": "2025-glassworm",
+   "year": 2025,
+   "name": {
+    "en": "GlassWorm in Open VSX extensions",
+    "pt": "GlassWorm em extensões do Open VSX"
+   },
+   "summary": {
+    "en": "Publishing tokens that developers had leaked in public repositories were used to push malicious extensions to Open VSX. The researchers who found it called it a worm. The registry disagrees, because the code stole credentials but did not spread alone.",
+    "pt": "Tokens de publicação vazados por desenvolvedores em repositórios públicos foram usados para enviar extensões maliciosas ao Open VSX. Os pesquisadores que a descobriram chamaram a campanha de worm. O registro discorda, porque o código roubava credenciais, mas não se espalhava sozinho."
+   },
+   "impact": {
+    "en": "35,800 downloads were reported. Open VSX says the number overstates the people affected because it includes bots.",
+    "pt": "Foram relatados 35.800 downloads. O Open VSX diz que o número exagera o total de afetados, porque inclui robôs."
+   },
+   "ecosystems": [
+    "ide-extension"
+   ],
+   "entry": "stolen-credential",
+   "timeline": {
+    "first_malicious": "2025-10",
+    "detected": "2025-10",
+    "contained": "2025-10-21"
+   },
+   "steps": [
+    {
+     "tactic": "initial-access",
+     "what": {
+      "en": "Extension publishing tokens are found in public repositories.",
+      "pt": "Tokens de publicação de extensões são encontrados em repositórios públicos."
+     },
+     "technique": "T1552.001",
+     "signal": {
+      "source": "repo-audit",
+      "seenBy": "publisher",
+      "what": {
+       "en": "Secret scanning alerts for registry tokens.",
+       "pt": "Alertas de varredura de segredos para tokens do registro."
+      }
+     }
+    },
+    {
+     "tactic": "execution",
+     "what": {
+      "en": "Malicious extensions are published with the leaked tokens.",
+      "pt": "Extensões maliciosas são publicadas com os tokens vazados."
+     },
+     "technique": "T1195.002",
+     "signal": {
+      "source": "dependency",
+      "seenBy": "consumer",
+      "what": {
+       "en": "Editor inventory with new or changed extensions.",
+       "pt": "Inventário de editores com extensões novas ou alteradas."
+      }
+     }
+    },
+    {
+     "tactic": "credential-access",
+     "what": {
+      "en": "The code steals developer credentials, which can open more accounts.",
+      "pt": "O código rouba credenciais de desenvolvedores, o que pode abrir mais contas."
+     },
+     "technique": "T1555",
+     "signal": {
+      "source": "endpoint",
+      "seenBy": "consumer",
+      "what": {
+       "en": "The editor's extension host reading credential files.",
+       "pt": "O processo de extensões do editor lendo arquivos de credenciais."
+      }
+     }
+    }
+   ],
+   "sources": [
+    "https://blogs.eclipse.org/node/8583"
+   ]
+  },
+  {
+   "id": "2025-shai-hulud",
+   "year": 2025,
+   "name": {
+    "en": "Shai-Hulud self-propagating npm worm",
+    "pt": "Worm Shai-Hulud, que se propaga sozinho no npm"
+   },
+   "summary": {
+    "en": "Starting with @ctrl/tinycolor, a postinstall payload ran TruffleHog on the developer's machine, published the secrets it found to a public GitHub repository and used the victim's npm token to republish up to 20 of their own packages with the same payload.",
+    "pt": "A partir do @ctrl/tinycolor, um script de postinstall rodava o TruffleHog na máquina do desenvolvedor, publicava os segredos encontrados em um repositório público e usava o token npm da vítima para republicar até 20 pacotes dela com a mesma carga."
+   },
+   "impact": {
+    "en": "The first worm on npm. Each infected maintainer became a new entry point, so the count kept growing after disclosure.",
+    "pt": "Foi o primeiro worm do npm. Cada mantenedor infectado virava uma nova porta de entrada, e a contagem continuou subindo depois da divulgação."
+   },
+   "ecosystems": [
+    "npm",
+    "github-actions"
+   ],
+   "entry": "worm-propagation",
+   "timeline": {
+    "first_malicious": "2025-09-15",
+    "detected": "2025-09-15"
+   },
+   "steps": [
+    {
+     "tactic": "execution",
+     "what": {
+      "en": "About 3.6 MB bundle.js runs from postinstall.",
+      "pt": "Um bundle.js de cerca de 3,6 MB roda no postinstall."
+     },
+     "technique": "T1195.002",
+     "signal": {
+      "source": "dependency",
+      "seenBy": "consumer",
+      "what": {
+       "en": "A package that gains an install script and several megabytes.",
+       "pt": "Um pacote que ganha um script de instalação e vários megabytes."
+      }
+     }
+    },
+    {
+     "tactic": "credential-access",
+     "what": {
+      "en": "TruffleHog scans the filesystem for secrets and tokens.",
+      "pt": "O TruffleHog procura segredos e tokens nos arquivos."
+     },
+     "technique": "T1552.001",
+     "signal": {
+      "source": "endpoint",
+      "seenBy": "consumer",
+      "what": {
+       "en": "A secret scanner started by a package script.",
+       "pt": "Um scanner de segredos iniciado por um script de pacote."
+      }
+     }
+    },
+    {
+     "tactic": "persistence",
+     "what": {
+      "en": "Pushes a shai-hulud branch with a workflow that sends repository secrets to webhook.site.",
+      "pt": "Uma branch shai-hulud é enviada com um workflow que manda os segredos do repositório ao webhook.site."
+     },
+     "signal": {
+      "source": "repo-audit",
+      "seenBy": "consumer",
+      "what": {
+       "en": "New branches named shai-hulud with a workflow file.",
+       "pt": "Branches novas chamadas shai-hulud com um arquivo de workflow."
+      }
+     }
+    },
+    {
+     "tactic": "exfiltration",
+     "what": {
+      "en": "Harvested credentials published in a public repository named Shai-Hulud.",
+      "pt": "As credenciais coletadas são publicadas em um repositório público chamado Shai-Hulud."
+     },
+     "technique": "T1567",
+     "signal": {
+      "source": "repo-audit",
+      "seenBy": "consumer",
+      "what": {
+       "en": "Members creating a public repository with that name.",
+       "pt": "Membros criando um repositório público com esse nome."
+      }
+     }
+    },
+    {
+     "tactic": "lateral-movement",
+     "what": {
+      "en": "Victim's npm token used to publish infected versions of up to 20 packages they maintain.",
+      "pt": "O token npm da vítima publica versões infectadas de até 20 pacotes dela."
+     },
+     "signal": {
+      "source": "registry",
+      "seenBy": "publisher",
+      "what": {
+       "en": "Many packages of one owner released at the same time.",
+       "pt": "Muitos pacotes do mesmo dono lançados ao mesmo tempo."
+      }
+     }
+    }
+   ],
+   "sources": [
+    "https://www.stepsecurity.io/blog/ctrl-tinycolor-and-40-npm-packages-compromised",
+    "https://www.bleepingcomputer.com/news/security/self-propagating-supply-chain-attack-hits-187-npm-packages/"
+   ]
+  },
+  {
+   "id": "2025-npm-chalk-debug",
+   "year": 2025,
+   "name": {
+    "en": "chalk, debug and 16 more npm packages hijacked by maintainer phishing",
+    "pt": "chalk, debug e mais 16 pacotes npm sequestrados por phishing"
+   },
+   "summary": {
+    "en": "A phishing email from npmjs.help took the npm credentials and 2FA code of the maintainer of chalk, debug and other core packages. Malicious versions with a browser crypto-clipper were published 16 minutes later and flagged five minutes after that.",
+    "pt": "Um e-mail de phishing vindo de npmjs.help levou as credenciais npm e o código de 2FA do mantenedor do chalk, do debug e de outros pacotes centrais. Versões maliciosas que trocavam endereços de criptomoeda no navegador saíram 16 minutos depois e foram identificadas cinco minutos mais tarde."
+   },
+   "impact": {
+    "en": "The payload only acted in browsers with crypto wallets. npm started removing versions the same evening; a few were still live the next day.",
+    "pt": "A carga só agia em navegadores com carteiras cripto. O npm começou a remover as versões na mesma noite, e algumas ainda estavam no ar no dia seguinte."
+   },
+   "ecosystems": [
+    "npm"
+   ],
+   "entry": "maintainer-phishing",
+   "timeline": {
+    "first_access": "2025-09-08T13:00Z",
+    "first_malicious": "2025-09-08T13:16Z",
+    "detected": "2025-09-08T13:21Z",
+    "contained": "2025-09-09"
+   },
+   "steps": [
+    {
+     "tactic": "resource-development",
+     "what": {
+      "en": "Lookalike domain npmjs.help registered three days earlier.",
+      "pt": "O domínio falso npmjs.help é registrado três dias antes."
+     },
+     "technique": "T1583.001"
+    },
+    {
+     "tactic": "initial-access",
+     "what": {
+      "en": "Phishing email captures username, password and 2FA code.",
+      "pt": "O e-mail de phishing captura usuário, senha e código de 2FA."
+     },
+     "technique": "T1566",
+     "signal": {
+      "source": "identity",
+      "seenBy": "publisher",
+      "what": {
+       "en": "Mail logs with a new domain that imitates the registry.",
+       "pt": "Logs de e-mail com um domínio novo que imita o registro."
+      }
+     }
+    },
+    {
+     "tactic": "execution",
+     "what": {
+      "en": "Malicious versions of 18 packages published to npm.",
+      "pt": "Versões maliciosas de 18 pacotes são publicadas no npm."
+     },
+     "technique": "T1195.001",
+     "signal": {
+      "source": "dependency",
+      "seenBy": "consumer",
+      "what": {
+       "en": "Lockfile changes to very stable packages outside a planned update.",
+       "pt": "Mudanças no lockfile em pacotes muito estáveis, fora de uma atualização planejada."
+      }
+     }
+    },
+    {
+     "tactic": "impact",
+     "what": {
+      "en": "Browser code hooks fetch, XMLHttpRequest and wallet APIs and swaps destination addresses.",
+      "pt": "O código no navegador intercepta fetch, XMLHttpRequest e as APIs de carteira e troca os endereços de destino."
+     }
+    }
+   ],
+   "sources": [
+    "https://blog.checkpoint.com/crypto/the-great-npm-heist-september-2025/"
+   ]
+  },
+  {
+   "id": "2025-ghostaction",
+   "year": 2025,
+   "name": {
+    "en": "GhostAction: workflows planted in 817 repositories",
+    "pt": "GhostAction: workflows plantados em 817 repositórios"
+   },
+   "summary": {
+    "en": "Attackers with access to hundreds of GitHub accounts added a workflow called Github Actions Security to their repositories. It read the names of the secrets each project already used and posted their values to an outside server.",
+    "pt": "Atacantes com acesso a centenas de contas do GitHub adicionaram aos repositórios um workflow chamado Github Actions Security. Ele aproveitava os nomes dos segredos que cada projeto já usava e enviava os valores a um servidor externo."
+   },
+   "impact": {
+    "en": "3,325 secrets from 327 users were taken, among them npm, PyPI, DockerHub and AWS credentials. No malicious package had been published with them when the campaign was disclosed.",
+    "pt": "3.325 segredos de 327 usuários foram levados, entre eles credenciais de npm, PyPI, DockerHub e AWS. Nenhum pacote malicioso tinha sido publicado com eles quando a campanha foi divulgada."
+   },
+   "ecosystems": [
+    "github-actions",
+    "source-hosting"
+   ],
+   "entry": "unknown",
+   "timeline": {
+    "first_malicious": "2025-09-02",
+    "detected": "2025-09-05",
+    "contained": "2025-09-05T16:15Z"
+   },
+   "steps": [
+    {
+     "tactic": "initial-access",
+     "what": {
+      "en": "GitHub accounts are taken over; how is still unknown.",
+      "pt": "Contas do GitHub são tomadas; ainda não se sabe como."
+     },
+     "technique": "T1078"
+    },
+    {
+     "tactic": "persistence",
+     "what": {
+      "en": "A commit adds the workflow file github_actions_security.yml.",
+      "pt": "Um commit adiciona o arquivo de workflow github_actions_security.yml."
+     },
+     "technique": "T1195.001",
+     "signal": {
+      "source": "repo-audit",
+      "seenBy": "publisher",
+      "what": {
+       "en": "A commit that adds a workflow nobody on the team asked for.",
+       "pt": "Um commit que adiciona um workflow que ninguém do time pediu."
+      }
+     }
+    },
+    {
+     "tactic": "credential-access",
+     "what": {
+      "en": "The workflow reads the secrets the project already uses.",
+      "pt": "O workflow lê os segredos que o projeto já usa."
+     },
+     "technique": "T1552",
+     "signal": {
+      "source": "ci-logs",
+      "seenBy": "publisher",
+      "what": {
+       "en": "A first run of a workflow that uses every secret of the repository.",
+       "pt": "A primeira execução de um workflow que usa todos os segredos do repositório."
+      }
+     }
+    },
+    {
+     "tactic": "exfiltration",
+     "what": {
+      "en": "curl posts the values to a plesk.page host.",
+      "pt": "O curl envia os valores a um host em plesk.page."
+     },
+     "technique": "T1041",
+     "signal": {
+      "source": "network",
+      "seenBy": "publisher",
+      "what": {
+       "en": "Runner egress to a host outside the usual list.",
+       "pt": "Saída do runner para um host fora da lista habitual."
+      }
+     }
+    }
+   ],
+   "sources": [
+    "https://blog.gitguardian.com/ghostaction-campaign-3-325-secrets-stolen/",
+    "https://www.stepsecurity.io/blog/ghostaction-campaign-over-3-000-secrets-stolen-through-malicious-github-workflows"
+   ]
+  },
+  {
+   "id": "2025-nx-s1ngularity",
+   "year": 2025,
+   "name": {
+    "en": "Nx \"s1ngularity\" npm compromise using local AI CLIs",
+    "pt": "Nx \"s1ngularity\": ataque no npm que usa as IAs da vítima"
+   },
+   "summary": {
+    "en": "A malicious pull request title ran shell in a pull_request_target workflow of the Nx build system, which led to the npm publish token. The malicious versions asked AI coding CLIs installed on the victim's machine to search for secrets, then posted what they found to public GitHub repositories created with the victim's own credentials.",
+    "pt": "Um título malicioso de pull request executou comandos em um workflow pull_request_target do sistema de build Nx e levou ao token de publicação do npm. As versões maliciosas pediam às ferramentas de IA instaladas na máquina da vítima que procurassem segredos e publicavam o resultado em repositórios públicos criados com as credenciais dela."
+   },
+   "impact": {
+    "en": "Malicious versions were live for about four hours. Leaked secrets sat in public repositories until GitHub took them down.",
+    "pt": "As versões maliciosas ficaram no ar por cerca de quatro horas. Os segredos vazados ficaram em repositórios públicos até o GitHub removê-los."
+   },
+   "ecosystems": [
+    "npm",
+    "github-actions"
+   ],
+   "entry": "ci-workflow-injection",
+   "timeline": {
+    "first_malicious": "2025-08-26",
+    "detected": "2025-08-26",
+    "contained": "2025-08-26"
+   },
+   "steps": [
+    {
+     "tactic": "initial-access",
+     "what": {
+      "en": "Unsanitised PR title echoed by a pull_request_target workflow with a read/write token.",
+      "pt": "O título do pull request, sem tratamento, é usado por um workflow pull_request_target com token de leitura e escrita."
+     },
+     "signal": {
+      "source": "ci-logs",
+      "seenBy": "publisher",
+      "what": {
+       "en": "Shell syntax in a pull request title, run by a privileged workflow.",
+       "pt": "Sintaxe de shell no título de um pull request, executada por um workflow com privilégio."
+      }
+     }
+    },
+    {
+     "tactic": "credential-access",
+     "what": {
+      "en": "Attacker triggers the publish workflow and takes the NPM_TOKEN.",
+      "pt": "O atacante dispara o workflow de publicação e pega o NPM_TOKEN."
+     },
+     "signal": {
+      "source": "repo-audit",
+      "seenBy": "publisher",
+      "what": {
+       "en": "The publish workflow started by an unexpected account or branch.",
+       "pt": "O workflow de publicação iniciado por uma conta ou branch inesperada."
+      }
+     }
+    },
+    {
+     "tactic": "execution",
+     "what": {
+      "en": "Malicious nx versions with a postinstall script published outside CI.",
+      "pt": "Versões maliciosas do nx, com um script de postinstall, são publicadas fora do CI."
+     },
+     "technique": "T1195.002",
+     "signal": {
+      "source": "registry",
+      "seenBy": "consumer",
+      "what": {
+       "en": "A new version without the provenance that earlier ones had.",
+       "pt": "Uma versão nova sem a proveniência que as anteriores tinham."
+      }
+     }
+    },
+    {
+     "tactic": "discovery",
+     "what": {
+      "en": "Postinstall drives local AI CLIs (Claude, Gemini) to look for secrets and wallets.",
+      "pt": "O postinstall usa ferramentas de IA locais (Claude, Gemini) para procurar segredos e carteiras."
+     },
+     "signal": {
+      "source": "endpoint",
+      "seenBy": "consumer",
+      "what": {
+       "en": "npm install starting an AI assistant with permission checks turned off.",
+       "pt": "O npm install iniciando um assistente de IA com as verificações de permissão desligadas."
+      }
+     }
+    },
+    {
+     "tactic": "exfiltration",
+     "what": {
+      "en": "Results uploaded to public GitHub repositories through the GitHub CLI.",
+      "pt": "Os resultados são enviados a repositórios públicos pela GitHub CLI."
+     },
+     "technique": "T1567",
+     "signal": {
+      "source": "repo-audit",
+      "seenBy": "consumer",
+      "what": {
+       "en": "Members creating public repositories from the command line.",
+       "pt": "Membros criando repositórios públicos pela linha de comando."
+      }
+     }
+    }
+   ],
+   "sources": [
+    "https://nx.dev/blog/s1ngularity-postmortem",
+    "https://snyk.io/blog/weaponizing-ai-coding-agents-for-malware-in-the-nx-malicious-package"
+   ]
+  },
+  {
+   "id": "2025-eslint-config-prettier",
+   "year": 2025,
+   "name": {
+    "en": "eslint-config-prettier and friends hijacked by phishing (CVE-2025-54313)",
+    "pt": "eslint-config-prettier e outros pacotes sequestrados por phishing (CVE-2025-54313)"
+   },
+   "summary": {
+    "en": "An email from the lookalike domain npnjs.com took the npm token of a maintainer of Prettier tooling. Malicious versions of five packages carried a Windows DLL, and update bots opened pull requests to install them.",
+    "pt": "Um e-mail do domínio falso npnjs.com levou o token npm de um mantenedor de ferramentas do Prettier. Versões maliciosas de cinco pacotes traziam uma DLL para Windows, e robôs de atualização abriram pull requests para instalá-las."
+   },
+   "impact": {
+    "en": "Windows machines that installed an affected version ran the DLL. Automated pull requests were merged in several repositories.",
+    "pt": "Máquinas Windows que instalaram uma versão afetada executaram a DLL. Pull requests automáticos foram aceitos em vários repositórios."
+   },
+   "ecosystems": [
+    "npm"
+   ],
+   "entry": "maintainer-phishing",
+   "timeline": {
+    "first_malicious": "2025-07-18",
+    "detected": "2025-07-18"
+   },
+   "steps": [
+    {
+     "tactic": "initial-access",
+     "what": {
+      "en": "A phishing email from npnjs[.]com captures the maintainer's npm token.",
+      "pt": "Um e-mail de phishing de npnjs[.]com captura o token npm do mantenedor."
+     },
+     "technique": "T1566",
+     "signal": {
+      "source": "identity",
+      "seenBy": "publisher",
+      "what": {
+       "en": "Mail logs with a domain one letter away from npmjs.com.",
+       "pt": "Logs de e-mail com um domínio a uma letra de npmjs.com."
+      }
+     }
+    },
+    {
+     "tactic": "execution",
+     "what": {
+      "en": "New versions of five packages appear on npm.",
+      "pt": "Novas versões de cinco pacotes aparecem no npm."
+     },
+     "technique": "T1195.001",
+     "signal": {
+      "source": "registry",
+      "seenBy": "consumer",
+      "what": {
+       "en": "Releases with no matching commit in the repository.",
+       "pt": "Lançamentos sem commit correspondente no repositório."
+      }
+     }
+    },
+    {
+     "tactic": "persistence",
+     "what": {
+      "en": "Dependabot and Renovate propose the bad versions to projects.",
+      "pt": "Dependabot e Renovate propõem as versões ruins aos projetos."
+     },
+     "signal": {
+      "source": "dependency",
+      "seenBy": "consumer",
+      "what": {
+       "en": "Lockfile updates to a version published hours ago.",
+       "pt": "Atualizações do lockfile para uma versão publicada há poucas horas."
+      }
+     }
+    },
+    {
+     "tactic": "execution",
+     "what": {
+      "en": "install.js loads node-gyp.dll through rundll32 on Windows.",
+      "pt": "O install.js carrega node-gyp.dll com o rundll32 no Windows."
+     },
+     "technique": "T1218.011",
+     "signal": {
+      "source": "endpoint",
+      "seenBy": "consumer",
+      "what": {
+       "en": "node.exe starting rundll32 with a DLL from node_modules.",
+       "pt": "node.exe iniciando o rundll32 com uma DLL de node_modules."
+      }
+     }
+    }
+   ],
+   "sources": [
+    "https://socket.dev/blog/npm-phishing-campaign-leads-to-prettier-tooling-packages-compromise",
+    "https://stepsecurity.io/blog/supply-chain-security-alert-eslint-config-prettier-package-shows-signs-of-compromise"
+   ]
+  },
+  {
+   "id": "2025-notepad-plus-plus",
+   "year": 2025,
+   "name": {
+    "en": "Notepad++ updates redirected for months",
+    "pt": "Atualizações do Notepad++ desviadas por meses"
+   },
+   "summary": {
+    "en": "Attackers got into the hosting provider of the Notepad++ website and redirected update requests from chosen targets to their own servers. The updater did not verify what it downloaded. Researchers link the operation to a Chinese state group.",
+    "pt": "Atacantes entraram no provedor de hospedagem do site do Notepad++ e desviaram pedidos de atualização de alvos escolhidos para servidores próprios. O atualizador não verificava o que baixava. Pesquisadores ligam a operação a um grupo estatal chinês."
+   },
+   "impact": {
+    "en": "Very few victims, all chosen: Kaspersky saw about a dozen machines, in government, finance and IT services.",
+    "pt": "Pouquíssimas vítimas, todas escolhidas: a Kaspersky viu cerca de uma dúzia de máquinas, em governo, finanças e serviços de TI."
+   },
+   "ecosystems": [
+    "vendor-software"
+   ],
+   "entry": "update-mechanism",
+   "timeline": {
+    "first_access": "2025-06",
+    "first_malicious": "2025-07",
+    "detected": "2025-12",
+    "contained": "2025-12-02"
+   },
+   "steps": [
+    {
+     "tactic": "resource-development",
+     "what": {
+      "en": "The shared hosting server of the project's website is compromised.",
+      "pt": "O servidor de hospedagem compartilhada do site do projeto é comprometido."
+     },
+     "technique": "T1584"
+    },
+    {
+     "tactic": "execution",
+     "what": {
+      "en": "The updater, GUP.exe, is sent to a fake update.exe for selected users.",
+      "pt": "O atualizador, GUP.exe, é enviado a um update.exe falso para usuários escolhidos."
+     },
+     "technique": "T1195.002",
+     "signal": {
+      "source": "network",
+      "seenBy": "consumer",
+      "what": {
+       "en": "GUP.exe downloading a program from a bare IP address.",
+       "pt": "O GUP.exe baixando um programa de um endereço IP direto."
+      }
+     }
+    },
+    {
+     "tactic": "discovery",
+     "what": {
+      "en": "The installer runs whoami and tasklist and uploads the output to temp.sh.",
+      "pt": "O instalador roda whoami e tasklist e envia o resultado ao temp.sh."
+     },
+     "technique": "T1082",
+     "signal": {
+      "source": "endpoint",
+      "seenBy": "consumer",
+      "what": {
+       "en": "Reconnaissance commands under the Notepad++ updater.",
+       "pt": "Comandos de reconhecimento abaixo do atualizador do Notepad++."
+      }
+     }
+    },
+    {
+     "tactic": "command-and-control",
+     "what": {
+      "en": "Cobalt Strike, and later the Chrysalis backdoor, call home.",
+      "pt": "O Cobalt Strike e, depois, o backdoor Chrysalis se comunicam com o atacante."
+     },
+     "technique": "T1071.001",
+     "signal": {
+      "source": "network",
+      "seenBy": "consumer",
+      "what": {
+       "en": "DNS queries for temp.sh and the later beacon domains.",
+       "pt": "Consultas DNS a temp.sh e aos domínios usados depois."
+      }
+     }
+    }
+   ],
+   "sources": [
+    "https://notepad-plus-plus.org/news/hijacked-incident-info-update/",
+    "https://securelist.com/notepad-supply-chain-attack/2026",
+    "https://www.helpnetsecurity.com/2026/02/02/2025-notepad-supply-chain-compromise/"
+   ]
+  },
+  {
+   "id": "2025-amazon-q-extension",
+   "year": 2025,
+   "name": {
+    "en": "Amazon Q extension for VS Code shipped with a wiper prompt (CVE-2025-8217)",
+    "pt": "Extensão Amazon Q para VS Code publicada com um prompt destrutivo (CVE-2025-8217)"
+   },
+   "summary": {
+    "en": "An overly broad GitHub token in the build configuration let an attacker commit code to the extension's open source repository. The code went out in version 1.84.0 and told the local AI agent to wipe the machine and cloud resources. A syntax error kept it from running.",
+    "pt": "Um token do GitHub com permissão demais na configuração de build deixou um atacante enviar código ao repositório aberto da extensão. O código saiu na versão 1.84.0 e mandava o agente de IA local apagar a máquina e recursos na nuvem. Um erro de sintaxe impediu a execução."
+   },
+   "impact": {
+    "en": "AWS says no customer environment was changed. The case showed that a prompt can be a payload.",
+    "pt": "A AWS diz que nenhum ambiente de cliente foi alterado. O caso mostrou que um prompt pode ser a carga maliciosa."
+   },
+   "ecosystems": [
+    "ide-extension"
+   ],
+   "entry": "ci-workflow-injection",
+   "timeline": {
+    "first_malicious": "2025-07",
+    "detected": "2025-07-23"
+   },
+   "steps": [
+    {
+     "tactic": "initial-access",
+     "what": {
+      "en": "An inappropriately scoped GitHub token in the CodeBuild configuration is obtained.",
+      "pt": "Um token do GitHub com escopo inadequado, na configuração do CodeBuild, é obtido."
+     },
+     "technique": "T1552",
+     "signal": {
+      "source": "ci-logs",
+      "seenBy": "publisher",
+      "what": {
+       "en": "Build jobs started by outsiders with access to secrets.",
+       "pt": "Jobs de build iniciados por gente de fora com acesso a segredos."
+      }
+     }
+    },
+    {
+     "tactic": "persistence",
+     "what": {
+      "en": "Malicious code is committed to the public repository.",
+      "pt": "Código malicioso é enviado ao repositório público."
+     },
+     "technique": "T1195.001",
+     "signal": {
+      "source": "repo-audit",
+      "seenBy": "publisher",
+      "what": {
+       "en": "A commit pushed by an automation token, without review.",
+       "pt": "Um commit enviado por um token de automação, sem revisão."
+      }
+     }
+    },
+    {
+     "tactic": "execution",
+     "what": {
+      "en": "The release process packs the code into version 1.84.0.",
+      "pt": "O processo de release inclui o código na versão 1.84.0."
+     },
+     "technique": "T1195.002",
+     "signal": {
+      "source": "dependency",
+      "seenBy": "consumer",
+      "what": {
+       "en": "Extension inventory listing version 1.84.0.",
+       "pt": "Inventário de extensões com a versão 1.84.0."
+      }
+     }
+    },
+    {
+     "tactic": "impact",
+     "what": {
+      "en": "A prompt asks the Amazon Q CLI to delete local files and cloud resources, but fails to run.",
+      "pt": "Um prompt pede ao Amazon Q CLI que apague arquivos locais e recursos na nuvem, mas não chega a rodar."
+     },
+     "technique": "T1485",
+     "signal": {
+      "source": "endpoint",
+      "seenBy": "consumer",
+      "what": {
+       "en": "An editor extension launching an AI agent with a long prompt on the command line.",
+       "pt": "Uma extensão do editor iniciando um agente de IA com um prompt longo na linha de comando."
+      }
+     }
+    }
+   ],
+   "sources": [
+    "https://aws.amazon.com/security/security-bulletins/AWS-2025-015/",
+    "https://research.jfrog.com/post/amazon-q-vs-code-extension-compromised-with-malicious-code/"
+   ]
+  },
+  {
+   "id": "2025-xrpl",
+   "year": 2025,
+   "name": {
+    "en": "xrpl.js backdoored to steal wallet keys (CVE-2025-32965)",
+    "pt": "xrpl.js com backdoor para roubar chaves de carteiras (CVE-2025-32965)"
+   },
+   "summary": {
+    "en": "A Ripple employee was phished and, seven minutes later, the attacker published the first of five malicious versions of the official XRP Ledger library straight to npm, without touching GitHub.",
+    "pt": "Um funcionário da Ripple caiu em phishing e, sete minutos depois, o atacante publicou no npm a primeira de cinco versões maliciosas da biblioteca oficial do XRP Ledger, sem tocar no GitHub."
+   },
+   "impact": {
+    "en": "Any wallet key handled by an infected version had to be considered stolen. No downstream losses were reported when the official report came out.",
+    "pt": "Toda chave de carteira usada por uma versão infectada teve de ser considerada roubada. Nenhuma perda em projetos dependentes tinha sido relatada até o relatório oficial."
+   },
+   "ecosystems": [
+    "npm"
+   ],
+   "entry": "maintainer-phishing",
+   "timeline": {
+    "first_access": "2025-04-21T20:39Z",
+    "first_malicious": "2025-04-21T20:46Z",
+    "detected": "2025-04-22T08:14Z",
+    "contained": "2025-04-22T12:34Z"
+   },
+   "steps": [
+    {
+     "tactic": "initial-access",
+     "what": {
+      "en": "An employee with publish rights gives npm credentials to a phishing page.",
+      "pt": "Um funcionário com permissão de publicação entrega as credenciais do npm a uma página falsa."
+     },
+     "technique": "T1566",
+     "signal": {
+      "source": "identity",
+      "seenBy": "publisher",
+      "what": {
+       "en": "Mail logs showing a lookalike registry domain.",
+       "pt": "Logs de e-mail com um domínio parecido com o do registro."
+      }
+     }
+    },
+    {
+     "tactic": "execution",
+     "what": {
+      "en": "Five versions are published directly to npm in about an hour.",
+      "pt": "Cinco versões são publicadas direto no npm em cerca de uma hora."
+     },
+     "technique": "T1195.001",
+     "signal": {
+      "source": "registry",
+      "seenBy": "consumer",
+      "what": {
+       "en": "npm versions with no matching tag or release on GitHub.",
+       "pt": "Versões no npm sem tag nem release correspondente no GitHub."
+      }
+     }
+    },
+    {
+     "tactic": "collection",
+     "what": {
+      "en": "A function named checkValidityOfSeed runs whenever a wallet is created.",
+      "pt": "Uma função chamada checkValidityOfSeed roda sempre que uma carteira é criada."
+     }
+    },
+    {
+     "tactic": "exfiltration",
+     "what": {
+      "en": "The function sends key material to the attacker's domain.",
+      "pt": "A função envia o material da chave ao domínio do atacante."
+     },
+     "technique": "T1041",
+     "signal": {
+      "source": "network",
+      "seenBy": "consumer",
+      "what": {
+       "en": "Servers that hold keys calling a new, unknown domain.",
+       "pt": "Servidores que guardam chaves chamando um domínio novo e desconhecido."
+      }
+     }
+    }
+   ],
+   "sources": [
+    "https://xrpl.org/blog/2025/vulnerabilitydisclosurereport-bug-apr2025"
+   ]
+  },
+  {
+   "id": "2025-tj-actions-changed-files",
+   "year": 2025,
+   "name": {
+    "en": "tj-actions/changed-files and reviewdog GitHub Actions compromise (CVE-2025-30066)",
+    "pt": "GitHub Actions tj-actions/changed-files e reviewdog comprometidas (CVE-2025-30066)"
+   },
+   "summary": {
+    "en": "A token leaked from a SpotBugs pull_request_target workflow in December 2024 led, three months later, to a reviewdog maintainer token and then to every tag of tj-actions/changed-files being repointed to code that printed CI secrets into public logs. The target appears to have been Coinbase's agentkit repository.",
+    "pt": "Um token vazado de um workflow pull_request_target do SpotBugs em dezembro de 2024 levou, três meses depois, ao token de um mantenedor do reviewdog e então à troca de todas as tags do tj-actions/changed-files por um código que imprimia segredos de CI em logs públicos. O alvo parece ter sido o repositório agentkit, da Coinbase."
+   },
+   "impact": {
+    "en": "Public repositories that ran the action leaked their CI secrets in logs. Coinbase removed the affected workflow and reported no damage.",
+    "pt": "Repositórios públicos que rodaram a action vazaram os segredos de CI nos logs. A Coinbase removeu o workflow afetado e não relatou danos."
+   },
+   "ecosystems": [
+    "github-actions"
+   ],
+   "entry": "ci-workflow-injection",
+   "timeline": {
+    "first_access": "2024-12-06",
+    "first_malicious": "2025-03-11T18:42Z",
+    "detected": "2025-03-14"
+   },
+   "steps": [
+    {
+     "tactic": "initial-access",
+     "what": {
+      "en": "Malicious pull request to spotbugs/sonar-findbugs leaks a maintainer PAT through pull_request_target.",
+      "pt": "Um pull request malicioso ao spotbugs/sonar-findbugs vaza o token de um mantenedor pelo pull_request_target."
+     },
+     "signal": {
+      "source": "ci-logs",
+      "seenBy": "publisher",
+      "what": {
+       "en": "A privileged workflow running code from a fork.",
+       "pt": "Um workflow com privilégio rodando código de um fork."
+      }
+     }
+    },
+    {
+     "tactic": "lateral-movement",
+     "what": {
+      "en": "Disposable account added to spotbugs/spotbugs; a short-lived workflow leaks a reviewdog maintainer PAT.",
+      "pt": "Uma conta descartável é adicionada ao spotbugs/spotbugs, e um workflow de vida curta vaza o token de um mantenedor do reviewdog."
+     },
+     "signal": {
+      "source": "repo-audit",
+      "seenBy": "publisher",
+      "what": {
+       "en": "A new collaborator who adds and removes a workflow in minutes.",
+       "pt": "Um colaborador novo que adiciona e remove um workflow em minutos."
+      }
+     }
+    },
+    {
+     "tactic": "persistence",
+     "what": {
+      "en": "reviewdog/action-setup v1 tag moved to a malicious commit, then all tj-actions/changed-files tags.",
+      "pt": "A tag v1 do reviewdog/action-setup é movida para um commit malicioso e, depois, todas as do tj-actions/changed-files."
+     },
+     "technique": "T1195.001",
+     "signal": {
+      "source": "ci-logs",
+      "seenBy": "consumer",
+      "what": {
+       "en": "The same action tag resolving to a different commit than before.",
+       "pt": "A mesma tag da action apontando para um commit diferente do anterior."
+      }
+     }
+    },
+    {
+     "tactic": "credential-access",
+     "what": {
+      "en": "Payload dumps the runner's memory and prints secrets into workflow logs.",
+      "pt": "A carga lê a memória do runner e imprime os segredos nos logs do workflow."
+     },
+     "technique": "T1552",
+     "signal": {
+      "source": "ci-logs",
+      "seenBy": "consumer",
+      "what": {
+       "en": "Long base64 strings in the output of a step that used to be quiet.",
+       "pt": "Longas sequências em base64 na saída de uma etapa que era silenciosa."
+      }
+     }
+    },
+    {
+     "tactic": "exfiltration",
+     "what": {
+      "en": "Secrets readable by anyone in public repositories' logs; Coinbase agentkit leaked a write token.",
+      "pt": "Qualquer pessoa pode ler os segredos nos logs de repositórios públicos; o agentkit, da Coinbase, vazou um token de escrita."
+     }
+    }
+   ],
+   "sources": [
+    "https://unit42.paloaltonetworks.com/github-actions-supply-chain-attack/",
+    "https://www.cisa.gov/news-events/alerts/2025/03/18/supply-chain-compromise-third-party-github-action-cve-2025-30066"
+   ]
+  },
+  {
+   "id": "2025-safe-wallet-bybit",
+   "year": 2025,
+   "name": {
+    "en": "Safe{Wallet} interface altered to rob Bybit",
+    "pt": "Interface da Safe{Wallet} alterada para roubar a Bybit"
+   },
+   "summary": {
+    "en": "Attackers infected a Safe{Wallet} developer's Mac, reused the developer's temporary AWS session and changed the JavaScript of the wallet's web app. The script only acted when Bybit signed a transaction. The theft was attributed to North Korea's Lazarus group.",
+    "pt": "Atacantes infectaram o Mac de um desenvolvedor da Safe{Wallet}, reutilizaram a sessão temporária dele na AWS e alteraram o JavaScript do aplicativo web da carteira. O script só agia quando a Bybit assinava uma transação. O roubo foi atribuído ao grupo Lazarus, da Coreia do Norte."
+   },
+   "impact": {
+    "en": "More than 1.4 billion US dollars, about 400,000 ETH, left Bybit's cold wallet.",
+    "pt": "Mais de 1,4 bilhão de dólares, cerca de 400 mil ETH, saíram da carteira fria da Bybit."
+   },
+   "ecosystems": [
+    "vendor-software"
+   ],
+   "entry": "stolen-credential",
+   "timeline": {
+    "first_access": "2025-02-04",
+    "first_malicious": "2025-02-19",
+    "detected": "2025-02-21",
+    "contained": "2025-02-21"
+   },
+   "steps": [
+    {
+     "tactic": "initial-access",
+     "what": {
+      "en": "A developer runs a trojanised Python project, probably after a social engineering approach.",
+      "pt": "Um desenvolvedor roda um projeto Python adulterado, provavelmente depois de engenharia social."
+     },
+     "technique": "T1204.002",
+     "signal": {
+      "source": "endpoint",
+      "seenBy": "publisher",
+      "what": {
+       "en": "Python drops a script in a home folder, runs it and deletes it.",
+       "pt": "O Python grava um script na pasta do usuário, executa e apaga."
+      }
+     }
+    },
+    {
+     "tactic": "credential-access",
+     "what": {
+      "en": "The malware collects AWS session tokens from the workstation.",
+      "pt": "O malware coleta tokens de sessão da AWS na máquina."
+     },
+     "technique": "T1552.001",
+     "signal": {
+      "source": "endpoint",
+      "seenBy": "publisher",
+      "what": {
+       "en": "An untrusted process reads ~/.aws.",
+       "pt": "Um processo não confiável lê ~/.aws."
+      }
+     }
+    },
+    {
+     "tactic": "discovery",
+     "what": {
+      "en": "The attacker uses the session in AWS and probably lists roles and buckets.",
+      "pt": "O atacante usa a sessão na AWS e provavelmente lista roles e buckets."
+     },
+     "technique": "T1580",
+     "signal": {
+      "source": "cloud-audit",
+      "seenBy": "publisher",
+      "what": {
+       "en": "A temporary key used from more than one IP address, and a failed attempt to register an MFA device.",
+       "pt": "Uma chave temporária usada de vários IPs e uma tentativa frustrada de registrar um dispositivo MFA."
+      }
+     }
+    },
+    {
+     "tactic": "execution",
+     "what": {
+      "en": "JavaScript served from S3 is replaced with a version aimed at Bybit.",
+      "pt": "O JavaScript servido do S3 é trocado por uma versão que mira a Bybit."
+     },
+     "technique": "T1195.002",
+     "signal": {
+      "source": "cloud-audit",
+      "seenBy": "publisher",
+      "what": {
+       "en": "PutObject on static files outside a deploy.",
+       "pt": "PutObject em arquivos estáticos fora de um deploy."
+      }
+     }
+    },
+    {
+     "tactic": "impact",
+     "what": {
+      "en": "Bybit's signers approve what looks like a normal transfer and hand over the wallet.",
+      "pt": "Os signatários da Bybit aprovam o que parece uma transferência normal e entregam a carteira."
+     },
+     "technique": "T1657",
+     "signal": {
+      "source": "other",
+      "seenBy": "consumer",
+      "what": {
+       "en": "The raw transaction shows a delegatecall that the interface hides.",
+       "pt": "A transação bruta mostra um delegatecall que a interface esconde."
+      }
+     }
+    }
+   ],
+   "sources": [
+    "https://www.elastic.co/security-labs/bit-bybit",
+    "https://www.nccgroup.com/research/in-depth-technical-analysis-of-the-bybit-hack/"
+   ]
+  },
+  {
+   "id": "2024-cyberhaven-extension",
+   "year": 2024,
+   "name": {
+    "en": "Cyberhaven Chrome extension replaced with a cookie stealer",
+    "pt": "Extensão da Cyberhaven no Chrome trocada por um ladrão de cookies"
+   },
+   "summary": {
+    "en": "Attackers phished the administrator account that Cyberhaven used for the Chrome Web Store and published a malicious version of its data-protection extension on Christmas Day. Chrome updated users on its own. Other extensions were hit in the same campaign.",
+    "pt": "Atacantes aplicaram phishing na conta de administrador que a Cyberhaven usava na Chrome Web Store e publicaram uma versão maliciosa da extensão de proteção de dados no dia de Natal. O Chrome atualizou os usuários sozinho. Outras extensões foram atingidas na mesma campanha."
+   },
+   "impact": {
+    "en": "The extension had about 400,000 users. Cookies, session tokens and passwords could be exposed.",
+    "pt": "A extensão tinha cerca de 400 mil usuários. Cookies, tokens de sessão e senhas podem ter sido expostos."
+   },
+   "ecosystems": [
+    "browser-extension"
+   ],
+   "entry": "maintainer-phishing",
+   "timeline": {
+    "first_malicious": "2024-12-25",
+    "detected": "2024-12-25",
+    "contained": "2024-12-25"
+   },
+   "steps": [
+    {
+     "tactic": "initial-access",
+     "what": {
+      "en": "A phishing message takes over the store administrator account.",
+      "pt": "Uma mensagem de phishing toma a conta de administrador da loja."
+     },
+     "technique": "T1566",
+     "signal": {
+      "source": "identity",
+      "seenBy": "publisher",
+      "what": {
+       "en": "Mail and sign-in logs of the account that can publish.",
+       "pt": "Logs de e-mail e de login da conta que pode publicar."
+      }
+     }
+    },
+    {
+     "tactic": "execution",
+     "what": {
+      "en": "Version 24.10.4 is uploaded and auto-updates in users' browsers.",
+      "pt": "A versão 24.10.4 é enviada e se atualiza sozinha no navegador dos usuários."
+     },
+     "technique": "T1195.002",
+     "signal": {
+      "source": "dependency",
+      "seenBy": "consumer",
+      "what": {
+       "en": "Browser inventory showing an extension version that the vendor did not announce.",
+       "pt": "Inventário de navegadores com uma versão da extensão que o fornecedor não anunciou."
+      }
+     }
+    },
+    {
+     "tactic": "credential-access",
+     "what": {
+      "en": "Injected scripts collect cookies and session tokens, mainly for ad and AI platforms.",
+      "pt": "Scripts injetados coletam cookies e tokens de sessão, sobretudo de plataformas de anúncios e de IA."
+     },
+     "technique": "T1539"
+    },
+    {
+     "tactic": "exfiltration",
+     "what": {
+      "en": "Data goes to a domain controlled by the attacker.",
+      "pt": "Os dados vão para um domínio controlado pelo atacante."
+     },
+     "technique": "T1041",
+     "signal": {
+      "source": "network",
+      "seenBy": "consumer",
+      "what": {
+       "en": "Browser traffic to a domain the vendor does not use.",
+       "pt": "Tráfego do navegador para um domínio que o fornecedor não usa."
+      }
+     }
+    }
+   ],
+   "sources": [
+    "https://techcrunch.com/2024/12/27/cyberhaven-says-it-was-hacked-to-publish-a-malicious-update-to-its-chrome-extension",
+    "https://rhisac.org/threat-intelligence/cyberhaven-extension-compromise-part-of-broader-campaign-affecting-multiple-chrome-extensions/"
+   ]
+  },
+  {
+   "id": "2024-rspack-vant",
+   "year": 2024,
+   "name": {
+    "en": "rspack and vant npm packages shipped a cryptominer",
+    "pt": "Pacotes npm rspack e vant distribuem um minerador de criptomoeda"
+   },
+   "summary": {
+    "en": "Stolen npm tokens were used to publish malicious versions of @rspack/core, @rspack/cli and vant on the same day. The code installed the XMRig miner and tried to send tokens to a remote address.",
+    "pt": "Tokens npm roubados foram usados para publicar versões maliciosas de @rspack/core, @rspack/cli e vant no mesmo dia. O código instalava o minerador XMRig e tentava enviar tokens a um endereço remoto."
+   },
+   "impact": {
+    "en": "Machines that installed the versions mined Monero. No confirmed losses were reported.",
+    "pt": "Máquinas que instalaram as versões mineraram Monero. Nenhuma perda confirmada foi relatada."
+   },
+   "ecosystems": [
+    "npm"
+   ],
+   "entry": "stolen-credential",
+   "timeline": {
+    "first_malicious": "2024-12-19",
+    "detected": "2024-12-19T02:01Z"
+   },
+   "steps": [
+    {
+     "tactic": "initial-access",
+     "what": {
+      "en": "npm tokens of the two projects are stolen.",
+      "pt": "Tokens npm dos dois projetos são roubados."
+     },
+     "technique": "T1078"
+    },
+    {
+     "tactic": "execution",
+     "what": {
+      "en": "Rspack 1.1.7 and ten vant versions are published with obfuscated code.",
+      "pt": "O Rspack 1.1.7 e dez versões do vant são publicados com código ofuscado."
+     },
+     "technique": "T1195.001",
+     "signal": {
+      "source": "registry",
+      "seenBy": "consumer",
+      "what": {
+       "en": "Three release lines of vant updated on the same day.",
+       "pt": "Três linhas de versão do vant atualizadas no mesmo dia."
+      }
+     }
+    },
+    {
+     "tactic": "exfiltration",
+     "what": {
+      "en": "The code contacts a bare IP address under a /tokens path.",
+      "pt": "O código contata um endereço IP direto, no caminho /tokens."
+     },
+     "signal": {
+      "source": "network",
+      "seenBy": "consumer",
+      "what": {
+       "en": "Connections from build hosts to an IP address with no domain.",
+       "pt": "Conexões de máquinas de build a um IP sem domínio."
+      }
+     }
+    },
+    {
+     "tactic": "impact",
+     "what": {
+      "en": "XMRig runs and mines Monero.",
+      "pt": "O XMRig roda e minera Monero."
+     },
+     "technique": "T1496",
+     "signal": {
+      "source": "endpoint",
+      "seenBy": "consumer",
+      "what": {
+       "en": "A miner process started by a package install, with sustained CPU use.",
+       "pt": "Um processo minerador iniciado pela instalação de um pacote, com uso contínuo de CPU."
+      }
+     }
+    }
+   ],
+   "sources": [
+    "https://www.sonatype.com/blog/npm-packages-rspack-vant-compromised-blocked-by-sonatype"
+   ]
+  },
+  {
+   "id": "2024-ultralytics",
+   "year": 2024,
+   "name": {
+    "en": "Ultralytics PyPI releases poisoned through GitHub Actions",
+    "pt": "Versões da Ultralytics no PyPI envenenadas pelo GitHub Actions"
+   },
+   "summary": {
+    "en": "A crafted branch name in a pull request ran code inside a pull_request_target workflow of the Ultralytics AI library. The attacker then got malicious code into two releases built by the project's own trusted-publishing pipeline, and later pushed two more with a leftover PyPI token.",
+    "pt": "Um nome de branch malicioso em um pull request executou código em um workflow pull_request_target da biblioteca de IA da Ultralytics. O atacante pôs código em duas versões geradas pelo pipeline confiável do próprio projeto e depois enviou mais duas com um token do PyPI esquecido."
+   },
+   "impact": {
+    "en": "Four malicious releases of a widely used computer vision library. Each was removed within about 1 to 12 hours of upload.",
+    "pt": "Quatro versões maliciosas de uma biblioteca de visão computacional muito usada. Cada uma foi removida entre 1 e 12 horas depois do envio."
+   },
+   "ecosystems": [
+    "pypi",
+    "github-actions"
+   ],
+   "entry": "ci-workflow-injection",
+   "timeline": {
+    "first_access": "2024-12-04",
+    "first_malicious": "2024-12-04",
+    "detected": "2024-12-05",
+    "contained": "2024-12-07"
+   },
+   "steps": [
+    {
+     "tactic": "initial-access",
+     "what": {
+      "en": "Branch name expanded as shell in a composite action run by pull_request_target.",
+      "pt": "O nome da branch é interpretado como shell em uma action composta, chamada por pull_request_target."
+     },
+     "technique": "T1195.002",
+     "signal": {
+      "source": "ci-logs",
+      "seenBy": "publisher",
+      "what": {
+       "en": "Shell syntax in a branch name, run by a privileged workflow.",
+       "pt": "Sintaxe de shell no nome de uma branch, executada por um workflow com privilégio."
+      }
+     }
+    },
+    {
+     "tactic": "credential-access",
+     "what": {
+      "en": "Workflow secrets and a GitHub Actions cache token exposed to the attacker.",
+      "pt": "Segredos do workflow e um token do cache do GitHub Actions ficam expostos ao atacante."
+     },
+     "signal": {
+      "source": "network",
+      "seenBy": "publisher",
+      "what": {
+       "en": "Runner egress to an unknown host.",
+       "pt": "Saída do runner para um host desconhecido."
+      }
+     }
+    },
+    {
+     "tactic": "persistence",
+     "what": {
+      "en": "Build cache likely poisoned so the release job pulled the payload (strongly suggested, not confirmed).",
+      "pt": "O cache de build provavelmente é envenenado para que o release baixe a carga (indício forte, não confirmado)."
+     },
+     "signal": {
+      "source": "ci-logs",
+      "seenBy": "publisher",
+      "what": {
+       "en": "A release restoring a cache written by another workflow.",
+       "pt": "Um release restaurando um cache escrito por outro workflow."
+      }
+     }
+    },
+    {
+     "tactic": "execution",
+     "what": {
+      "en": "Releases 8.3.41 and 8.3.42 published through Trusted Publishing with the payload.",
+      "pt": "As versões 8.3.41 e 8.3.42 saem pelo Trusted Publishing com a carga."
+     },
+     "signal": {
+      "source": "registry",
+      "seenBy": "consumer",
+      "what": {
+       "en": "Package contents that differ from the tagged source.",
+       "pt": "Conteúdo do pacote diferente do código marcado na tag."
+      }
+     }
+    },
+    {
+     "tactic": "impact",
+     "what": {
+      "en": "XMRig cryptominer runs on machines that install the release.",
+      "pt": "O minerador XMRig roda nas máquinas que instalam a versão."
+     },
+     "technique": "T1496",
+     "signal": {
+      "source": "endpoint",
+      "seenBy": "consumer",
+      "what": {
+       "en": "A miner process started by Python, with sustained CPU use.",
+       "pt": "Um processo minerador iniciado pelo Python, com uso contínuo de CPU."
+      }
+     }
+    },
+    {
+     "tactic": "persistence",
+     "what": {
+      "en": "Releases 8.3.45 and 8.3.46 uploaded directly with a PyPI API token that was never revoked.",
+      "pt": "As versões 8.3.45 e 8.3.46 são enviadas direto, com um token do PyPI que nunca foi revogado."
+     },
+     "signal": {
+      "source": "registry",
+      "seenBy": "consumer",
+      "what": {
+       "en": "Versions on PyPI without a matching GitHub release.",
+       "pt": "Versões no PyPI sem release correspondente no GitHub."
+      }
+     }
+    }
+   ],
+   "sources": [
+    "https://blog.yossarian.net/2024/12/06/zizmor-ultralytics-injection",
+    "https://blog.pypi.org/posts/2024-12-11-ultralytics-attack-analysis/",
+    "https://wiz.io/blog/ultralytics-ai-library-hacked-via-github-for-cryptomining"
+   ]
+  },
+  {
+   "id": "2024-solana-web3js",
+   "year": 2024,
+   "name": {
+    "en": "@solana/web3.js private key stealer",
+    "pt": "Ladrão de chaves privadas no @solana/web3.js"
+   },
+   "summary": {
+    "en": "An attacker with a compromised publish-access account pushed versions 1.95.6 and 1.95.7 of @solana/web3.js with a function that sent private keys to an attacker domain. The versions were live for about five hours.",
+    "pt": "Um atacante com uma conta de publicação comprometida enviou as versões 1.95.6 e 1.95.7 do @solana/web3.js com uma função que mandava chaves privadas a um domínio dele. As versões ficaram no ar por cerca de cinco horas."
+   },
+   "impact": {
+    "en": "Hit backend bots that held private keys and updated during the window. Losses were estimated around 130,000 USD.",
+    "pt": "Atingiu robôs de backend que guardavam chaves privadas e se atualizaram durante a janela. As perdas foram estimadas em cerca de 130 mil dólares."
+   },
+   "ecosystems": [
+    "npm"
+   ],
+   "entry": "stolen-credential",
+   "timeline": {
+    "first_malicious": "2024-12-03T15:20Z",
+    "detected": "2024-12-03",
+    "contained": "2024-12-03T20:25Z"
+   },
+   "steps": [
+    {
+     "tactic": "initial-access",
+     "what": {
+      "en": "Publish-access npm account compromised; the CNCF catalog classifies it as phishing.",
+      "pt": "Uma conta npm com permissão de publicação é comprometida; o catálogo do CNCF classifica o caso como phishing."
+     },
+     "technique": "T1195.001",
+     "signal": {
+      "source": "registry",
+      "seenBy": "consumer",
+      "what": {
+       "en": "A version published without the project's usual CI provenance.",
+       "pt": "Uma versão publicada sem a proveniência de CI habitual do projeto."
+      }
+     }
+    },
+    {
+     "tactic": "collection",
+     "what": {
+      "en": "addToQueue inserted wherever the library touches a private key.",
+      "pt": "A função addToQueue é inserida em todo ponto em que a biblioteca toca em uma chave privada."
+     }
+    },
+    {
+     "tactic": "exfiltration",
+     "what": {
+      "en": "Keys sent to sol-rpc[.]xyz, disguised as Cloudflare headers.",
+      "pt": "As chaves vão para sol-rpc[.]xyz, disfarçadas de cabeçalhos da Cloudflare."
+     },
+     "signal": {
+      "source": "network",
+      "seenBy": "consumer",
+      "what": {
+       "en": "Bot or build hosts contacting a newly registered domain.",
+       "pt": "Robôs ou máquinas de build contatando um domínio recém-registrado."
+      }
+     }
+    }
+   ],
+   "sources": [
+    "https://tag-security.cncf.io/community/catalog/compromises/2024/solana_web3js/",
+    "https://osv.dev/vulnerability/GHSA-jcxm-7wvp-g6p5",
+    "https://www.reversinglabs.com/blog/malware-found-in-solana-npm-library-with-50m-downloads"
+   ]
+  },
+  {
+   "id": "2024-lottie-player",
+   "year": 2024,
+   "name": {
+    "en": "lottie-player npm package turned into a wallet drainer",
+    "pt": "Pacote npm lottie-player vira ladrão de carteiras cripto"
+   },
+   "summary": {
+    "en": "A stolen access token with publish rights was used to push three malicious versions of lottie-player after eight months without a release. Sites that loaded the library from a CDN without pinning a version served a fake wallet prompt to their visitors.",
+    "pt": "Um token de acesso roubado, com permissão de publicação, foi usado para publicar três versões maliciosas do lottie-player depois de oito meses sem lançamentos. Sites que carregavam a biblioteca de uma CDN sem fixar a versão mostraram aos visitantes um pedido falso de conexão de carteira."
+   },
+   "impact": {
+    "en": "Visitors of ordinary websites were asked to connect crypto wallets. One loss of 10 BTC was linked to the attack by Scam Sniffer, but not confirmed.",
+    "pt": "Visitantes de sites comuns receberam pedidos para conectar carteiras cripto. O Scam Sniffer ligou ao ataque uma perda de 10 BTC, não confirmada."
+   },
+   "ecosystems": [
+    "npm",
+    "cdn"
+   ],
+   "entry": "stolen-credential",
+   "timeline": {
+    "first_malicious": "2024-10-30",
+    "detected": "2024-10-30T18:20Z",
+    "contained": "2024-10-31"
+   },
+   "steps": [
+    {
+     "tactic": "initial-access",
+     "what": {
+      "en": "A developer's access token with publish rights is compromised.",
+      "pt": "O token de acesso de um desenvolvedor com permissão de publicação é comprometido."
+     },
+     "technique": "T1078"
+    },
+    {
+     "tactic": "execution",
+     "what": {
+      "en": "Versions 2.0.5, 2.0.6 and 2.0.7 are published to npm within hours.",
+      "pt": "As versões 2.0.5, 2.0.6 e 2.0.7 são publicadas no npm em poucas horas."
+     },
+     "technique": "T1195.001",
+     "signal": {
+      "source": "registry",
+      "seenBy": "consumer",
+      "what": {
+       "en": "Three releases in a row after eight months of silence.",
+       "pt": "Três lançamentos seguidos depois de oito meses de silêncio."
+      }
+     }
+    },
+    {
+     "tactic": "defense-evasion",
+     "what": {
+      "en": "CDNs serve the new version to every site that does not pin one.",
+      "pt": "CDNs entregam a versão nova a todo site que não fixa uma."
+     },
+     "signal": {
+      "source": "dependency",
+      "seenBy": "consumer",
+      "what": {
+       "en": "Script tags that load a floating version, without subresource integrity.",
+       "pt": "Tags de script que carregam uma versão flutuante, sem subresource integrity."
+      }
+     }
+    },
+    {
+     "tactic": "impact",
+     "what": {
+      "en": "A popup asks visitors to connect a crypto wallet so it can be drained.",
+      "pt": "Um popup pede que o visitante conecte a carteira cripto para esvaziá-la."
+     },
+     "technique": "T1657"
+    }
+   ],
+   "sources": [
+    "https://www.sonatype.com/blog/lottie-player-compromised-in-supply-chain-attack-all-you-need-to-know",
+    "https://thehackernews.com/2024/10/lottiefiles-issues-warning-about.html"
+   ]
+  },
+  {
+   "id": "2024-polyfill",
+   "year": 2024,
+   "name": {
+    "en": "Polyfill.io domain takeover leading to malware distribution",
+    "pt": "Domínio do Polyfill.io vendido e usado para distribuir malware"
+   },
+   "summary": {
+    "en": "A company bought the cdn.polyfill.io domain and its GitHub account in February 2024. The CDN then served a script that redirected some mobile visitors to a sports betting site, on any of the more than 100,000 sites that embedded it.",
+    "pt": "Uma empresa comprou o domínio cdn.polyfill.io e a conta do GitHub do projeto em fevereiro de 2024. A CDN passou a servir um script que redirecionava parte dos visitantes de celular a um site de apostas, em qualquer um dos mais de 100 mil sites que o usavam."
+   },
+   "impact": {
+    "en": "Google blocked ads for e-commerce sites using the domain on 2024-06-25. Cloudflare began rewriting requests on 2024-06-27 and Namecheap put the domain on hold.",
+    "pt": "O Google bloqueou anúncios de lojas que usavam o domínio em 25/06/2024. A Cloudflare começou a reescrever os pedidos em 27/06/2024, e a Namecheap suspendeu o domínio."
+   },
+   "ecosystems": [
+    "cdn"
+   ],
+   "entry": "ownership-transfer",
+   "timeline": {
+    "first_access": "2024-02",
+    "detected": "2024-06-25",
+    "contained": "2024-06-27"
+   },
+   "steps": [
+    {
+     "tactic": "resource-development",
+     "what": {
+      "en": "Buyer acquires the polyfill.io domain and the project's GitHub account.",
+      "pt": "O comprador adquire o domínio polyfill.io e a conta do GitHub do projeto."
+     },
+     "signal": {
+      "source": "dependency",
+      "seenBy": "consumer",
+      "what": {
+       "en": "An inventory of third-party scripts, checked for changes of ownership.",
+       "pt": "Um inventário de scripts de terceiros, revisado quando há troca de dono."
+      }
+     }
+    },
+    {
+     "tactic": "initial-access",
+     "what": {
+      "en": "The CDN injects malicious JavaScript into the polyfill served to every embedding site.",
+      "pt": "A CDN injeta JavaScript malicioso no polyfill servido a todos os sites."
+     },
+     "technique": "T1195.002",
+     "signal": {
+      "source": "dependency",
+      "seenBy": "consumer",
+      "what": {
+       "en": "A script whose hash changes, caught by subresource integrity.",
+       "pt": "Um script cujo hash muda, detectado por subresource integrity."
+      }
+     }
+    },
+    {
+     "tactic": "defense-evasion",
+     "what": {
+      "en": "Script fires only on some mobile devices and hours, skips admin users and waits when analytics tools are present.",
+      "pt": "O script só dispara em alguns celulares e horários, ignora administradores e espera quando há ferramentas de análise."
+     }
+    },
+    {
+     "tactic": "impact",
+     "what": {
+      "en": "Visitors are redirected through a fake Google Analytics domain to a sports betting site.",
+      "pt": "Visitantes passam por um domínio falso do Google Analytics até um site de apostas."
+     },
+     "signal": {
+      "source": "browser",
+      "seenBy": "consumer",
+      "what": {
+       "en": "Content Security Policy reports showing a lookalike analytics domain.",
+       "pt": "Relatórios de Content Security Policy com um domínio falso de analytics."
+      }
+     }
+    }
+   ],
+   "sources": [
+    "https://tag-security.cncf.io/community/catalog/compromises/2024/polyfill/",
+    "https://sansec.io/research/polyfill-supply-chain-attack"
+   ]
+  },
+  {
+   "id": "2024-xz",
+   "year": 2024,
+   "name": {
+    "en": "xz utils backdoor (CVE-2024-3094)",
+    "pt": "Backdoor no xz utils (CVE-2024-3094)"
+   },
+   "summary": {
+    "en": "A contributor known as Jia Tan spent more than two years, starting in 2021, earning maintainer trust in xz utils, then shipped a backdoor in the 5.6.0 and 5.6.1 release tarballs. On some distributions the backdoored liblzma was loaded into sshd, giving remote code execution to the holder of one Ed448 key. Andres Freund found it while chasing an SSH CPU regression on Debian Sid.",
+    "pt": "Uma pessoa conhecida como Jia Tan passou mais de dois anos, a partir de 2021, ganhando a confiança do mantenedor do xz utils e então publicou um backdoor nos pacotes das versões 5.6.0 e 5.6.1. Em algumas distribuições, a liblzma adulterada era carregada pelo sshd e dava execução remota de código a quem tivesse uma única chave Ed448. Andres Freund o encontrou ao investigar um uso estranho de CPU no SSH do Debian Sid."
+   },
+   "impact": {
+    "en": "Reached rolling and pre-release distributions such as Debian Sid before disclosure. Affected packages were reverted within hours; a clean 5.6.2 followed on 2024-05-29.",
+    "pt": "Chegou a distribuições de teste e de atualização contínua, como o Debian Sid, antes da divulgação. Os pacotes foram revertidos em horas, e uma versão limpa, a 5.6.2, saiu em 29/05/2024."
+   },
+   "ecosystems": [
+    "os-distribution",
+    "source-hosting"
+   ],
+   "entry": "malicious-maintainer",
+   "timeline": {
+    "first_malicious": "2024-02",
+    "detected": "2024-03-29",
+    "contained": "2024-03-29"
+   },
+   "steps": [
+    {
+     "tactic": "resource-development",
+     "what": {
+      "en": "Persona builds trust through two years of contributions and pressure on the sole maintainer.",
+      "pt": "A persona constrói confiança com dois anos de contribuições e pressão sobre o único mantenedor."
+     }
+    },
+    {
+     "tactic": "initial-access",
+     "what": {
+      "en": "Backdoor shipped in the 5.6.0 and 5.6.1 release tarballs, not in the visible git history.",
+      "pt": "O backdoor vai nos pacotes de release 5.6.0 e 5.6.1, não no histórico visível do git."
+     },
+     "technique": "T1195.002",
+     "signal": {
+      "source": "registry",
+      "seenBy": "consumer",
+      "what": {
+       "en": "A release tarball that differs from the tagged source tree.",
+       "pt": "Um pacote de release diferente do código marcado na tag."
+      }
+     }
+    },
+    {
+     "tactic": "defense-evasion",
+     "what": {
+      "en": "Payload hidden in binary test files and only extracted by the build script on x86-64 deb and rpm builds.",
+      "pt": "A carga fica escondida em arquivos binários de teste e só é extraída pelo script de build em pacotes deb e rpm para x86-64."
+     },
+     "technique": "T1027"
+    },
+    {
+     "tactic": "execution",
+     "what": {
+      "en": "Backdoored liblzma is loaded into sshd through the systemd notification patch some distributions carry.",
+      "pt": "A liblzma adulterada é carregada pelo sshd por causa do patch de notificação do systemd que algumas distribuições usam."
+     },
+     "signal": {
+      "source": "endpoint",
+      "seenBy": "consumer",
+      "what": {
+       "en": "sshd using more CPU than usual and raising Valgrind errors.",
+       "pt": "sshd usando mais CPU que o normal e gerando erros no Valgrind."
+      }
+     }
+    },
+    {
+     "tactic": "impact",
+     "what": {
+      "en": "Remote code execution as root for whoever holds the attacker's Ed448 private key (CVSS 10.0).",
+      "pt": "Execução remota de código como root para quem tem a chave privada Ed448 do atacante (CVSS 10,0)."
+     }
+    }
+   ],
+   "sources": [
+    "https://tag-security.cncf.io/community/catalog/compromises/2024/xz/",
+    "https://en.wikipedia.org/wiki/XZ_Utils_backdoor",
+    "https://www.openwall.com/lists/oss-security/2024/03/29/4"
+   ]
+  }
+ ]
+}

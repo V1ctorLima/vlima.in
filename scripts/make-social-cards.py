@@ -232,6 +232,16 @@ def save(img, path):
     img.save(path, "PNG", optimize=True)
 
 
+PAGES = [
+    ("supply-chain-atlas", "Which logs would show a supply chain attack?", "interactive atlas",
+     "Real attacks, step by step. Pick the logs you keep and see which ones would leave a trace.",
+     ["supply-chain", "detection-engineering"]),
+    ("supply-chain-atlas.pt", "Quais logs mostrariam um ataque à cadeia de suprimentos?", "atlas interativo",
+     "Ataques reais, passo a passo. Escolha os logs que você guarda e veja quais deixariam rastro.",
+     ["supply-chain", "detection-engineering"]),
+]
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     made = []
@@ -246,6 +256,10 @@ def main():
               "Detection as code, agentic triage, threat hunting and the architecture behind them.",
               ["detection-engineering", "agentic-triage", "threat-hunting"], "vlima.in"),
          os.path.join(OUT, "default.png"))
+    # Interactive pages with a card of their own, one per language.
+    for name, title, kicker, text, tags in PAGES:
+        save(card(title, kicker, text, tags, name), os.path.join(OUT, f"{name}.png"))
+        made.append(name)
     print(f"wrote {len(made) + 1} cards to {os.path.relpath(OUT, ROOT)}: default, {', '.join(made)}")
 
 

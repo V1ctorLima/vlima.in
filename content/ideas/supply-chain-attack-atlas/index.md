@@ -1,9 +1,9 @@
 ---
 title: "A supply-chain attack atlas, as notebooks"
 date: "2026-12-17"
-updated: "2026-12-17"
+updated: "2026-12-23"
 slug: "supply-chain-attack-atlas"
-description: "Collect hundreds of public software supply-chain attacks, describe each as a chain of steps, and look for the patterns a detection could catch."
+description: "Collect public software supply-chain attacks, describe each as a chain of steps, and look for the patterns a detection could catch."
 status: building
 area: research
 order: 2

@@ -1,15 +1,16 @@
 ---
 title: "Atlas de ataques à cadeia de suprimentos"
 date: "2026-12-17"
-updated: "2026-12-20"
+updated: "2026-12-23"
 slug: "supply-chain-atlas"
-description: "Centenas de ataques públicos à cadeia de suprimentos de software, cada um escrito como uma cadeia de passos, em notebooks que você pode rodar de novo."
+description: "Ataques públicos à cadeia de suprimentos de software escritos como cadeias de passos, com o log que mostraria cada um, em uma página interativa."
 cover: "./cover.pt.svg"
 coverAlt: "Três fileiras de caixas lacradas unidas por correntes; a caixa do meio de cada fileira é azul e a última tem um selo vermelho"
 highlight: medium
-status: planned
+status: building
 kind: security
 repoPrivate: true
+demo: "/supply-chain-atlas/"
 posts: []
 ideas: [supply-chain-attack-atlas]
 order: 2
@@ -24,6 +25,10 @@ O projeto por trás da [ideia do atlas de ataques à cadeia de suprimentos](/pt/
 
 <Figure src={overview} n={1} alt="Fontes viram cadeias de passos do ATT&CK, e os padrões em comum apontam onde detectar" caption="Ataques escritos como cadeias de passos podem ser comparados, e o que têm em comum aponta para uma detecção." />
 
+## A página
+
+[O atlas interativo](/pt/supply-chain-atlas/) tem 31 ataques de 2024 a 2026. Você diz quais logs guarda, ele mostra quais ataques deixariam rastro neles e a partir de qual passo, e dá para percorrer qualquer ataque da porta de entrada ao impacto. Os passos vêm de fontes públicas, listadas em cada ataque. Qual log mostraria cada passo é uma leitura minha.
+
 ## Status
 
-Planejado, com uma primeira versão num repositório privado. O trabalho volta depois dos mapas de operações de segurança, e ele abre, junto com um texto neste blog, quando o dataset estiver limpo o bastante para ser útil a outra pessoa.
+Em construção. O dataset tem 112 incidentes: 31 escritos como cadeias completas e 81 importados do catálogo do CNCF, à espera do mesmo tratamento. Ele vive em um repositório privado e abre, junto com um texto neste blog, quando estiver limpo o bastante para ser útil a outra pessoa.

@@ -70,6 +70,10 @@ Personal blog of Victor Lima, built with Gatsby 5 + MDX and served by Nginx in D
   a link); brand glyphs come from Simple Icons (CC0) in `src/data/tool-icons.js`, and AWS services use
   a monogram. Deep links: a box `#<box-id>` (e.g. `#etl-enrich`, `#det-risk`), an ingestion stage
   `#stage-<id>`, another map `#map-detection` and its stages `#map-detection/stage-<id>`.
+- The atlas page (`src/pages/supply-chain-atlas.js`, `src/components/AttackAtlas.js`) draws
+  `src/data/atlas.json`, written by `python scripts/export_site.py` in the private `supply-chain-atlas`
+  repository: change the incidents there and export again, never edit the JSON by hand. Yellow on that page
+  means only "a step the reader's logs would show". Deep links: `#<incident>` or `#<incident>/<step>`.
 - The top nav is Home, Blog, Ideas, Projects, About, in that order (a contract test holds it).
 - Home (`src/pages/index.js`) is the introduction; About (`src/pages/about.js`) is the longer
   reference page. Every page in `src/pages/` but 404 is built for `/` and `/pt/` from gatsby-node.
