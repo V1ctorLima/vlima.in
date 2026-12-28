@@ -19,6 +19,9 @@ const countWords = (raw = "") =>
     .split(/\s+/)
     .filter(Boolean).length
 
+// The Markdown copy of the post, written by scripts/lib/post-markdown.mjs after the build.
+const markdownPath = (lang, slug) => localePath(lang, `/blog/${slug}.md`)
+
 const BlogPostTemplate = ({ data: { previous, next, mdx: post, projects }, children, location, pageContext }) => {
   const fm = post.frontmatter
   const lang = pageContext.lang || "en"
@@ -41,6 +44,7 @@ const BlogPostTemplate = ({ data: { previous, next, mdx: post, projects }, child
             <div><dt>{t(lang, "post.reading")}</dt><dd>{minutes} {t(lang, "post.min")}</dd></div>
             <div><dt>{t(lang, "post.words")}</dt><dd>{words.toLocaleString(lang === "pt" ? "pt-BR" : "en-US")}</dd></div>
             <div><dt>{t(lang, "post.author")}</dt><dd><Link to={localePath(lang, "/about/")} itemProp="author">Victor Lima</Link></dd></div>
+            <div><dt>{t(lang, "post.format")}</dt><dd><a href={markdownPath(lang, fm.slug)} type="text/markdown">Markdown</a></dd></div>
           </dl>
           {alt && (
             <p className="post__translation" lang={lang === "en" ? "pt-BR" : "en"}>
@@ -112,7 +116,9 @@ export const Head = ({ data: { mdx: post }, pageContext }) => {
       pathname={localePath(pageContext.lang, `/blog/${post.frontmatter.slug}/`)}
       lang={pageContext.lang}
       alternatePath={pageContext.alternatePath}
-    />
+    >
+      <link rel="alternate" type="text/markdown" href={`https://vlima.in${markdownPath(pageContext.lang, post.frontmatter.slug)}`} />
+    </Seo>
   )
 }
 

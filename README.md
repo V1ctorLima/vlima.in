@@ -46,6 +46,8 @@ The design is called **Field notes**: dot-grid paper, cobalt ink and a highlight
   Set `HACKERONE_OFFLINE=1` to skip the request.
 - Every post gets a 1200×630 social preview card (`og:image`, large Twitter card) in the same style.
 - Light and dark mode, responsive, with an RSS feed.
+- Every post also comes as Markdown for AI agents (`/blog/<slug>.md`, `/pt/blog/<slug>.md`), listed in
+  `/llms.txt` and `/pt/llms.txt`. `scripts/lib/post-markdown.mjs` writes them after the build.
 
 ## Stack
 
