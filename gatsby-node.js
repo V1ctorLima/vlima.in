@@ -367,7 +367,7 @@ const sourceGitHub = async ({ actions, createNodeId, createContentDigest, report
  *
  * @type {import('gatsby').GatsbyNode['onPostBuild']}
  */
-exports.onPostBuild = ({ reporter }) => {
+exports.onPostBuild = async ({ reporter }) => {
   const fs = require("fs")
   const path = require("path")
   const sha = (process.env.GIT_SHA || process.env.GITHUB_SHA || "unknown").trim()
@@ -395,4 +395,9 @@ exports.onPostBuild = ({ reporter }) => {
     .map(f => `/${path.relative(publicDir, f).split(path.sep).join("/").replace(/index\.html$/, "")}`)
   fs.writeFileSync(path.join(publicDir, "sitemap.xml"), buildSitemap(paths, "https://vlima.in"))
   reporter.info(`sitemap.xml: ${paths.length} page(s) found`)
+
+  // A Markdown copy of each post, and llms.txt, for AI agents.
+  const { writePostMarkdown } = await import("./scripts/lib/post-markdown.mjs")
+  const copies = writePostMarkdown({ contentDir: path.join(__dirname, "content", "blog"), publicDir, siteUrl: "https://vlima.in" })
+  reporter.info(`Markdown copies: ${copies} post(s)`)
 }

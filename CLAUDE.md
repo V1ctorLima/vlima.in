@@ -77,6 +77,9 @@ Personal blog of Victor Lima, built with Gatsby 5 + MDX and served by Nginx in D
 - The top nav is Home, Blog, Ideas, Projects, About, in that order (a contract test holds it).
 - Home (`src/pages/index.js`) is the introduction; About (`src/pages/about.js`) is the longer
   reference page. Every page in `src/pages/` but 404 is built for `/` and `/pt/` from gatsby-node.
+- Every post is also served as Markdown (`/blog/<slug>.md`, `/pt/blog/<slug>.md`, listed in `/llms.txt` and
+  `/pt/llms.txt`), written after the build by `scripts/lib/post-markdown.mjs`. It knows `<Figure>` only: a new
+  component in a post fails the build until it is given a Markdown form there.
 - In Markdown, external links get the icon of their platform automatically (GitHub, HackerOne,
   MITRE, arXiv...), numeric table cells right-align, and code fences take `title="x"` and
   line highlights like `{2,4-6}`.

@@ -242,6 +242,25 @@ test("the RSS feed has English posts only, each one built", () => {
   }
 })
 
+test("every post has a Markdown copy in its language, linked from its page and listed in llms.txt", () => {
+  for (const e of entries().filter(x => x.collection === "blog")) {
+    for (const lang of ["en", "pt"]) {
+      const base = `${lang === "pt" ? "/pt" : ""}/blog/${e.en.data.slug}`
+      const md = readFileSync(join(PUBLIC, `${base}.md`), "utf8")
+      assert.ok(md.startsWith(`# ${e[lang].data.title}\n`), `${base}.md does not open with its title`)
+      assert.ok(md.includes(`${SITE}${base}/\n`), `${base}.md does not name its canonical page`)
+      assert.doesNotMatch(md, /^<Figure|^import \w+ from "\.|\]\(\//m, `${base}.md has MDX or relative links left`)
+      for (const [, src] of md.matchAll(/!\[[^\]]*\]\(https:\/\/vlima\.in([^)]+)\)/g)) assert.ok(existsSync(join(PUBLIC, src)), `${base}.md shows ${src}, which was not built`)
+      const page = html(`${base}/index.html`)
+      const link = tags(page.split("</head>")[0], /<link[^>]+type="text\/markdown"[^>]*>/g)
+      assert.deepEqual(link.map(l => attr(l, "href")), [`${SITE}${base}.md`])
+      assert.ok(page.includes(`<a href="${base}.md"`), `${base}/ has no visible link to its Markdown copy`)
+      const llms = readFileSync(join(PUBLIC, lang === "pt" ? "pt/llms.txt" : "llms.txt"), "utf8")
+      assert.ok(llms.includes(`(${SITE}${base}.md)`), `llms.txt (${lang}) does not list ${base}.md`)
+    }
+  }
+})
+
 test("the About timeline dates every step, in both languages, ending now", () => {
   for (const [prefix, now] of [["", "Now"], ["/pt", "Agora"]]) {
     const src = html(`${prefix}/about/index.html`)

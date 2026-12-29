@@ -53,12 +53,12 @@ check() { # check <expected> <path> [host]
 
 if docker exec "$NAME" nginx -t >/dev/null 2>&1; then echo "ok    nginx -t"; else echo "FAIL  nginx -t"; docker exec "$NAME" nginx -t || true; FAILED=1; fi
 
-for path in / /blog/ /tags/ /about/ /ideas/ /projects/ /privacy/ /supply-chain-atlas/ /pt/ /pt/supply-chain-atlas/ /pt/blog/ /pt/about/ /pt/ideas/ /pt/projects/ /pt/tags/ /pt/privacy/ /rss.xml /sitemap.xml /robots.txt /version.txt /favicon.ico /favicon.svg; do check 200 "$path"; done
+for path in / /blog/ /tags/ /about/ /ideas/ /projects/ /privacy/ /supply-chain-atlas/ /pt/ /pt/supply-chain-atlas/ /pt/blog/ /pt/about/ /pt/ideas/ /pt/projects/ /pt/tags/ /pt/privacy/ /rss.xml /llms.txt /pt/llms.txt /sitemap.xml /robots.txt /version.txt /favicon.ico /favicon.svg; do check 200 "$path"; done
 slugs() { # slugs <dir> <file name>
   find "$1" -name "$2" -exec grep -hoE '^slug:[[:space:]]*"?[a-z0-9-]+"?' {} + | sed -E 's/^slug:[[:space:]]*"?([a-z0-9-]+)"?/\1/'
 }
-for slug in $(slugs "$ROOT/content/blog" index.md); do check 200 "/blog/$slug/"; done
-for slug in $(slugs "$ROOT/content/blog" index.pt.md); do check 200 "/pt/blog/$slug/"; done
+for slug in $(slugs "$ROOT/content/blog" index.md); do check 200 "/blog/$slug/"; check 200 "/blog/$slug.md"; done
+for slug in $(slugs "$ROOT/content/blog" index.pt.md); do check 200 "/pt/blog/$slug/"; check 200 "/pt/blog/$slug.md"; done
 if [ -d "$ROOT/content/ideas" ]; then
   for slug in $(slugs "$ROOT/content/ideas" index.md); do check 200 "/ideas/$slug/"; done
   for slug in $(slugs "$ROOT/content/ideas" index.pt.md); do check 200 "/pt/ideas/$slug/"; done
@@ -79,6 +79,17 @@ if [ -n "$css" ]; then
   type=$(curl -s -o /dev/null -w '%{content_type}' "http://127.0.0.1:$PORT/$css")
   case "$type" in text/css*) echo "ok    $type /$css" ;; *) echo "FAIL  /$css served as '$type'"; FAILED=1 ;; esac
 fi
+
+# The Markdown copy of a post says what it is, and which page is the original.
+slug=$(slugs "$ROOT/content/blog" index.md | head -1)
+for post in "/blog/$slug" "/pt/blog/$slug"; do
+  headers=$(curl -s -o /dev/null -D - "http://127.0.0.1:$PORT$post.md" | tr -d '\r')
+  if echo "$headers" | grep -qi '^content-type: text/markdown; charset=utf-8$' && echo "$headers" | grep -qiF "link: <https://vlima.in$post/>; rel=\"canonical\""; then
+    echo "ok    text/markdown $post.md"
+  else
+    echo "FAIL  $post.md: wrong Content-Type or no canonical Link"; echo "$headers"; FAILED=1
+  fi
+done
 
 # The public server block only admits Cloudflare; a direct request must be refused.
 check 403 / vlima.in
